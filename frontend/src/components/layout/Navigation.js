@@ -12,7 +12,8 @@ import {
   ArrowRightOnRectangleIcon,
   Bars3Icon,
   XMarkIcon,
-  ClipboardDocumentListIcon
+  ClipboardDocumentListIcon,
+  DocumentTextIcon
 } from '@heroicons/react/24/outline';
 
 const Navigation = () => {
@@ -36,11 +37,14 @@ const Navigation = () => {
     { name: 'لوحة التحكم', href: '/customer/dashboard', icon: Cog6ToothIcon },
     { name: 'السلة', href: '/cart', icon: ShoppingCartIcon },
     { name: 'الطلبات', href: '/orders', icon: ClipboardDocumentListIcon },
+    { name: 'المناقصات', href: '/tenders/my', icon: DocumentTextIcon },
     { name: 'المحادثات', href: '/chat', icon: ChatBubbleLeftRightIcon },
   ];
 
   const supplierItems = [
     { name: 'لوحة التحكم', href: '/supplier/dashboard', icon: Cog6ToothIcon },
+    { name: 'الفرص التجارية', href: '/tenders/opportunities', icon: DocumentTextIcon },
+    { name: 'عروضي', href: '/tenders/my-proposals', icon: DocumentTextIcon },
     { name: 'الطلبات', href: '/orders', icon: ClipboardDocumentListIcon },
     { name: 'المحادثات', href: '/chat', icon: ChatBubbleLeftRightIcon },
   ];

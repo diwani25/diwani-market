@@ -67,6 +67,10 @@ api.add_router('/users', users_router, tags=['المستخدمين'])
 from apps.products.api import router as products_router
 api.add_router('/products', products_router, tags=['المنتجات'])
 
+# Master Catalog API - الكتالوج الموحد والقوالب الديناميكية
+from apps.products.api_master_catalog import router as master_catalog_router
+api.add_router('/products', master_catalog_router, tags=['المنتجات'])
+
 # Stores API - المتاجر والبائعين
 from apps.stores.api import router as stores_router
 api.add_router('/stores', stores_router, tags=['المتاجر'])
@@ -74,6 +78,14 @@ api.add_router('/stores', stores_router, tags=['المتاجر'])
 # Orders API - الطلبات والتوصيل
 from apps.orders.api import router as orders_router
 api.add_router('/orders', orders_router, tags=['الطلبات'])
+
+# Shipments API - الشحنات (نظام القوافل)
+from apps.orders.api_shipments import router as shipments_router
+api.add_router('/orders', shipments_router, tags=['الشحنات'])
+
+# Tenders API - المناقصات (RFQ)
+from apps.tenders.api import router as tenders_router
+api.add_router('/tenders', tenders_router, tags=['المناقصات'])
 
 # Finance API - النظام المالي
 from apps.finance.api import router as finance_router
@@ -86,6 +98,10 @@ api.add_router('/search', search_router, tags=['البحث'])
 # Tracking API - التتبع والتوصيل
 from apps.tracking.api import router as tracking_router
 api.add_router('/tracking', tracking_router, tags=['التتبع'])
+
+# Disputes API - النزاعات
+from apps.disputes.api import router as disputes_router
+api.add_router('/disputes', disputes_router, tags=['النزاعات'])
 
 # Chat API - المحادثات
 from apps.chat.api import router as chat_router
@@ -110,6 +126,14 @@ urlpatterns = [
         'version': '2.0.0',
         'platform': 'Diwani'
     })),
+    path('api/health/', lambda r: __import__('django.http', fromlist=['JsonResponse']).JsonResponse({
+        'status': 'healthy',
+        'version': '2.0.0',
+        'platform': 'Diwani'
+    })),
+
+    # Prometheus Metrics - مقاييس Prometheus
+    path('', include('django_prometheus.urls')),
 
     # Public Platform Stats - إحصائيات المنصة العامة
     path('api/v1/platform/stats/', lambda r: _get_platform_stats(r)),

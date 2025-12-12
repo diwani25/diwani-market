@@ -7,7 +7,7 @@
 
 import logging
 from decimal import Decimal
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver, Signal
@@ -69,12 +69,19 @@ def handle_payment_completed(sender, **kwargs):
             metadata=payment_data,
         )
 
-        # حساب التوزيعات
+        # حساب التوزيعات - 🔑 مع مراعاة نوع السائق
+        driver_id = None
+        driver_type = None
+        if hasattr(order, 'delivery') and order.delivery:
+            driver_id = str(order.delivery.driver_id) if order.delivery.driver_id else None
+            driver_type = order.delivery.driver_type
+        
         split = commission_service.calculate_split(
             order_amount=order.items_total,
             delivery_amount=order.delivery_total or Decimal('0'),
             vendor_id=str(order.vendor_id),
-            driver_id=str(order.driver_id) if order.driver_id else None,
+            driver_id=driver_id,
+            driver_type=driver_type,  # 🔑 NEW: تمرير نوع السائق
         )
 
         # تسجيل في السجل المالي
@@ -122,8 +129,18 @@ def handle_payment_completed(sender, **kwargs):
             }
         )
 
-        # 4. عمولة ومستحقات السائق (إن وجد)
-        if split['driver_payout'] > 0:
+        # 4. عمولة ومستحقات السائق (إن وجد) - 🔑 فقط إذا كان EXTERNAL
+        from apps.orders.models import OrderDelivery
+        
+        driver_type = None
+        driver_id = None
+        if hasattr(order, 'delivery') and order.delivery:
+            driver_type = order.delivery.driver_type
+            driver_id = order.delivery.driver_id
+        
+        # 🔑 منطق السائقين: فقط EXTERNAL يحصل على driver_payout
+        if (split['driver_payout'] > 0 and 
+            driver_type == OrderDelivery.DriverType.EXTERNAL):
             ledger_service.record_transaction(
                 transaction_type='commission',
                 amount=split['driver_commission'],
@@ -133,7 +150,7 @@ def handle_payment_completed(sender, **kwargs):
                 reference_type='order',
                 reference_id=str(order.id),
                 metadata={
-                    'driver_id': str(order.driver_id),
+                    'driver_id': str(driver_id),
                 }
             )
 
@@ -146,15 +163,19 @@ def handle_payment_completed(sender, **kwargs):
                 reference_type='order',
                 reference_id=str(order.id),
                 metadata={
-                    'driver_id': str(order.driver_id),
+                    'driver_id': str(driver_id),
                 }
             )
 
         # تحديث أرصدة البائعين
         _update_vendor_balance(order.vendor_id, split['vendor_payout'])
 
-        if order.driver_id:
-            _update_driver_balance(order.driver_id, split['driver_payout'])
+        # 🔑 منطق السائقين: فقط EXTERNAL يتم تحديث رصيده
+        if (driver_id and 
+            driver_type == OrderDelivery.DriverType.EXTERNAL and
+            split['driver_payout'] > 0):
+            _update_driver_balance(driver_id, split['driver_payout'], driver_type)  # 🔑 تمرير driver_type
+        # إذا كان INTERNAL: لا نحدث رصيد السائق (المال للمورد)
 
         logger.info(f"Payment completed processed for order {order.id}")
 
@@ -276,74 +297,40 @@ def handle_delivery_completed(sender, **kwargs):
 @receiver(refund_requested)
 def handle_refund_requested(sender, **kwargs):
     """
-    معالجة طلب الاسترجاع
+    معالجة طلب الاسترجاع (Legacy Signal)
+    
+    ملاحظة: هذا Signal محفوظ للتوافق مع الكود القديم.
+    SplitRefundService يتعامل مع الاسترداد بشكل كامل الآن.
     """
-    from .models import Transaction
-    from .services import ledger_service
-    from .integrations import tap_client
-
+    from apps.orders.services import split_refund_service
+    from apps.orders.models import OrderRefund
+    
     order = kwargs.get('order')
     refund_amount = kwargs.get('amount')
     reason = kwargs.get('reason', '')
+    user = kwargs.get('user')
 
     if not order or not refund_amount:
         return
 
     try:
-        # البحث عن المعاملة الأصلية
-        original_transaction = Transaction.objects.filter(
+        # البحث عن آخر طلب استرداد للطلب
+        refund = OrderRefund.objects.filter(
             order=order,
-            status='completed'
-        ).first()
-
-        if not original_transaction:
-            logger.error(f"No completed transaction found for order {order.id}")
-            return
-
-        # طلب الاسترجاع من Tap
-        if original_transaction.tap_charge_id:
-            tap_refund = tap_client.refund_payment(
-                charge_id=original_transaction.tap_charge_id,
-                amount=Decimal(str(refund_amount)),
-                reason=reason,
-                metadata={'order_id': str(order.id)}
-            )
-
-            # إنشاء معاملة الاسترجاع
-            refund_transaction = Transaction.objects.create(
-                order=order,
-                amount=-refund_amount,  # سالب للاسترجاع
-                currency='SAR',
-                status='completed',
-                transaction_type='refund',
-                tap_charge_id=tap_refund.get('id'),
-                parent_transaction=original_transaction,
-                metadata={
-                    'reason': reason,
-                    'tap_refund': tap_refund,
-                }
-            )
-
-            # تسجيل في السجل المالي
-            ledger_service.record_transaction(
-                transaction_type='refund',
-                amount=refund_amount,
-                currency='SAR',
-                debit_account='customer_payments',
-                credit_account='cash',
-                reference_type='refund',
-                reference_id=str(refund_transaction.id),
-                metadata={
-                    'original_transaction': str(original_transaction.id),
-                    'reason': reason,
-                }
-            )
-
-            logger.info(f"Refund processed for order {order.id}: {refund_amount}")
+            status=OrderRefund.RefundStatus.REQUESTED
+        ).order_by('-requested_at').first()
+        
+        if refund:
+            # إذا كان موجوداً، معالجة مباشرة (إذا لم يتطلب موافقة)
+            if not refund.requires_vendor_approval:
+                split_refund_service.process_refund(refund)
+            logger.info(f"Refund request signal handled for order {order.id}")
+        else:
+            logger.warning(f"No refund found for order {order.id} in signal handler")
 
     except Exception as e:
-        logger.error(f"Error processing refund: {e}")
-        raise
+        logger.error(f"Error processing refund signal: {e}")
+        # لا نرفع Exception لتجنب كسر النظام
 
 
 # =============================================
@@ -353,9 +340,20 @@ def handle_refund_requested(sender, **kwargs):
 def _update_vendor_balance(vendor_id: str, amount: Decimal):
     """تحديث رصيد التاجر"""
     from .models import VendorBalance
+    from apps.stores.models import Store
 
-    balance, created = VendorBalance.objects.get_or_create(
-        vendor_id=vendor_id,
+    try:
+        vendor = Store.objects.get(id=vendor_id)
+        # استخدام hash() لتحويل UUID إلى int بشكل آمن
+        owner_id = abs(hash(vendor.owner.id)) if hasattr(vendor, 'owner') and vendor.owner else abs(hash(vendor_id))
+    except Store.DoesNotExist:
+        # إذا لم يتم العثور على المتجر، استخدام hash مباشرة
+        owner_id = abs(hash(vendor_id))
+
+    # استخدام select_for_update() لحماية من race conditions
+    balance, created = VendorBalance.objects.select_for_update().get_or_create(
+        owner_type='vendor',
+        owner_id=owner_id,
         defaults={'available_balance': Decimal('0'), 'pending_balance': Decimal('0')}
     )
 
@@ -365,16 +363,58 @@ def _update_vendor_balance(vendor_id: str, amount: Decimal):
     balance.save(update_fields=['pending_balance', 'updated_at'])
 
 
-def _update_driver_balance(driver_id: str, amount: Decimal):
-    """تحديث رصيد السائق"""
+def _update_driver_balance(driver_id: str, amount: Decimal, driver_type: Optional[str] = None):
+    """
+    تحديث رصيد السائق
+    
+    🔑 منطق السائقين:
+    - EXTERNAL: له Store (من نوع LOGISTICS) - يُعامل كـ vendor
+    - INTERNAL: موظف عند المورد - لا يُحدث رصيده
+    """
     from .models import VendorBalance
+    from apps.users.models import User
+    from apps.stores.models import Store, StoreType
+    from apps.orders.models import OrderDelivery
 
-    # نستخدم نفس النموذج للسائقين
-    balance, created = VendorBalance.objects.get_or_create(
-        vendor_id=driver_id,
-        vendor_type='driver',
-        defaults={'available_balance': Decimal('0'), 'pending_balance': Decimal('0')}
-    )
+    # 🔑 منطق السائقين: فقط EXTERNAL يُحدث رصيده
+    if driver_type == OrderDelivery.DriverType.INTERNAL:
+        # INTERNAL - لا يُحدث رصيده (المال للمورد)
+        return
+
+    try:
+        driver = User.objects.get(id=driver_id)
+        
+        # 🔑 البحث عن Store للسائق (من نوع LOGISTICS)
+        driver_store = Store.objects.filter(
+            owner=driver,
+            store_type=StoreType.LOGISTICS
+        ).first()
+        
+        if driver_store:
+            # استخدام Store كـ vendor
+            owner_id = abs(hash(driver_store.owner.id)) if hasattr(driver_store, 'owner') and driver_store.owner else abs(hash(str(driver_store.id)))
+            balance, created = VendorBalance.objects.select_for_update().get_or_create(
+                owner_type='vendor',  # 🔑 vendor وليس driver
+                owner_id=owner_id,
+                defaults={'available_balance': Decimal('0'), 'pending_balance': Decimal('0')}
+            )
+        else:
+            # إذا لم يوجد Store، استخدام User (للتوافق مع البيانات القديمة)
+            logger.warning(f"Driver {driver_id} (EXTERNAL) has no Store - using User balance")
+            owner_id = abs(hash(driver.id))
+            balance, created = VendorBalance.objects.select_for_update().get_or_create(
+                owner_type='driver',  # fallback
+                owner_id=owner_id,
+                defaults={'available_balance': Decimal('0'), 'pending_balance': Decimal('0')}
+            )
+    except User.DoesNotExist:
+        # إذا لم يتم العثور على السائق، استخدام hash مباشرة
+        owner_id = abs(hash(driver_id))
+        balance, created = VendorBalance.objects.select_for_update().get_or_create(
+            owner_type='driver',  # fallback
+            owner_id=owner_id,
+            defaults={'available_balance': Decimal('0'), 'pending_balance': Decimal('0')}
+        )
 
     balance.pending_balance += amount
     balance.save(update_fields=['pending_balance', 'updated_at'])

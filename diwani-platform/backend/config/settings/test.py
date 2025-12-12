@@ -19,17 +19,27 @@ TESTING = True
 SECRET_KEY = 'test-secret-key-not-for-production-use-only-for-testing'
 
 # ===================================
-# Database - SQLite for Speed
+# Database - PostgreSQL + PostGIS (Dockerized)
 # ===================================
+# استخدام PostgreSQL من Docker Compose لضمان تطابق البيئات
+# وحل مشكلة فشل اختبارات PostGIS
+import os
+
 DATABASES = {
     'default': {
-        'ENGINE': 'django.contrib.gis.db.backends.spatialite',
-        'NAME': ':memory:',
+        'ENGINE': 'django.contrib.gis.db.backends.postgis',
+        'NAME': os.environ.get('POSTGRES_DB', 'diwani_db'),
+        'USER': os.environ.get('POSTGRES_USER', 'diwani_user'),
+        'PASSWORD': os.environ.get('POSTGRES_PASSWORD', 'diwani_secure_pass_2025'),
+        'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
+        'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+        'TEST': {
+            'NAME': 'test_diwani_db',  # قاعدة بيانات منفصلة للاختبارات
+            'CHARSET': 'utf8',
+        },
+        'CONN_MAX_AGE': 0,  # إغلاق الاتصال بعد كل طلب في الاختبارات
     }
 }
-
-# For SQLite with SpatiaLite
-SPATIALITE_LIBRARY_PATH = 'mod_spatialite'
 
 # ===================================
 # Password Hashers - Faster for Tests

@@ -229,10 +229,20 @@ def create_payout(request, data: PayoutCreateSchema):
     if not store:
         return {'error': 'لا يوجد متجر مسجل'}
 
-    # التحقق من الرصيد
+    # التحقق من الرصيد (بما في ذلك المحجوز)
     balance = VendorBalance.objects.filter(vendor=store).first()
-    if not balance or balance.available_balance < Decimal(str(data.amount)):
-        return {'error': 'الرصيد غير كافٍ'}
+    if not balance:
+        return {'error': 'لا يوجد رصيد مسجل'}
+    
+    # الرصيد المتاح = available_balance - reserved_balance
+    available = balance.available_balance - balance.reserved_balance
+    if available < Decimal(str(data.amount)):
+        return {
+            'error': f'الرصيد غير كافٍ. المتاح: {available} ر.س، المطلوب: {data.amount} ر.س',
+            'available_balance': str(balance.available_balance),
+            'reserved_balance': str(balance.reserved_balance),
+            'available': str(available)
+        }
 
     # التحقق من الحد الأدنى
     min_amount = settings.FINANCE_SETTINGS.get('MIN_PAYOUT_AMOUNT', 100)

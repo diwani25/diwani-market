@@ -15,3 +15,5 @@ class ProductsConfig(AppConfig):
     def ready(self):
         """تهيئة التطبيق"""
         from . import signals  # noqa: F401
+        # استيراد نماذج الكتالوج الموحد
+        from . import models_master_catalog  # noqa: F401

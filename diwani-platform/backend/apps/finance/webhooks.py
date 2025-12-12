@@ -81,6 +81,37 @@ def handle_charge_captured(data: Dict[str, Any]) -> Dict[str, Any]:
     try:
         order = Order.objects.get(id=reference_id)
 
+        # ⚠️ CRITICAL: إذا كان الطلب من مناقصة (source='tender')
+        # يجب تحويل Proposal من AWAITING_PAYMENT إلى ACCEPTED
+        if order.source == 'tender' and order.is_parent:
+            # البحث عن Proposal المرتبط بهذا الطلب
+            from apps.tenders.models import TenderProposal, ProposalStatus
+            from apps.tenders.services import tender_service
+            
+            # البحث عن Proposal في حالة AWAITING_PAYMENT مرتبط بهذا الطلب
+            # (يمكن ربط Proposal بـ Order عبر metadata أو customer_notes)
+            try:
+                # البحث عن Proposal من خلال customer و vendor
+                if order.child_orders.exists():
+                    child_order = order.child_orders.first()
+                    vendor = child_order.vendor
+                    
+                    # البحث عن Proposal في حالة AWAITING_PAYMENT لهذا المورد
+                    # (نفترض أن Proposal مرتبط بـ Order عبر customer_notes أو metadata)
+                    proposals = TenderProposal.objects.filter(
+                        vendor=vendor,
+                        status=ProposalStatus.AWAITING_PAYMENT,
+                        tender__customer=order.customer
+                    ).order_by('-created_at')
+                    
+                    if proposals.exists():
+                        proposal = proposals.first()
+                        # ⚠️ CRITICAL: تحويل Proposal إلى ACCEPTED بعد الدفع الناجح
+                        proposal.accept()
+                        logger.info(f"Proposal {proposal.id} converted to ACCEPTED after payment")
+            except Exception as e:
+                logger.error(f"Error updating proposal status: {e}")
+
         # إرسال إشارة الدفع المكتمل
         payment_completed.send(
             sender=Order,
@@ -142,15 +173,15 @@ def handle_charge_failed(data: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def handle_refund_created(data: Dict[str, Any]) -> Dict[str, Any]:
-    """معالجة إنشاء استرجاع"""
+    """معالجة إنشاء استرجاع من Tap (Webhook)"""
     from .models import Transaction
-    from .services import ledger_service
+    from apps.orders.models import OrderRefund, RefundDistribution
 
     refund_id = data.get('id')
     charge_id = data.get('charge_id')
     amount = Decimal(str(data.get('amount', 0)))
 
-    logger.info(f"Refund created: {refund_id}, amount: {amount}")
+    logger.info(f"Refund created webhook: {refund_id}, amount: {amount}")
 
     try:
         # البحث عن المعاملة الأصلية
@@ -159,8 +190,33 @@ def handle_refund_created(data: Dict[str, Any]) -> Dict[str, Any]:
             status='completed'
         ).first()
 
-        if original:
-            # تسجيل الاسترجاع
+        if not original or not original.order:
+            return {'error': 'Original transaction not found'}
+
+        # البحث عن OrderRefund المرتبط
+        refund = OrderRefund.objects.filter(
+            order=original.order,
+            status__in=[
+                OrderRefund.RefundStatus.REQUESTED,
+                OrderRefund.RefundStatus.PROCESSING
+            ]
+        ).order_by('-requested_at').first()
+
+        if refund:
+            # تحديث RefundDistribution للعميل
+            customer_distribution = refund.distributions.filter(
+                recipient_type=RefundDistribution.RecipientType.CUSTOMER
+            ).first()
+
+            if customer_distribution:
+                customer_distribution.tap_refund_id = refund_id
+                customer_distribution.status = RefundDistribution.DistributionStatus.PROCESSED
+                customer_distribution.processed_at = timezone.now()
+                customer_distribution.save()
+
+                logger.info(f"Updated customer distribution for refund {refund.id}")
+            
+            # إنشاء Transaction record (للتوافق مع النظام القديم)
             Transaction.objects.create(
                 order=original.order,
                 amount=-amount,
@@ -172,24 +228,12 @@ def handle_refund_created(data: Dict[str, Any]) -> Dict[str, Any]:
                 metadata=data,
             )
 
-            # تسجيل في السجل المالي
-            ledger_service.record_transaction(
-                transaction_type='refund',
-                amount=amount,
-                currency='SAR',
-                debit_account='customer_payments',
-                credit_account='cash',
-                reference_type='refund',
-                reference_id=refund_id,
-                metadata={'original_charge': charge_id}
-            )
+            return {'refund_id': refund_id, 'status': 'processed', 'order_refund_id': str(refund.id)}
 
-            return {'refund_id': refund_id, 'status': 'processed'}
-
-        return {'error': 'Original transaction not found'}
+        return {'error': 'OrderRefund not found'}
 
     except Exception as e:
-        logger.error(f"Refund processing error: {e}")
+        logger.error(f"Refund webhook processing error: {e}")
         return {'error': str(e)}
 
 

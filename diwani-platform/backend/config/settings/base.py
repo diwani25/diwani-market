@@ -18,6 +18,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 env = environ.Env(
     DEBUG=(bool, False),
     ALLOWED_HOSTS=(list, ['localhost', '127.0.0.1']),
+    FIELD_ENCRYPTION_KEY=(str, ''),
 )
 
 # Read .env file if exists
@@ -56,6 +57,7 @@ THIRD_PARTY_APPS = [
     'django_otp',
     'django_otp.plugins.otp_totp',
     'django_otp.plugins.otp_static',
+    'django_prometheus',  # Prometheus metrics - MUST be last
 ]
 
 LOCAL_APPS = [
@@ -70,6 +72,8 @@ LOCAL_APPS = [
     'apps.realtime.apps.RealtimeConfig',  # Real-time & WebSockets
     'apps.chat.apps.ChatConfig',  # المحادثات
     'apps.tracking.apps.TrackingConfig',  # نظام التتبع والتوصيل
+    'apps.tenders.apps.TendersConfig',  # نظام المناقصات (RFQ)
+    'apps.disputes.apps.DisputesConfig',  # نظام النزاعات
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -78,6 +82,8 @@ INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 # Middleware
 # ===================================
 MIDDLEWARE = [
+    # Prometheus metrics - MUST be first
+    'django_prometheus.middleware.PrometheusBeforeMiddleware',
     # Security & Performance (First Layer)
     'apps.core.middleware.RequestIDMiddleware',
     'apps.core.middleware.SecurityHeadersMiddleware',
@@ -97,6 +103,8 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     # Error Handling (Last Layer)
     'apps.core.middleware.JSONErrorMiddleware',
+    # Prometheus metrics - MUST be last
+    'django_prometheus.middleware.PrometheusAfterMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -288,6 +296,16 @@ CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_TIME_LIMIT = 30 * 60  # 30 minutes
 CELERY_BEAT_SCHEDULER = 'django_celery_beat.schedulers:DatabaseScheduler'
+
+# Celery Beat Schedule (يتم إدارتها عبر DatabaseScheduler)
+# يمكن إضافة مهام مجدولة هنا أو عبر Django Admin
+# مثال:
+# CELERY_BEAT_SCHEDULE = {
+#     'auto-approve-expired-refunds': {
+#         'task': 'orders.auto_approve_expired_refunds',
+#         'schedule': crontab(hour='*/6'),  # كل 6 ساعات
+#     },
+# }
 
 # ===================================
 # Elasticsearch Configuration
@@ -570,7 +588,10 @@ PASSWORD_HASHERS = [
 # Field-Level Encryption Key
 # CRITICAL: Must be exactly 32 characters for AES-256
 # Generate with: python -c "import secrets; print(secrets.token_hex(16))"
-FIELD_ENCRYPTION_KEY = env('FIELD_ENCRYPTION_KEY')
+FIELD_ENCRYPTION_KEY = env('FIELD_ENCRYPTION_KEY', default='')
+if not FIELD_ENCRYPTION_KEY:
+    import secrets
+    FIELD_ENCRYPTION_KEY = secrets.token_hex(16)  # 32 characters
 
 # Rate Limiting Settings
 RATELIMIT_ENABLE = True

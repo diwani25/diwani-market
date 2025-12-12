@@ -199,12 +199,15 @@ def vendor_post_save(sender, instance, created: bool, **kwargs):
         return
 
     try:
-        index_vendor_task.delay(instance.id)
+        # VendorProfile uses user as primary_key, so use user.id
+        vendor_id = instance.user.id if hasattr(instance, 'user') else instance.user_id
+        index_vendor_task.delay(vendor_id)
 
         action = 'created' if created else 'updated'
-        logger.info(f"[Search] Vendor {action}: {instance.id} - {instance.company_name}")
+        logger.info(f"[Search] Vendor {action}: {vendor_id} - {instance.company_name}")
     except Exception as e:
-        logger.error(f"[Search] Error indexing vendor {instance.id}: {e}")
+        vendor_id = instance.user.id if hasattr(instance, 'user') else instance.user_id
+        logger.error(f"[Search] Error indexing vendor {vendor_id}: {e}")
 
 
 @receiver(post_delete, sender='users.VendorProfile')
@@ -216,10 +219,13 @@ def vendor_post_delete(sender, instance, **kwargs):
         return
 
     try:
-        delete_vendor_from_index_task.delay(instance.id)
-        logger.info(f"[Search] Vendor deleted from index: {instance.id}")
+        # VendorProfile uses user as primary_key, so use user.id
+        vendor_id = instance.user.id if hasattr(instance, 'user') else instance.user_id
+        delete_vendor_from_index_task.delay(vendor_id)
+        logger.info(f"[Search] Vendor deleted from index: {vendor_id}")
     except Exception as e:
-        logger.error(f"[Search] Error deleting vendor {instance.id}: {e}")
+        vendor_id = instance.user.id if hasattr(instance, 'user') else instance.user_id
+        logger.error(f"[Search] Error deleting vendor {vendor_id}: {e}")
 
 
 # ===================================
@@ -342,9 +348,10 @@ class SearchIndexManager:
         """إعادة فهرسة جميع الموردين"""
         from apps.users.models import VendorProfile
 
-        vendors = VendorProfile.objects.filter(is_verified=True)
+        from apps.users.models import VerificationStatus
+        vendors = VendorProfile.objects.filter(verification_status=VerificationStatus.VERIFIED)
         for vendor in vendors.iterator(chunk_size=100):
-            index_vendor_task.delay(vendor.id)
+            index_vendor_task.delay(vendor.user.id)
 
         logger.info(f"[Search] Queued {vendors.count()} vendors for reindexing")
 

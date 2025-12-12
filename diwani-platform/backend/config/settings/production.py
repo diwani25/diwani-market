@@ -76,7 +76,7 @@ def filter_sentry_transactions(event, hint):
 # Production Security Settings
 # ===================================
 DEBUG = False
-ALLOWED_HOSTS = env('ALLOWED_HOSTS', default='').split(',')
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['78.47.223.71', 'www.diwani-ai.com', 'diwani-ai.com', 'localhost', '127.0.0.1', 'backend'])
 
 # Security Headers
 SECURE_SSL_REDIRECT = True
@@ -97,8 +97,15 @@ SESSION_COOKIE_AGE = env.int('SESSION_COOKIE_AGE', default=86400)  # 24 hours
 CSRF_COOKIE_SECURE = True
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = 'Lax'
+# CSRF_TRUSTED_ORIGINS: Build from ALLOWED_HOSTS
+# Handle both string (comma-separated) and list formats
+if isinstance(ALLOWED_HOSTS, str):
+    hosts_list = [h.strip() for h in ALLOWED_HOSTS.split(',') if h.strip()]
+else:
+    hosts_list = [h.strip() for h in ALLOWED_HOSTS if h.strip()]
+
 CSRF_TRUSTED_ORIGINS = [
-    f"https://{host.strip()}" for host in ALLOWED_HOSTS if host.strip()
+    f"https://{host}" for host in hosts_list
 ]
 
 # ===================================

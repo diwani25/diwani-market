@@ -1,7 +1,9 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import axios from 'axios';
 import './App.css';
+
+// Import Axios with Interceptors (Centralized Error Handling & Token Refresh)
+import axios from './config/axios/interceptors';
 
 // Import components (we'll create these)
 import HomePage from './components/HomePage';
@@ -10,6 +12,7 @@ import RegisterPage from './components/auth/RegisterPage';
 import ForgotPasswordPage from './components/auth/ForgotPasswordPage';
 import CustomerDashboard from './components/customer/CustomerDashboard';
 import SupplierDashboard from './components/supplier/SupplierDashboard';
+import VendorDashboard from './components/dashboards/vendor/VendorDashboard';
 import DriverDashboard from './components/driver/DriverDashboard';
 import AdminDashboard from './components/admin/AdminDashboard';
 import AdminUsersPage from './components/admin/AdminUsersPage';
@@ -26,12 +29,14 @@ import TermsPage from './components/pages/TermsPage';
 import PrivacyPage from './components/pages/PrivacyPage';
 import Navigation from './components/layout/Navigation';
 import { ToastProvider } from './components/ui/toast';
+// Tenders Pages
+import CreateTenderPage from './components/tenders/CreateTenderPage';
+import MyTendersPage from './components/tenders/MyTendersPage';
+import TenderDetailPage from './components/tenders/TenderDetailPage';
+import OpportunitiesPage from './components/tenders/OpportunitiesPage';
+import MyProposalsPage from './components/tenders/MyProposalsPage';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api/v1`;
-
-// Configure axios defaults
-axios.defaults.baseURL = API;
+// Axios is already configured with baseURL in interceptors.js
 
 // Auth Context
 const AuthContext = createContext();
@@ -226,10 +231,32 @@ function App() {
                     </ProtectedRoute>
                   } />
                   
-                  {/* Supplier Routes */}
+                  {/* Tenders Routes - Customer */}
+                  <Route path="/tenders/create" element={
+                    <ProtectedRoute allowedRoles={['customer']}>
+                      <CreateTenderPage />
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/tenders/my" element={
+                    <ProtectedRoute allowedRoles={['customer']}>
+                      <MyTendersPage />
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/tenders/:id" element={
+                    <ProtectedRoute allowedRoles={['customer']}>
+                      <TenderDetailPage />
+                    </ProtectedRoute>
+                  } />
+                  
+                  {/* Supplier/Vendor Routes */}
                   <Route path="/supplier/dashboard" element={
-                    <ProtectedRoute allowedRoles={['supplier']}>
-                      <SupplierDashboard />
+                    <ProtectedRoute allowedRoles={['supplier', 'vendor']}>
+                      <VendorDashboard />
+                    </ProtectedRoute>
+                  } />
+                  <Route path="/vendor/dashboard" element={
+                    <ProtectedRoute allowedRoles={['supplier', 'vendor']}>
+                      <VendorDashboard />
                     </ProtectedRoute>
                   } />
 

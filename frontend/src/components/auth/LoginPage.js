@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
 import { PhoneIcon, KeyIcon } from '@heroicons/react/24/outline';
-import axios from 'axios';
+import axios from '../../config/axios/interceptors';
 
 const LoginPage = () => {
   const [step, setStep] = useState('phone'); // 'phone' or 'otp'

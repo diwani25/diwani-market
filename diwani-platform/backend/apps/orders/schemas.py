@@ -397,6 +397,69 @@ class RefundRequestSchema(Schema):
     amount: Optional[Decimal] = None  # إذا لم يُحدد، يُسترد المبلغ الكامل
     reason: str
     reason_details: Optional[str] = None
+    evidence_images: Optional[List[str]] = None
+
+
+class RefundDistributionSchema(Schema):
+    """توزيع الإرجاع"""
+    id: UUID
+    recipient_type: str
+    recipient_id: Optional[UUID]
+    original_amount: Decimal
+    refund_amount: Decimal
+    status: str
+    tap_refund_id: Optional[str]
+    processed_at: Optional[datetime]
+    error_message: Optional[str]
+
+
+class RefundApprovalSchema(Schema):
+    """موافقة المورد على الإرجاع"""
+    id: UUID
+    order_id: UUID
+    order_number: str
+    vendor_id: UUID
+    vendor_name: str
+    status: str
+    response_notes: Optional[str]
+    rejection_reason: Optional[str]
+    requested_at: datetime
+    responded_at: Optional[datetime]
+    expires_at: datetime
+    is_expired: bool
+
+
+class RefundDetailSchema(Schema):
+    """تفاصيل الاسترداد الكاملة"""
+    id: UUID
+    order_id: UUID
+    order_number: str
+    item_id: Optional[UUID]
+    amount: Decimal
+    status: str
+    reason: str
+    reason_details: Optional[str]
+    evidence_images: List[str]
+    rejection_reason: Optional[str]
+    transaction_id: Optional[str]
+    requires_vendor_approval: bool
+    auto_approve_after_days: int
+    split_details: Dict[str, Any]
+    requested_at: datetime
+    approved_at: Optional[datetime]
+    completed_at: Optional[datetime]
+    distributions: List[RefundDistributionSchema]
+    approvals: List[RefundApprovalSchema]
+
+
+class RefundApproveSchema(Schema):
+    """موافقة على الإرجاع"""
+    notes: Optional[str] = None
+
+
+class RefundRejectSchema(Schema):
+    """رفض الإرجاع"""
+    reason: str
 
 
 # =============================================
@@ -490,6 +553,15 @@ class CartSchema(Schema):
     items_count: int
     created_at: datetime
     updated_at: datetime
+
+
+class CheckoutSchema(Schema):
+    """إنشاء طلبات من السلة"""
+    delivery_address_id: Optional[UUID] = None
+    delivery_type: str = 'standard'
+    delivery_notes: Optional[str] = None
+    payment_method: str = 'card'
+    customer_notes: Optional[str] = None
 
 
 class AddToCartSchema(Schema):

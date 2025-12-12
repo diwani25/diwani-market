@@ -6,6 +6,7 @@
 - أنواع متعددة من الطلبات (منتجات، خدمات، تأجير، نقل)
 - تتبع حالة الطلب بالتفصيل
 - نظام التوصيل مع التتبع
+- نظام الشحنات (القوافل) - تقسيم الطلب إلى عدة شحنات
 - المراجعات والتقييمات
 - الإلغاء والاسترداد
 """
@@ -18,6 +19,7 @@ from django.conf import settings
 from django.contrib.contenttypes.fields import GenericRelation
 from django.contrib.gis.db import models as gis_models
 from django.db import models
+from django.db.models import Sum
 from django.utils import timezone
 
 
@@ -153,6 +155,8 @@ class Order(models.Model):
         'stores.Store',
         on_delete=models.PROTECT,
         related_name='orders',
+        null=True,
+        blank=True,
         verbose_name='المتجر'
     )
 
@@ -309,6 +313,10 @@ class Order(models.Model):
         blank=True,
         verbose_name='وقت تأكيد الطلب'
     )
+    inventory_reserved = models.BooleanField(
+        default=False,
+        help_text='تم حجز المخزون لهذا الطلب'
+    )
     confirmed_at = models.DateTimeField(
         null=True,
         blank=True,
@@ -443,6 +451,20 @@ class Order(models.Model):
         verbose_name='تاريخ التحديث'
     )
 
+    # Parent/Child Orders - للطلبات المتعددة من عدة موردين
+    parent_order = models.ForeignKey(
+        'self',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='child_orders',
+        verbose_name='الطلب الرئيسي'
+    )
+    is_parent = models.BooleanField(
+        default=False,
+        verbose_name='هل هو طلب رئيسي'
+    )
+
     class Meta:
         db_table = 'orders'
         verbose_name = 'طلب'
@@ -454,6 +476,8 @@ class Order(models.Model):
             models.Index(fields=['vendor', '-created_at']),
             models.Index(fields=['status', '-created_at']),
             models.Index(fields=['payment_status']),
+            models.Index(fields=['parent_order']),
+            models.Index(fields=['is_parent']),
         ]
 
     def __str__(self):
@@ -480,22 +504,43 @@ class Order(models.Model):
 
     def calculate_totals(self):
         """حساب المجاميع"""
-        # المجموع الفرعي من العناصر
-        items_total = sum(
-            item.total_price for item in self.items.all()
-        ) if self.pk else Decimal('0')
+        # إذا كان ParentOrder، نحسب من child orders
+        if self.is_parent and self.pk:
+            # جمع المبالغ من جميع الطلبات الفرعية
+            child_totals = self.child_orders.aggregate(
+                subtotal=Sum('subtotal'),
+                delivery_fee=Sum('delivery_fee'),
+                service_fee=Sum('service_fee'),
+                tax_amount=Sum('tax_amount'),
+                discount_amount=Sum('discount_amount'),
+                coupon_discount=Sum('coupon_discount'),
+                total_amount=Sum('total_amount')
+            )
+            
+            self.subtotal = child_totals['subtotal'] or Decimal('0')
+            self.delivery_fee = child_totals['delivery_fee'] or Decimal('0')
+            self.service_fee = child_totals['service_fee'] or Decimal('0')
+            self.tax_amount = child_totals['tax_amount'] or Decimal('0')
+            self.discount_amount = child_totals['discount_amount'] or Decimal('0')
+            self.coupon_discount = child_totals['coupon_discount'] or Decimal('0')
+            self.total_amount = child_totals['total_amount'] or Decimal('0')
+        else:
+            # المجموع الفرعي من العناصر
+            items_total = sum(
+                item.total_price for item in self.items.all()
+            ) if self.pk else Decimal('0')
 
-        self.subtotal = items_total
-        self.tax_amount = (self.subtotal * Decimal('0.15')).quantize(Decimal('0.01'))
+            self.subtotal = items_total
+            self.tax_amount = (self.subtotal * Decimal('0.15')).quantize(Decimal('0.01'))
 
-        self.total_amount = (
-            self.subtotal
-            + self.delivery_fee
-            + self.service_fee
-            + self.tax_amount
-            - self.discount_amount
-            - self.coupon_discount
-        )
+            self.total_amount = (
+                self.subtotal
+                + self.delivery_fee
+                + self.service_fee
+                + self.tax_amount
+                - self.discount_amount
+                - self.coupon_discount
+            )
 
     def update_status(self, new_status: str, user=None, notes: str = ''):
         """تحديث حالة الطلب"""
@@ -556,6 +601,51 @@ class Order(models.Model):
     def remaining_amount(self) -> Decimal:
         """المبلغ المتبقي"""
         return self.total_amount - self.paid_amount
+
+    @property
+    def is_child_order(self) -> bool:
+        """هل هذا الطلب طلب فرعي"""
+        return self.parent_order is not None
+
+    @property
+    def has_children(self) -> bool:
+        """هل هذا الطلب له طلبات فرعية"""
+        return self.child_orders.exists()
+
+    def get_all_child_orders(self):
+        """الحصول على جميع الطلبات الفرعية"""
+        return self.child_orders.all()
+
+    def get_total_amount_with_children(self) -> Decimal:
+        """الحصول على المبلغ الإجمالي للطلب الرئيسي مع جميع الطلبات الفرعية"""
+        if self.is_parent:
+            total = self.total_amount
+            for child in self.child_orders.all():
+                total += child.total_amount
+            return total
+        return self.total_amount
+
+    def cancel_with_children(self, user, reason: str, notes: str = ''):
+        """إلغاء الطلب الرئيسي مع جميع الطلبات الفرعية"""
+        from .services import OrderService
+        order_service = OrderService()
+        
+        # إلغاء جميع الطلبات الفرعية أولاً
+        for child in self.child_orders.all():
+            order_service.cancel_order(
+                order=child,
+                user=user,
+                reason=reason,
+                notes=notes
+            )
+        
+        # إلغاء الطلب الرئيسي
+        return order_service.cancel_order(
+            order=self,
+            user=user,
+            reason=reason,
+            notes=notes
+        )
 
 
 # =============================================
@@ -805,6 +895,20 @@ class OrderDelivery(models.Model):
         blank=True,
         related_name='deliveries',
         verbose_name='السائق'
+    )
+    
+    # نوع السائق - CRITICAL: يحدد مسار المال
+    class DriverType(models.TextChoices):
+        """نوع السائق - يحدد مسار المال"""
+        INTERNAL = 'internal', 'سائق المورد (أسطول خاص)'  # موظف عند المورد، المال للمورد
+        EXTERNAL = 'external', 'سائق حر/شركة نقل (طرف ثالث)'  # مستقل، المال له
+    
+    driver_type = models.CharField(
+        max_length=20,
+        choices=DriverType.choices,
+        default=DriverType.EXTERNAL,  # افتراضي: طرف ثالث (للتوافق مع البيانات القديمة)
+        verbose_name='نوع السائق',
+        help_text='INTERNAL: سائق المورد (الأسطول الخاص) - المال للمورد. EXTERNAL: سائق حر/شركة نقل - المال للسائق.'
     )
 
     # الحالة
@@ -1342,11 +1446,269 @@ class OrderRefund(models.Model):
         verbose_name='وقت الإكمال'
     )
 
+    # Split Refund Fields
+    requires_vendor_approval = models.BooleanField(
+        default=True,
+        verbose_name='يتطلب موافقة المورد'
+    )
+    auto_approve_after_days = models.PositiveIntegerField(
+        default=7,
+        verbose_name='الموافقة التلقائية بعد (أيام)'
+    )
+    split_details = models.JSONField(
+        default=dict,
+        blank=True,
+        verbose_name='تفاصيل التوزيع'
+    )
+
     class Meta:
         db_table = 'order_refunds'
         verbose_name = 'استرداد'
         verbose_name_plural = 'الاستردادات'
         ordering = ['-requested_at']
+        indexes = [
+            models.Index(fields=['order', 'status']),
+            models.Index(fields=['status', '-requested_at']),
+        ]
 
     def __str__(self):
         return f'استرداد {self.order.order_number} - {self.amount} ر.س'
+
+
+# =============================================
+# توزيع الإرجاع (Split Refund Distribution)
+# =============================================
+
+class RefundDistribution(models.Model):
+    """
+    توزيع الإرجاع على الأطراف
+    
+    يسجل كيف تم توزيع الإرجاع:
+    - للعميل (من Tap)
+    - من المورد (خصم من رصيده)
+    - من السائق (خصم من رصيده)
+    - من المنصة (خصم من عمولتها)
+    """
+
+    class RecipientType(models.TextChoices):
+        """نوع المستلم/المخصوم منه"""
+        CUSTOMER = 'customer', 'العميل'
+        VENDOR = 'vendor', 'المورد'
+        DRIVER = 'driver', 'السائق'
+        PLATFORM = 'platform', 'المنصة'
+
+    class DistributionStatus(models.TextChoices):
+        """حالة التوزيع"""
+        PENDING = 'pending', 'قيد الانتظار'
+        APPROVED = 'approved', 'موافق عليه'
+        PROCESSING = 'processing', 'قيد المعالجة'
+        PROCESSED = 'processed', 'مُعالج'
+        FAILED = 'failed', 'فاشل'
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+
+    refund = models.ForeignKey(
+        OrderRefund,
+        on_delete=models.CASCADE,
+        related_name='distributions',
+        verbose_name='الاسترداد'
+    )
+
+    # المستلم/المخصوم منه
+    recipient_type = models.CharField(
+        max_length=20,
+        choices=RecipientType.choices,
+        verbose_name='نوع المستلم'
+    )
+    recipient_id = models.UUIDField(
+        null=True,
+        blank=True,
+        verbose_name='معرف المستلم',
+        help_text='vendor_id أو driver_id، أو null للمنصة'
+    )
+
+    # المبالغ
+    original_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        verbose_name='المبلغ الأصلي',
+        help_text='المبلغ الأصلي الذي استلمه هذا الطرف'
+    )
+    refund_amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        verbose_name='مبلغ الإرجاع',
+        help_text='المبلغ المراد إرجاعه/خصمه من هذا الطرف'
+    )
+
+    # الحالة
+    status = models.CharField(
+        max_length=20,
+        choices=DistributionStatus.choices,
+        default=DistributionStatus.PENDING,
+        verbose_name='الحالة'
+    )
+
+    # Tap Integration
+    tap_refund_id = models.CharField(
+        max_length=100,
+        blank=True,
+        verbose_name='معرف الإرجاع في Tap',
+        help_text='إذا كان Tap يدعم partial refund'
+    )
+    tap_transfer_id = models.CharField(
+        max_length=100,
+        blank=True,
+        verbose_name='معرف التحويل في Tap',
+        help_text='إذا كان Tap يسترجع من destination'
+    )
+
+    # التوقيت
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='وقت الإنشاء'
+    )
+    processed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='وقت المعالجة'
+    )
+
+    # الأخطاء
+    error_message = models.TextField(
+        blank=True,
+        verbose_name='رسالة الخطأ'
+    )
+
+    class Meta:
+        db_table = 'refund_distributions'
+        verbose_name = 'توزيع الإرجاع'
+        verbose_name_plural = 'توزيعات الإرجاع'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['refund', 'recipient_type']),
+            models.Index(fields=['status', '-created_at']),
+            models.Index(fields=['recipient_type', 'recipient_id']),
+        ]
+
+    def __str__(self):
+        return f'{self.get_recipient_type_display()} - {self.refund_amount} ر.س'
+
+
+# =============================================
+# موافقة المورد على الإرجاع
+# =============================================
+
+class RefundApproval(models.Model):
+    """
+    موافقة المورد على الإرجاع
+    
+    لكل Child Order في ParentOrder، نحتاج موافقة من المورد
+    """
+
+    class ApprovalStatus(models.TextChoices):
+        """حالة الموافقة"""
+        PENDING = 'pending', 'قيد الانتظار'
+        APPROVED = 'approved', 'موافق عليه'
+        REJECTED = 'rejected', 'مرفوض'
+        TIMEOUT = 'timeout', 'انتهت المدة'
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+
+    refund = models.ForeignKey(
+        OrderRefund,
+        on_delete=models.CASCADE,
+        related_name='approvals',
+        verbose_name='الاسترداد'
+    )
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name='refund_approvals',
+        verbose_name='الطلب',
+        help_text='Child Order المرتبط بهذا الاسترداد'
+    )
+    vendor = models.ForeignKey(
+        'stores.Store',
+        on_delete=models.CASCADE,
+        related_name='refund_approvals',
+        verbose_name='المورد'
+    )
+
+    # الحالة
+    status = models.CharField(
+        max_length=20,
+        choices=ApprovalStatus.choices,
+        default=ApprovalStatus.PENDING,
+        verbose_name='الحالة'
+    )
+
+    # الرد
+    response_notes = models.TextField(
+        blank=True,
+        verbose_name='ملاحظات الرد'
+    )
+    rejection_reason = models.TextField(
+        blank=True,
+        verbose_name='سبب الرفض'
+    )
+
+    # التوقيت
+    requested_at = models.DateTimeField(
+        auto_now_add=True,
+        verbose_name='وقت الطلب'
+    )
+    responded_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name='وقت الرد'
+    )
+    expires_at = models.DateTimeField(
+        verbose_name='وقت انتهاء الصلاحية',
+        help_text='7 أيام من وقت الطلب'
+    )
+
+    # Auto-approval
+    auto_approved = models.BooleanField(
+        default=False,
+        verbose_name='موافقة تلقائية',
+        help_text='إذا تمت الموافقة تلقائياً بعد انتهاء المدة'
+    )
+
+    class Meta:
+        db_table = 'refund_approvals'
+        verbose_name = 'موافقة الإرجاع'
+        verbose_name_plural = 'موافقات الإرجاع'
+        unique_together = [['refund', 'order']]
+        ordering = ['-requested_at']
+        indexes = [
+            models.Index(fields=['refund', 'status']),
+            models.Index(fields=['vendor', 'status']),
+            models.Index(fields=['expires_at']),
+            models.Index(fields=['status', 'expires_at']),
+        ]
+
+    def __str__(self):
+        return f'موافقة {self.vendor.name} - {self.get_status_display()}'
+
+    def save(self, *args, **kwargs):
+        """تعيين expires_at تلقائياً عند الإنشاء"""
+        if not self.expires_at and not self.pk:
+            from datetime import timedelta
+            self.expires_at = timezone.now() + timedelta(days=7)
+        super().save(*args, **kwargs)
+
+    @property
+    def is_expired(self) -> bool:
+        """هل انتهت المدة؟"""
+        if self.status != self.ApprovalStatus.PENDING:
+            return False
+        return timezone.now() > self.expires_at

@@ -29,10 +29,23 @@ from apps.users.models import User, UserType
 
 @pytest.fixture(scope='session')
 def django_db_setup():
-    """إعداد قاعدة البيانات للاختبارات"""
+    """
+    إعداد قاعدة البيانات للاختبارات - PostgreSQL + PostGIS
+    
+    يستخدم نفس قاعدة البيانات من Docker Compose لضمان تطابق البيئات
+    وحل مشكلة فشل اختبارات PostGIS
+    """
+    # استخدام PostgreSQL من Docker Compose
     settings.DATABASES['default'] = {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': ':memory:',
+        'ENGINE': 'django.contrib.gis.db.backends.postgis',
+        'NAME': os.environ.get('POSTGRES_DB', 'diwani_db'),
+        'USER': os.environ.get('POSTGRES_USER', 'diwani_user'),
+        'PASSWORD': os.environ.get('POSTGRES_PASSWORD', 'diwani_secure_pass_2025'),
+        'HOST': os.environ.get('POSTGRES_HOST', 'localhost'),
+        'PORT': os.environ.get('POSTGRES_PORT', '5432'),
+        'TEST': {
+            'NAME': 'test_diwani_db',  # قاعدة بيانات منفصلة للاختبارات
+        },
     }
 
 

@@ -1,201 +1,58 @@
 """
 API الطلبات
-==========
+===========
 
-Django Ninja API لإدارة الطلبات
+Django Ninja API للطلبات والسلة
 """
 
-import logging
 from typing import List, Optional
 from uuid import UUID
-
-logger = logging.getLogger(__name__)
+from decimal import Decimal
 
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404
-from django.db.models import Q
-from ninja import Router, Query, File, UploadedFile
+from django.db import transaction
+from django.utils import timezone
+from ninja import Router, Schema
 from ninja.pagination import paginate, LimitOffsetPagination
 
 from .models import (
-    Order,
-    OrderItem,
-    OrderStatus,
-    OrderDelivery,
-    OrderReview,
-    OrderRefund,
-    Cart,
-    CartItem,
+    Order, OrderItem, Cart, CartItem, OrderStatus, PaymentStatus,
+    OrderRefund, RefundDistribution, RefundApproval
 )
 from .schemas import (
-    OrderSchema,
-    OrderListSchema,
-    OrderDetailSchema,
-    OrderCreateSchema,
-    OrderUpdateSchema,
-    OrderItemSchema,
-    OrderItemCreateSchema,
-    OrderItemUpdateSchema,
-    OrderStatusUpdateSchema,
-    OrderCancelSchema,
-    OrderReviewSchema,
-    OrderReviewCreateSchema,
-    VendorResponseSchema,
-    RefundSchema,
-    RefundRequestSchema,
-    DeliveryTrackingSchema,
-    OrderFilterSchema,
-    OrderStatsSchema,
-    OrderCreatedSchema,
-    MessageSchema,
+    OrderSchema, OrderListSchema, OrderDetailSchema,
+    OrderCreateSchema, OrderUpdateSchema,
+    OrderStatusUpdateSchema, OrderCancelSchema,
+    OrderReviewSchema, OrderReviewCreateSchema,
+    CartSchema, CartItemSchema, AddToCartSchema,
+    CheckoutSchema,
+    MessageSchema, OrderCreatedSchema,
+    RefundSchema, RefundRequestSchema, RefundDetailSchema,
+    RefundApproveSchema, RefundRejectSchema
 )
-from .services import order_service, delivery_service
-from apps.users.auth import JWTAuth, VendorJWTAuth, DriverJWTAuth
+from .services import OrderService, split_refund_service
+from apps.users.auth import JWTAuth, VendorJWTAuth, AdminJWTAuth
+from apps.users.models import User
 
-router = Router()
+
+router = Router(tags=['الطلبات'])
+
+order_service = OrderService()
 
 
 # =============================================
-# دوال مساعدة للتتبع
+# Helper Functions
 # =============================================
 
-def _get_pickup_location(order):
-    """الحصول على موقع الاستلام (موقع المتجر)"""
-    if not order or not order.vendor:
-        return None
-
-    vendor = order.vendor
-
-    # محاولة الحصول على الموقع من location field
-    if hasattr(vendor, 'location') and vendor.location:
-        return {
-            'latitude': vendor.location.y,
-            'longitude': vendor.location.x,
-            'address': getattr(vendor, 'address', '') or '',
-            'name': vendor.name or '',
-        }
-
-    # محاولة الحصول من الإحداثيات المباشرة
-    if hasattr(vendor, 'latitude') and hasattr(vendor, 'longitude'):
-        if vendor.latitude and vendor.longitude:
-            return {
-                'latitude': float(vendor.latitude),
-                'longitude': float(vendor.longitude),
-                'address': getattr(vendor, 'address', '') or '',
-                'name': vendor.name or '',
-            }
-
-    # إرجاع العنوان فقط إن وجد
-    if hasattr(vendor, 'address') and vendor.address:
-        return {
-            'latitude': None,
-            'longitude': None,
-            'address': vendor.address,
-            'name': vendor.name or '',
-        }
-
-    return None
-
-
-def _get_destination_location(order, delivery):
-    """الحصول على موقع الوجهة (عنوان العميل)"""
-    # أولاً: من التوصيل
-    if delivery:
-        if hasattr(delivery, 'delivery_location') and delivery.delivery_location:
-            return {
-                'latitude': delivery.delivery_location.y,
-                'longitude': delivery.delivery_location.x,
-                'address': str(delivery.delivery_address) if delivery.delivery_address else '',
-            }
-
-        if delivery.delivery_address:
-            addr = delivery.delivery_address
-            if hasattr(addr, 'location') and addr.location:
-                return {
-                    'latitude': addr.location.y,
-                    'longitude': addr.location.x,
-                    'address': str(addr),
-                }
-
-            # إحداثيات مباشرة
-            if hasattr(addr, 'latitude') and hasattr(addr, 'longitude'):
-                if addr.latitude and addr.longitude:
-                    return {
-                        'latitude': float(addr.latitude),
-                        'longitude': float(addr.longitude),
-                        'address': str(addr),
-                    }
-
-            return {
-                'latitude': None,
-                'longitude': None,
-                'address': str(addr),
-            }
-
-    # ثانياً: من الطلب
-    if order and hasattr(order, 'delivery_address') and order.delivery_address:
-        addr = order.delivery_address
-        if hasattr(addr, 'location') and addr.location:
-            return {
-                'latitude': addr.location.y,
-                'longitude': addr.location.x,
-                'address': str(addr),
-            }
-
-        return {
-            'latitude': None,
-            'longitude': None,
-            'address': str(addr),
-        }
-
-    return None
-
-
-def _calculate_eta(delivery):
-    """حساب الوقت المتوقع للوصول"""
-    from django.utils import timezone
-    from datetime import timedelta
-
-    if not delivery:
-        return None
-
-    # إذا كان هناك وقت متوقع محفوظ
-    if hasattr(delivery, 'estimated_arrival') and delivery.estimated_arrival:
-        return delivery.estimated_arrival.isoformat()
-
-    # حساب تقديري بناءً على الحالة والموقع
-    if delivery.status == 'in_transit' or delivery.status == 'out_for_delivery':
-        # تقدير بناءً على المسافة المتبقية
-        if delivery.current_location and hasattr(delivery, 'delivery_location') and delivery.delivery_location:
-            try:
-                # حساب المسافة
-                distance = delivery.current_location.distance(delivery.delivery_location)
-                distance_km = distance.km if hasattr(distance, 'km') else float(distance) * 111
-
-                # تقدير الوقت: 3 دقائق لكل كيلومتر في المتوسط (سرعة 20 كم/ساعة في المدينة)
-                estimated_minutes = max(5, int(distance_km * 3))
-
-                eta = timezone.now() + timedelta(minutes=estimated_minutes)
-                return eta.isoformat()
-
-            except Exception as e:
-                logger.warning(f"Failed to calculate ETA from current location: {e}")
-
-        # تقدير افتراضي: 30 دقيقة
-        eta = timezone.now() + timedelta(minutes=30)
-        return eta.isoformat()
-
-    elif delivery.status == 'assigned':
-        # السائق لم يبدأ بعد: 45 دقيقة تقديرياً
-        eta = timezone.now() + timedelta(minutes=45)
-        return eta.isoformat()
-
-    elif delivery.status == 'picked_up':
-        # تم الاستلام، في الطريق: 20 دقيقة تقديرياً
-        eta = timezone.now() + timedelta(minutes=20)
-        return eta.isoformat()
-
-    return None
+def get_client_ip(request: HttpRequest) -> str:
+    """الحصول على IP العميل"""
+    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+    if x_forwarded_for:
+        ip = x_forwarded_for.split(',')[0]
+    else:
+        ip = request.META.get('REMOTE_ADDR', '')
+    return ip
 
 
 # =============================================
@@ -242,43 +99,25 @@ def create_order(request: HttpRequest, data: OrderCreateSchema):
 
 @router.get('/orders', response=List[OrderListSchema], auth=JWTAuth(), tags=['طلبات العميل'])
 @paginate(LimitOffsetPagination)
-def list_customer_orders(
-    request: HttpRequest,
-    filters: OrderFilterSchema = Query(...),
-):
+def list_orders(request: HttpRequest):
     """قائمة طلبات العميل"""
-    queryset = Order.objects.filter(customer=request.auth)
-
-    if filters.status:
-        queryset = queryset.filter(status=filters.status)
-
-    if filters.payment_status:
-        queryset = queryset.filter(payment_status=filters.payment_status)
-
-    if filters.start_date:
-        queryset = queryset.filter(created_at__date__gte=filters.start_date)
-
-    if filters.end_date:
-        queryset = queryset.filter(created_at__date__lte=filters.end_date)
-
-    if filters.search:
-        queryset = queryset.filter(
-            Q(order_number__icontains=filters.search) |
-            Q(vendor__name__icontains=filters.search)
-        )
-
-    return queryset.select_related('vendor').prefetch_related('items').order_by('-created_at')
+    orders = Order.objects.filter(
+        customer=request.auth
+    ).select_related('vendor', 'delivery_address').order_by('-created_at')
+    
+    return list(orders)
 
 
 @router.get('/orders/{order_id}', response=OrderDetailSchema, auth=JWTAuth(), tags=['طلبات العميل'])
 def get_order(request: HttpRequest, order_id: UUID):
-    """تفاصيل طلب"""
-    return get_object_or_404(
-        Order.objects.select_related('vendor', 'delivery_address', 'delivery')
-        .prefetch_related('items', 'items__product', 'status_history'),
+    """تفاصيل الطلب"""
+    order = get_object_or_404(
+        Order,
         id=order_id,
         customer=request.auth
     )
+
+    return order
 
 
 @router.post('/orders/{order_id}/place', response={200: OrderCreatedSchema, 400: dict}, auth=JWTAuth(), tags=['طلبات العميل'])
@@ -305,7 +144,7 @@ def place_order(request: HttpRequest, order_id: UUID):
 
 @router.post('/orders/{order_id}/cancel', response={200: MessageSchema, 400: dict}, auth=JWTAuth(), tags=['طلبات العميل'])
 def cancel_order(request: HttpRequest, order_id: UUID, data: OrderCancelSchema):
-    """إلغاء طلب"""
+    """إلغاء الطلب"""
     order = get_object_or_404(Order, id=order_id, customer=request.auth)
 
     result = order_service.cancel_order(
@@ -321,400 +160,62 @@ def cancel_order(request: HttpRequest, order_id: UUID, data: OrderCancelSchema):
     return 400, {'error': result.error, 'code': result.error_code}
 
 
-@router.get('/orders/{order_id}/tracking', response=DeliveryTrackingSchema, auth=JWTAuth(), tags=['طلبات العميل'])
-def track_order(request: HttpRequest, order_id: UUID):
-    """تتبع طلب"""
-    order = get_object_or_404(
-        Order.objects.select_related('delivery'),
-        id=order_id,
-        customer=request.auth
-    )
-
-    delivery = order.delivery
-
-    return {
-        'order_id': order.id,
-        'order_number': order.order_number,
-        'status': delivery.status if delivery else order.status,
-        'driver_name': delivery.driver.get_full_name() if delivery and delivery.driver else None,
-        'driver_phone': delivery.driver.phone_number if delivery and delivery.driver else None,
-        'current_location': {
-            'latitude': delivery.current_location.y,
-            'longitude': delivery.current_location.x,
-            'recorded_at': delivery.last_location_update,
-        } if delivery and delivery.current_location else None,
-        'pickup_location': _get_pickup_location(order),
-        'destination_location': _get_destination_location(order, delivery),
-        'estimated_arrival': _calculate_eta(delivery) if delivery else None,
-        'tracking_points': list(
-            delivery.tracking_points.values(
-                'latitude', 'longitude', 'accuracy', 'speed', 'heading', 'recorded_at'
-            )[:100]
-        ) if delivery else [],
-    }
-
-
 # =============================================
-# التقييمات - Reviews
+# API المورد - Vendor Orders
 # =============================================
 
-@router.post('/orders/{order_id}/review', response={200: OrderReviewSchema, 400: dict}, auth=JWTAuth(), tags=['التقييمات'])
-def create_review(request: HttpRequest, order_id: UUID, data: OrderReviewCreateSchema):
-    """إضافة تقييم للطلب"""
-    order = get_object_or_404(
-        Order,
-        id=order_id,
-        customer=request.auth,
-        status=OrderStatus.COMPLETED
-    )
-
-    # التحقق من عدم وجود تقييم سابق
-    if hasattr(order, 'review'):
-        return 400, {'error': 'تم تقييم هذا الطلب مسبقاً'}
-
-    review = OrderReview.objects.create(
-        order=order,
-        customer=request.auth,
-        vendor_rating=data.vendor_rating,
-        vendor_comment=data.vendor_comment or '',
-        products_rating=data.products_rating,
-        products_comment=data.products_comment or '',
-        delivery_rating=data.delivery_rating,
-        delivery_comment=data.delivery_comment or '',
-        is_anonymous=data.is_anonymous,
-    )
-
-    # تحديث تقييم المتجر
-    _update_vendor_rating(order.vendor)
-
-    return 200, review
-
-
-@router.get('/orders/{order_id}/review', response=OrderReviewSchema, auth=JWTAuth(), tags=['التقييمات'])
-def get_review(request: HttpRequest, order_id: UUID):
-    """الحصول على تقييم الطلب"""
-    order = get_object_or_404(Order, id=order_id, customer=request.auth)
-    return get_object_or_404(OrderReview, order=order)
-
-
-# =============================================
-# الاسترداد - Refunds
-# =============================================
-
-@router.post('/orders/{order_id}/refund', response={200: RefundSchema, 400: dict}, auth=JWTAuth(), tags=['الاسترداد'])
-def request_refund(request: HttpRequest, order_id: UUID, data: RefundRequestSchema):
-    """طلب استرداد"""
-    order = get_object_or_404(Order, id=order_id, customer=request.auth)
-
-    if not order.is_paid:
-        return 400, {'error': 'الطلب غير مدفوع'}
-
-    # حساب المبلغ
-    if data.item_id:
-        item = get_object_or_404(OrderItem, id=data.item_id, order=order)
-        amount = data.amount or item.total_price
-    else:
-        amount = data.amount or order.paid_amount
-
-    refund = OrderRefund.objects.create(
-        order=order,
-        item_id=data.item_id,
-        amount=amount,
-        reason=data.reason,
-        reason_details=data.reason_details or '',
-        requested_by=request.auth,
-    )
-
-    return 200, refund
-
-
-@router.get('/orders/{order_id}/refunds', response=List[RefundSchema], auth=JWTAuth(), tags=['الاسترداد'])
-def list_refunds(request: HttpRequest, order_id: UUID):
-    """قائمة طلبات الاسترداد للطلب"""
-    order = get_object_or_404(Order, id=order_id, customer=request.auth)
-    return OrderRefund.objects.filter(order=order)
-
-
-# =============================================
-# API التاجر - Vendor Orders
-# =============================================
-
-@router.get('/vendor/orders', response=List[OrderListSchema], auth=VendorJWTAuth(), tags=['طلبات التاجر'])
+@router.get('/vendor/orders', response=List[OrderListSchema], auth=VendorJWTAuth(), tags=['طلبات المورد'])
 @paginate(LimitOffsetPagination)
-def list_vendor_orders(
-    request: HttpRequest,
-    filters: OrderFilterSchema = Query(...),
-):
-    """قائمة طلبات المتجر"""
+def list_vendor_orders(request: HttpRequest):
+    """قائمة طلبات المورد"""
     from apps.stores.models import Store
-
+    
     store = Store.objects.filter(owner=request.auth).first()
     if not store:
         return []
-
-    queryset = Order.objects.filter(vendor=store)
-
-    if filters.status:
-        queryset = queryset.filter(status=filters.status)
-
-    if filters.payment_status:
-        queryset = queryset.filter(payment_status=filters.payment_status)
-
-    if filters.start_date:
-        queryset = queryset.filter(created_at__date__gte=filters.start_date)
-
-    if filters.end_date:
-        queryset = queryset.filter(created_at__date__lte=filters.end_date)
-
-    if filters.search:
-        queryset = queryset.filter(
-            Q(order_number__icontains=filters.search) |
-            Q(customer__first_name__icontains=filters.search) |
-            Q(customer__phone_number__icontains=filters.search)
-        )
-
-    return queryset.select_related('customer').prefetch_related('items').order_by('-created_at')
-
-
-@router.get('/vendor/orders/{order_id}', response=OrderDetailSchema, auth=VendorJWTAuth(), tags=['طلبات التاجر'])
-def get_vendor_order(request: HttpRequest, order_id: UUID):
-    """تفاصيل طلب للتاجر"""
-    from apps.stores.models import Store
-
-    store = Store.objects.filter(owner=request.auth).first()
-
-    return get_object_or_404(
-        Order.objects.select_related('customer', 'delivery_address', 'delivery')
-        .prefetch_related('items', 'items__product', 'status_history'),
-        id=order_id,
+    
+    orders = Order.objects.filter(
         vendor=store
-    )
+    ).select_related('customer', 'delivery_address').order_by('-created_at')
+    
+    return list(orders)
 
 
-@router.post('/vendor/orders/{order_id}/accept', response={200: MessageSchema, 400: dict}, auth=VendorJWTAuth(), tags=['طلبات التاجر'])
-def accept_vendor_order(request: HttpRequest, order_id: UUID):
-    """قبول طلب"""
+@router.get('/vendor/orders/{order_id}', response=OrderDetailSchema, auth=VendorJWTAuth(), tags=['طلبات المورد'])
+def get_vendor_order(request: HttpRequest, order_id: UUID):
+    """تفاصيل طلب للمورد"""
     from apps.stores.models import Store
-
+    
     store = Store.objects.filter(owner=request.auth).first()
+    if not store:
+        return 404, {'error': 'المتجر غير موجود'}
+    
     order = get_object_or_404(Order, id=order_id, vendor=store)
-
-    result = order_service.accept_order(order, request.auth)
-
-    if result.success:
-        return 200, {'message': 'تم قبول الطلب', 'success': True}
-
-    return 400, {'error': result.error}
+    return order
 
 
-@router.post('/vendor/orders/{order_id}/status', response={200: MessageSchema, 400: dict}, auth=VendorJWTAuth(), tags=['طلبات التاجر'])
-def update_vendor_order_status(request: HttpRequest, order_id: UUID, data: OrderStatusUpdateSchema):
+@router.post('/vendor/orders/{order_id}/status', response={200: MessageSchema, 400: dict}, auth=VendorJWTAuth(), tags=['طلبات المورد'])
+def update_order_status(request: HttpRequest, order_id: UUID, data: OrderStatusUpdateSchema):
     """تحديث حالة الطلب"""
     from apps.stores.models import Store
-
+    
     store = Store.objects.filter(owner=request.auth).first()
+    if not store:
+        return 400, {'error': 'المتجر غير موجود'}
+    
     order = get_object_or_404(Order, id=order_id, vendor=store)
-
+    
     result = order_service.update_status(
         order=order,
         new_status=data.status,
         user=request.auth,
         notes=data.notes or ''
     )
-
+    
     if result.success:
-        return 200, {'message': f'تم تحديث الحالة إلى {data.status}', 'success': True}
-
-    return 400, {'error': result.error}
-
-
-@router.post('/vendor/orders/{order_id}/review/response', response=MessageSchema, auth=VendorJWTAuth(), tags=['طلبات التاجر'])
-def respond_to_review(request: HttpRequest, order_id: UUID, data: VendorResponseSchema):
-    """رد التاجر على التقييم"""
-    from apps.stores.models import Store
-    from django.utils import timezone
-
-    store = Store.objects.filter(owner=request.auth).first()
-    order = get_object_or_404(Order, id=order_id, vendor=store)
-    review = get_object_or_404(OrderReview, order=order)
-
-    review.vendor_response = data.response
-    review.vendor_responded_at = timezone.now()
-    review.save()
-
-    return {'message': 'تم إضافة الرد بنجاح', 'success': True}
-
-
-@router.get('/vendor/orders/stats', response=OrderStatsSchema, auth=VendorJWTAuth(), tags=['طلبات التاجر'])
-def get_vendor_order_stats(
-    request: HttpRequest,
-    start_date: Optional[str] = None,
-    end_date: Optional[str] = None,
-):
-    """إحصائيات الطلبات للتاجر"""
-    from apps.stores.models import Store
-    from datetime import datetime
-
-    store = Store.objects.filter(owner=request.auth).first()
-    if not store:
-        return {}
-
-    stats = order_service.get_order_stats(
-        user=request.auth,
-        user_type='vendor',
-        vendor_id=str(store.id),
-        start_date=datetime.fromisoformat(start_date).date() if start_date else None,
-        end_date=datetime.fromisoformat(end_date).date() if end_date else None,
-    )
-
-    return stats
-
-
-# =============================================
-# API السائق - Driver Orders
-# =============================================
-
-@router.get('/driver/orders/available', response=List[OrderListSchema], auth=DriverJWTAuth(), tags=['طلبات السائق'])
-@paginate(LimitOffsetPagination)
-def list_available_orders(
-    request: HttpRequest,
-    latitude: float,
-    longitude: float,
-    radius_km: float = 10,
-):
-    """الطلبات المتاحة للتوصيل"""
-    deliveries = delivery_service.get_nearby_orders(
-        driver=request.auth,
-        latitude=latitude,
-        longitude=longitude,
-        radius_km=radius_km
-    )
-
-    return [d.order for d in deliveries]
-
-
-@router.get('/driver/orders/active', response=List[OrderListSchema], auth=DriverJWTAuth(), tags=['طلبات السائق'])
-def list_driver_active_orders(request: HttpRequest):
-    """الطلبات النشطة للسائق"""
-    return Order.objects.filter(
-        delivery__driver=request.auth,
-        delivery__status__in=[
-            OrderDelivery.DeliveryStatus.ASSIGNED,
-            OrderDelivery.DeliveryStatus.PICKED_UP,
-            OrderDelivery.DeliveryStatus.IN_TRANSIT,
-        ]
-    ).select_related('vendor', 'delivery_address')
-
-
-@router.post('/driver/orders/{order_id}/accept', response={200: MessageSchema, 400: dict}, auth=DriverJWTAuth(), tags=['طلبات السائق'])
-def accept_delivery(request: HttpRequest, order_id: UUID):
-    """قبول طلب توصيل"""
-    delivery = get_object_or_404(
-        OrderDelivery,
-        order_id=order_id,
-        status=OrderDelivery.DeliveryStatus.PENDING
-    )
-
-    success = delivery_service.assign_driver(delivery, request.auth)
-
-    if success:
-        return 200, {'message': 'تم قبول الطلب', 'success': True}
-
-    return 400, {'error': 'فشل في قبول الطلب'}
-
-
-@router.post('/driver/orders/{order_id}/pickup', response=MessageSchema, auth=DriverJWTAuth(), tags=['طلبات السائق'])
-def mark_pickup(request: HttpRequest, order_id: UUID):
-    """تسجيل استلام الطلب"""
-    delivery = get_object_or_404(
-        OrderDelivery,
-        order_id=order_id,
-        driver=request.auth
-    )
-
-    delivery_service.mark_picked_up(delivery, request.auth)
-
-    return {'message': 'تم تسجيل الاستلام', 'success': True}
-
-
-@router.post('/driver/orders/{order_id}/deliver', response=MessageSchema, auth=DriverJWTAuth(), tags=['طلبات السائق'])
-def mark_delivered(
-    request: HttpRequest,
-    order_id: UUID,
-    recipient_name: str = '',
-    notes: str = '',
-    photo: UploadedFile = File(None),
-):
-    """تسجيل تسليم الطلب"""
-    delivery = get_object_or_404(
-        OrderDelivery,
-        order_id=order_id,
-        driver=request.auth
-    )
-
-    delivery_service.mark_delivered(
-        delivery=delivery,
-        driver=request.auth,
-        recipient_name=recipient_name,
-        photo=photo,
-        notes=notes
-    )
-
-    return {'message': 'تم تسليم الطلب بنجاح', 'success': True}
-
-
-@router.post('/driver/orders/{order_id}/location', response=MessageSchema, auth=DriverJWTAuth(), tags=['طلبات السائق'])
-def update_driver_location(
-    request: HttpRequest,
-    order_id: UUID,
-    latitude: float,
-    longitude: float,
-    accuracy: Optional[float] = None,
-    speed: Optional[float] = None,
-    heading: Optional[float] = None,
-):
-    """تحديث موقع السائق"""
-    delivery = get_object_or_404(
-        OrderDelivery,
-        order_id=order_id,
-        driver=request.auth
-    )
-
-    delivery_service.update_location(
-        delivery=delivery,
-        latitude=latitude,
-        longitude=longitude,
-        accuracy=accuracy,
-        speed=speed,
-        heading=heading
-    )
-
-    return {'message': 'تم تحديث الموقع', 'success': True}
-
-
-# =============================================
-# مساعدات
-# =============================================
-
-def get_client_ip(request: HttpRequest) -> str:
-    """الحصول على IP العميل"""
-    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
-    if x_forwarded_for:
-        return x_forwarded_for.split(',')[0].strip()
-    return request.META.get('REMOTE_ADDR', '')
-
-
-def _update_vendor_rating(vendor):
-    """تحديث تقييم المتجر"""
-    from django.db.models import Avg
-
-    avg_rating = OrderReview.objects.filter(
-        order__vendor=vendor
-    ).aggregate(avg=Avg('vendor_rating'))['avg']
-
-    if avg_rating:
-        vendor.rating = avg_rating
-        vendor.save(update_fields=['rating'])
+        return 200, {'message': 'تم تحديث حالة الطلب بنجاح', 'success': True}
+    
+    return 400, {'error': result.error, 'code': result.error_code}
 
 
 # =============================================
@@ -724,10 +225,10 @@ def _update_vendor_rating(vendor):
 @router.get('/cart', auth=JWTAuth(), tags=['السلة'])
 def get_cart(request):
     """الحصول على سلة التسوق"""
-    cart, created = Cart.objects.get_or_create(user=request.user)
+    cart, created = Cart.objects.get_or_create(user=request.auth)
 
     items = []
-    for item in cart.items.select_related('product', 'product__category').all():
+    for item in cart.items.select_related('product', 'product__vendor').all():
         items.append({
             'cart_item': {
                 'id': str(item.id),
@@ -772,7 +273,7 @@ def add_to_cart(request, product_id: UUID, quantity: int = 1):
         return {'error': f'الحد الأدنى للطلب هو {product.minimum_order}', 'success': False}
 
     # الحصول على السلة أو إنشاؤها
-    cart, _ = Cart.objects.get_or_create(user=request.user)
+    cart, _ = Cart.objects.get_or_create(user=request.auth)
 
     # إضافة المنتج أو تحديث الكمية
     cart_item, created = CartItem.objects.get_or_create(
@@ -799,7 +300,7 @@ def update_cart_item(request, item_id: UUID, quantity: int):
     cart_item = get_object_or_404(
         CartItem,
         id=item_id,
-        cart__user=request.user
+        cart__user=request.auth
     )
 
     if quantity <= 0:
@@ -826,7 +327,7 @@ def remove_from_cart(request, item_id: UUID):
     cart_item = get_object_or_404(
         CartItem,
         id=item_id,
-        cart__user=request.user
+        cart__user=request.auth
     )
 
     cart_item.delete()
@@ -837,7 +338,531 @@ def remove_from_cart(request, item_id: UUID):
 @router.delete('/cart', auth=JWTAuth(), tags=['السلة'])
 def clear_cart(request):
     """تفريغ السلة"""
-    cart, _ = Cart.objects.get_or_create(user=request.user)
+    cart, _ = Cart.objects.get_or_create(user=request.auth)
     cart.items.all().delete()
 
     return {'message': 'تم تفريغ السلة', 'success': True}
+
+
+@router.post('/checkout', response={200: dict, 400: dict}, auth=JWTAuth(), tags=['السلة'])
+def checkout_from_cart(request: HttpRequest, data: CheckoutSchema):
+    """
+    إنشاء طلبات من السلة (Multi-Vendor Checkout)
+    
+    يقسم السلة حسب الموردين وينشئ طلب لكل مورد
+    مع ضمان transaction.atomic() لجميع الطلبات
+    """
+    cart = get_object_or_404(Cart, user=request.auth)
+    cart_items = cart.items.select_related('product', 'product__vendor').all()
+    
+    if not cart_items.exists():
+        return 400, {'error': 'السلة فارغة', 'success': False}
+    
+    # تجميع العناصر حسب المورد
+    orders_by_vendor = {}
+    for item in cart_items:
+        vendor_id = str(item.product.vendor_id)
+        if vendor_id not in orders_by_vendor:
+            orders_by_vendor[vendor_id] = {
+                'vendor_id': vendor_id,
+                'items': [],
+                'vendor': item.product.vendor
+            }
+        
+        orders_by_vendor[vendor_id]['items'].append({
+            'product_id': str(item.product.id),
+            'quantity': item.quantity,
+            'variant_id': None,
+            'selected_options': {}
+        })
+    
+    # إنشاء ParentOrder أولاً، ثم Child Orders
+    created_orders = []
+    errors = []
+    parent_order = None
+    
+    try:
+        with transaction.atomic():
+            # إنشاء ParentOrder (طلب رئيسي)
+            from apps.orders.models import Order, OrderStatus
+            import uuid
+            
+            # الحصول على عنوان التوصيل إن وجد
+            delivery_address = None
+            if data.delivery_address_id:
+                from apps.users.models import UserAddress
+                try:
+                    delivery_address = UserAddress.objects.get(
+                        id=data.delivery_address_id,
+                        user=request.auth
+                    )
+                except UserAddress.DoesNotExist:
+                    pass
+            
+            parent_order = Order.objects.create(
+                id=uuid.uuid4(),
+                customer=request.auth,
+                vendor=None,  # ParentOrder لا يحتوي على vendor مباشر
+                order_type='mixed',
+                status=OrderStatus.DRAFT,
+                payment_method=data.payment_method or 'card',
+                delivery_type=data.delivery_type or 'standard',
+                delivery_address=delivery_address,
+                delivery_notes=data.delivery_notes or '',
+                customer_notes=data.customer_notes or '',
+                ip_address=get_client_ip(request),
+                source='app',
+                is_parent=True,
+            )
+            
+            # إنشاء Child Orders (الطلبات الفرعية لكل مورد)
+            for vendor_id, order_data in orders_by_vendor.items():
+                try:
+                    result = order_service.create_order(
+                        customer=request.auth,
+                        vendor_id=vendor_id,
+                        items=order_data['items'],
+                        delivery_address_id=str(data.delivery_address_id) if data.delivery_address_id else None,
+                        delivery_type=data.delivery_type or 'standard',
+                        delivery_notes=data.delivery_notes or '',
+                        payment_method=data.payment_method or 'card',
+                        customer_notes=data.customer_notes or '',
+                        ip_address=get_client_ip(request),
+                        source='app',
+                        parent_order=parent_order,  # ربط الطلب الفرعي بالطلب الرئيسي
+                    )
+                    
+                    if result.success:
+                        created_orders.append({
+                            'order_id': str(result.order.id),
+                            'order_number': result.order.order_number,
+                            'vendor_id': vendor_id,
+                            'vendor_name': order_data['vendor'].name,
+                        })
+                    else:
+                        errors.append({
+                            'vendor_id': vendor_id,
+                            'error': result.error,
+                            'error_code': result.error_code
+                        })
+                        raise ValueError(f'Failed to create order for vendor {vendor_id}: {result.error}')
+                        
+                except Exception as e:
+                    errors.append({
+                        'vendor_id': vendor_id,
+                        'error': str(e),
+                        'error_code': 'unknown_error'
+                    })
+                    raise
+            
+            # تحديث المبالغ الإجمالية للـ ParentOrder
+            parent_order.calculate_totals()
+            parent_order.save()
+            
+            # تفريغ السلة بعد نجاح جميع الطلبات
+            cart.items.all().delete()
+            
+    except Exception as e:
+        return 400, {
+            'error': 'فشل إنشاء الطلبات',
+            'details': str(e),
+            'success': False,
+            'created_orders': created_orders,
+            'errors': errors
+        }
+    
+    return 200, {
+        'success': True,
+        'message': f'تم إنشاء {len(created_orders)} طلب بنجاح',
+        'parent_order_id': str(parent_order.id) if parent_order else None,
+        'parent_order_number': parent_order.order_number if parent_order else None,
+        'orders': created_orders,
+        'errors': errors if errors else None
+    }
+
+
+# =============================================
+# API الاسترداد - Refund Endpoints
+# =============================================
+
+# Customer Endpoints
+@router.post('/orders/{order_id}/refund/request', response={200: RefundSchema, 400: dict}, auth=JWTAuth(), tags=['استرداد العميل'])
+def request_refund(request: HttpRequest, order_id: UUID, data: RefundRequestSchema):
+    """طلب إرجاع"""
+    order = get_object_or_404(Order, id=order_id, customer=request.auth)
+    
+    # تحديد المبلغ (إذا لم يُحدد، يُسترد المبلغ الكامل المدفوع)
+    refund_amount = data.amount if data.amount else order.paid_amount
+    
+    # تحديد العنصر (إذا كان موجود)
+    item = None
+    if data.item_id:
+        item = get_object_or_404(OrderItem, id=data.item_id, order=order)
+    
+    try:
+        refund = split_refund_service.request_refund(
+            order=order,
+            customer=request.auth,
+            refund_amount=refund_amount,
+            reason=data.reason,
+            reason_details=data.reason_details or '',
+            evidence_images=data.evidence_images or [],
+            item=item
+        )
+        
+        return 200, {
+            'id': refund.id,
+            'order_id': str(refund.order.id),
+            'item_id': str(refund.item.id) if refund.item else None,
+            'amount': str(refund.amount),
+            'status': refund.status,
+            'reason': refund.reason,
+            'reason_details': refund.reason_details,
+            'evidence_images': refund.evidence_images,
+            'requested_at': refund.requested_at.isoformat(),
+        }
+    except ValueError as e:
+        return 400, {'error': str(e)}
+    except Exception as e:
+        return 400, {'error': f'حدث خطأ أثناء معالجة الطلب: {str(e)}'}
+
+
+@router.get('/orders/{order_id}/refund/status', response=RefundDetailSchema, auth=JWTAuth(), tags=['استرداد العميل'])
+def get_refund_status(request: HttpRequest, order_id: UUID):
+    """الحصول على حالة الاسترداد"""
+    order = get_object_or_404(Order, id=order_id, customer=request.auth)
+    
+    refund = order.refunds.order_by('-requested_at').first()
+    
+    if not refund:
+        return 404, {'error': 'لا يوجد طلب استرداد لهذا الطلب'}
+    
+    # جلب التوزيعات
+    distributions = []
+    for dist in refund.distributions.select_related('refund', 'refund__order').all():
+        distributions.append({
+            'id': dist.id,
+            'recipient_type': dist.recipient_type,
+            'recipient_id': str(dist.recipient_id) if dist.recipient_id else None,
+            'original_amount': str(dist.original_amount),
+            'refund_amount': str(dist.refund_amount),
+            'status': dist.status,
+            'tap_refund_id': dist.tap_refund_id,
+            'processed_at': dist.processed_at.isoformat() if dist.processed_at else None,
+            'error_message': dist.error_message,
+        })
+    
+    # جلب الموافقات
+    approvals = []
+    for approval in refund.approvals.select_related('order', 'vendor', 'order__vendor').all():
+        approvals.append({
+            'id': approval.id,
+            'order_id': approval.order.id,
+            'order_number': approval.order.order_number,
+            'vendor_id': approval.vendor.id,
+            'vendor_name': approval.vendor.name,
+            'status': approval.status,
+            'response_notes': approval.response_notes,
+            'rejection_reason': approval.rejection_reason,
+            'requested_at': approval.requested_at.isoformat(),
+            'responded_at': approval.responded_at.isoformat() if approval.responded_at else None,
+            'expires_at': approval.expires_at.isoformat(),
+            'is_expired': approval.is_expired,
+        })
+    
+    return {
+        'id': refund.id,
+        'order_id': str(refund.order.id),
+            'order_number': refund.order.order_number or str(refund.order.id),
+        'item_id': str(refund.item.id) if refund.item else None,
+        'amount': str(refund.amount),
+        'status': refund.status,
+        'reason': refund.reason,
+        'reason_details': refund.reason_details,
+        'evidence_images': refund.evidence_images,
+        'rejection_reason': refund.rejection_reason,
+        'transaction_id': refund.transaction_id,
+        'requires_vendor_approval': refund.requires_vendor_approval,
+        'auto_approve_after_days': refund.auto_approve_after_days,
+        'split_details': refund.split_details,
+        'requested_at': refund.requested_at.isoformat(),
+        'approved_at': refund.approved_at.isoformat() if refund.approved_at else None,
+        'completed_at': refund.completed_at.isoformat() if refund.completed_at else None,
+        'distributions': distributions,
+        'approvals': approvals,
+    }
+
+
+@router.get('/orders/refunds', response=List[RefundSchema], auth=JWTAuth(), tags=['استرداد العميل'])
+@paginate(LimitOffsetPagination)
+def list_customer_refunds(request: HttpRequest):
+    """قائمة طلبات الاسترداد للعميل"""
+    refunds = OrderRefund.objects.filter(
+        order__customer=request.auth
+    ).select_related('order', 'item').order_by('-requested_at')
+    
+    return [
+        {
+            'id': refund.id,
+            'order_id': str(refund.order.id),
+            'item_id': str(refund.item.id) if refund.item else None,
+            'amount': str(refund.amount),
+            'status': refund.status,
+            'reason': refund.reason,
+            'reason_details': refund.reason_details,
+            'evidence_images': refund.evidence_images,
+            'rejection_reason': refund.rejection_reason,
+            'transaction_id': refund.transaction_id,
+            'requested_at': refund.requested_at.isoformat(),
+            'approved_at': refund.approved_at.isoformat() if refund.approved_at else None,
+            'completed_at': refund.completed_at.isoformat() if refund.completed_at else None,
+        }
+        for refund in refunds
+    ]
+
+
+# Vendor Endpoints
+@router.get('/vendor/refunds/pending', response=List[RefundDetailSchema], auth=VendorJWTAuth(), tags=['استرداد المورد'])
+@paginate(LimitOffsetPagination)
+def list_pending_refunds(request: HttpRequest):
+    """قائمة طلبات الاسترداد المعلقة للمورد"""
+    from apps.stores.models import Store
+    
+    vendor = get_object_or_404(Store, owner=request.auth)
+    
+    # جلب الموافقات المعلقة للمورد
+    pending_approvals = RefundApproval.objects.filter(
+        vendor=vendor,
+        status=RefundApproval.ApprovalStatus.PENDING
+    ).select_related('refund', 'order', 'vendor')
+    
+    refunds = [approval.refund for approval in pending_approvals]
+    
+    # إزالة التكرارات
+    refunds = list(set(refunds))
+    
+    result = []
+    for refund in refunds:
+        # جلب التوزيعات
+        distributions = []
+        for dist in refund.distributions.select_related('refund').all():
+            distributions.append({
+                'id': dist.id,
+                'recipient_type': dist.recipient_type,
+                'recipient_id': str(dist.recipient_id) if dist.recipient_id else None,
+                'original_amount': str(dist.original_amount),
+                'refund_amount': str(dist.refund_amount),
+                'status': dist.status,
+                'tap_refund_id': dist.tap_refund_id,
+                'processed_at': dist.processed_at.isoformat() if dist.processed_at else None,
+                'error_message': dist.error_message,
+            })
+        
+        # جلب الموافقات
+        approvals = []
+        for approval in refund.approvals.filter(vendor=vendor).select_related('order', 'vendor'):
+            approvals.append({
+                'id': approval.id,
+                'order_id': approval.order.id,
+                'order_number': approval.order.order_number or str(approval.order.id),
+                'vendor_id': approval.vendor.id,
+                'vendor_name': approval.vendor.name,
+                'status': approval.status,
+                'response_notes': approval.response_notes,
+                'rejection_reason': approval.rejection_reason,
+                'requested_at': approval.requested_at.isoformat(),
+                'responded_at': approval.responded_at.isoformat() if approval.responded_at else None,
+                'expires_at': approval.expires_at.isoformat(),
+                'is_expired': approval.is_expired,
+            })
+        
+        result.append({
+            'id': refund.id,
+            'order_id': str(refund.order.id),
+            'order_number': refund.order.order_number or str(refund.order.id),
+            'item_id': str(refund.item.id) if refund.item else None,
+            'amount': str(refund.amount),
+            'status': refund.status,
+            'reason': refund.reason,
+            'reason_details': refund.reason_details,
+            'evidence_images': refund.evidence_images,
+            'rejection_reason': refund.rejection_reason,
+            'transaction_id': refund.transaction_id,
+            'requires_vendor_approval': refund.requires_vendor_approval,
+            'auto_approve_after_days': refund.auto_approve_after_days,
+            'split_details': refund.split_details,
+            'requested_at': refund.requested_at.isoformat(),
+            'approved_at': refund.approved_at.isoformat() if refund.approved_at else None,
+            'completed_at': refund.completed_at.isoformat() if refund.completed_at else None,
+            'distributions': distributions,
+            'approvals': approvals,
+        })
+    
+    return result
+
+
+@router.post('/vendor/refunds/{refund_id}/approve', response={200: MessageSchema, 400: dict}, auth=VendorJWTAuth(), tags=['استرداد المورد'])
+def approve_refund(request: HttpRequest, refund_id: UUID, data: RefundApproveSchema):
+    """موافقة المورد على الإرجاع"""
+    from apps.stores.models import Store
+    
+    vendor = get_object_or_404(Store, owner=request.auth)
+    refund = get_object_or_404(OrderRefund, id=refund_id)
+    
+    # البحث عن الموافقة المعلقة للمورد (التحقق من الملكية)
+    approval = refund.approvals.filter(
+        vendor=vendor,
+        status=RefundApproval.ApprovalStatus.PENDING
+    ).first()
+    
+    if not approval:
+        return 403, {'error': 'ليس لديك صلاحية للوصول إلى هذا الاسترداد'}
+    
+    try:
+        split_refund_service.approve_refund(
+            refund=refund,
+            vendor=vendor,
+            order=approval.order,
+            notes=data.notes or ''
+        )
+        
+        return 200, {'message': 'تمت الموافقة على الإرجاع بنجاح', 'success': True}
+    except ValueError as e:
+        return 400, {'error': str(e)}
+    except Exception as e:
+        return 400, {'error': f'حدث خطأ أثناء معالجة الموافقة: {str(e)}'}
+
+
+@router.post('/vendor/refunds/{refund_id}/reject', response={200: MessageSchema, 400: dict}, auth=VendorJWTAuth(), tags=['استرداد المورد'])
+def reject_refund(request: HttpRequest, refund_id: UUID, data: RefundRejectSchema):
+    """رفض المورد للإرجاع"""
+    from apps.stores.models import Store
+    
+    vendor = get_object_or_404(Store, owner=request.auth)
+    refund = get_object_or_404(OrderRefund, id=refund_id)
+    
+    # البحث عن الموافقة المعلقة للمورد (التحقق من الملكية)
+    approval = refund.approvals.filter(
+        vendor=vendor,
+        status=RefundApproval.ApprovalStatus.PENDING
+    ).first()
+    
+    if not approval:
+        return 403, {'error': 'ليس لديك صلاحية للوصول إلى هذا الاسترداد'}
+    
+    try:
+        split_refund_service.reject_refund(
+            refund=refund,
+            vendor=vendor,
+            order=approval.order,
+            reason=data.reason
+        )
+        
+        return 200, {'message': 'تم رفض الإرجاع', 'success': True}
+    except ValueError as e:
+        return 400, {'error': str(e)}
+    except Exception as e:
+        return 400, {'error': f'حدث خطأ أثناء معالجة الرفض: {str(e)}'}
+
+
+# Admin Endpoints
+@router.get('/admin/refunds', response=List[RefundDetailSchema], auth=AdminJWTAuth(), tags=['إدارة الاسترداد'])
+@paginate(LimitOffsetPagination)
+def list_all_refunds(request: HttpRequest, status: Optional[str] = None):
+    """قائمة جميع طلبات الاسترداد (للإدارة)"""
+    refunds = OrderRefund.objects.all().select_related('order', 'item')
+    
+    if status:
+        refunds = refunds.filter(status=status)
+    
+    refunds = refunds.order_by('-requested_at')
+    
+    result = []
+    for refund in refunds:
+        # جلب التوزيعات
+        distributions = []
+        for dist in refund.distributions.select_related('refund').all():
+            distributions.append({
+                'id': dist.id,
+                'recipient_type': dist.recipient_type,
+                'recipient_id': str(dist.recipient_id) if dist.recipient_id else None,
+                'original_amount': str(dist.original_amount),
+                'refund_amount': str(dist.refund_amount),
+                'status': dist.status,
+                'tap_refund_id': dist.tap_refund_id,
+                'processed_at': dist.processed_at.isoformat() if dist.processed_at else None,
+                'error_message': dist.error_message,
+            })
+        
+        # جلب الموافقات
+        approvals = []
+        for approval in refund.approvals.select_related('order', 'vendor').all():
+            approvals.append({
+                'id': approval.id,
+                'order_id': approval.order.id,
+                'order_number': approval.order.order_number or str(approval.order.id),
+                'vendor_id': approval.vendor.id,
+                'vendor_name': approval.vendor.name,
+                'status': approval.status,
+                'response_notes': approval.response_notes,
+                'rejection_reason': approval.rejection_reason,
+                'requested_at': approval.requested_at.isoformat(),
+                'responded_at': approval.responded_at.isoformat() if approval.responded_at else None,
+                'expires_at': approval.expires_at.isoformat(),
+                'is_expired': approval.is_expired,
+            })
+        
+        result.append({
+            'id': refund.id,
+            'order_id': str(refund.order.id),
+            'order_number': refund.order.order_number or str(refund.order.id),
+            'item_id': str(refund.item.id) if refund.item else None,
+            'amount': str(refund.amount),
+            'status': refund.status,
+            'reason': refund.reason,
+            'reason_details': refund.reason_details,
+            'evidence_images': refund.evidence_images,
+            'rejection_reason': refund.rejection_reason,
+            'transaction_id': refund.transaction_id,
+            'requires_vendor_approval': refund.requires_vendor_approval,
+            'auto_approve_after_days': refund.auto_approve_after_days,
+            'split_details': refund.split_details,
+            'requested_at': refund.requested_at.isoformat(),
+            'approved_at': refund.approved_at.isoformat() if refund.approved_at else None,
+            'completed_at': refund.completed_at.isoformat() if refund.completed_at else None,
+            'distributions': distributions,
+            'approvals': approvals,
+        })
+    
+    return result
+
+
+@router.post('/admin/refunds/{refund_id}/force-approve', response={200: MessageSchema, 400: dict}, auth=AdminJWTAuth(), tags=['إدارة الاسترداد'])
+def force_approve_refund(request: HttpRequest, refund_id: UUID):
+    """إجبار الموافقة على الإرجاع (للإدارة)"""
+    refund = get_object_or_404(OrderRefund, id=refund_id)
+    
+    if refund.status != OrderRefund.RefundStatus.REQUESTED:
+        return 400, {'error': 'يمكن الموافقة فقط على طلبات الاسترداد المعلقة'}
+    
+    try:
+        # تحديث جميع الموافقات المعلقة إلى موافق عليها
+        refund.approvals.filter(
+            status=RefundApproval.ApprovalStatus.PENDING
+        ).update(
+            status=RefundApproval.ApprovalStatus.APPROVED,
+            responded_at=timezone.now(),
+            auto_approved=True
+        )
+        
+        # تحديث حالة الاسترداد إلى APPROVED
+        refund.status = OrderRefund.RefundStatus.APPROVED
+        refund.approved_at = timezone.now()
+        refund.save()
+        
+        # معالجة الإرجاع
+        split_refund_service.process_refund(refund)
+        
+        return 200, {'message': 'تمت الموافقة الإجبارية على الإرجاع بنجاح', 'success': True}
+    except Exception as e:
+        return 400, {'error': f'حدث خطأ أثناء معالجة الموافقة الإجبارية: {str(e)}'}

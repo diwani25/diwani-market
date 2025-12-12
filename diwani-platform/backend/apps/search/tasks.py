@@ -293,13 +293,14 @@ def index_vendor_task(self, vendor_id: int):
 
     try:
         get_es_connection()
-        from apps.accounts.models import VendorProfile
+        from apps.users.models import VendorProfile
         from .documents import VendorDocument
 
-        vendor = VendorProfile.objects.select_related('user').get(id=vendor_id)
+        # VendorProfile uses user as primary_key, so vendor_id is actually user.id
+        vendor = VendorProfile.objects.select_related('user').get(user_id=vendor_id)
 
-        doc = VendorDocument(meta={'id': vendor.id})
-        doc.id = vendor.id
+        doc = VendorDocument(meta={'id': vendor.user_id})
+        doc.id = vendor.user_id
         doc.user_id = vendor.user_id
         doc.company_name = vendor.company_name
         doc.company_name_en = getattr(vendor, 'company_name_en', '')
@@ -307,10 +308,11 @@ def index_vendor_task(self, vendor_id: int):
         doc.tax_number = getattr(vendor, 'tax_number', '')
         doc.city = getattr(vendor, 'city', '')
         doc.region = getattr(vendor, 'region', '')
-        doc.status = vendor.status
-        doc.is_verified = vendor.is_verified
-        doc.is_active = vendor.status == 'approved'
-        doc.created_at = vendor.created_at
+        # VendorProfile doesn't have status field, use verification_status
+        from apps.users.models import VerificationStatus
+        doc.is_verified = vendor.verification_status == VerificationStatus.VERIFIED
+        doc.is_active = vendor.verification_status == VerificationStatus.VERIFIED
+        doc.created_at = vendor.user.created_at if hasattr(vendor.user, 'created_at') else None
         doc.verified_at = getattr(vendor, 'verified_at', None)
 
         # الإحصائيات

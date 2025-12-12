@@ -384,6 +384,44 @@ class TapConnectClient:
 
         return self._make_request('GET', 'transfers', params=params)
 
+    def refund_from_destination(
+        self,
+        transfer_id: str,
+        destination_id: str,
+        amount: Decimal,
+        reason: str,
+        metadata: Optional[Dict] = None
+    ) -> Dict[str, Any]:
+        """
+        استرجاع مبلغ من destination (Connected Account)
+        
+        ⚠️ ملاحظة: يجب التحقق من Tap API Documentation
+        قد لا يكون هذا الـ endpoint متاحاً في جميع الخطط
+        
+        Returns:
+            Dict containing refund details if successful
+            
+        Raises:
+            Exception if Tap API doesn't support this operation
+        """
+        # TODO: التحقق من Tap API Documentation
+        # إذا كان Tap يدعم استرجاع من destinations، يجب إضافة الـ endpoint هنا
+        # مثال محتمل:
+        # data = {
+        #     'transfer_id': transfer_id,
+        #     'destination_id': destination_id,
+        #     'amount': float(amount),
+        #     'reason': reason,
+        #     'metadata': metadata or {},
+        # }
+        # return self._make_request('POST', f'destinations/{destination_id}/refunds', data=data)
+        
+        # حالياً، نرفع استثناء لأن هذه الميزة غير متاحة
+        raise NotImplementedError(
+            "Tap Payment API does not currently support refunding from destinations. "
+            "Please check Tap API documentation for updates."
+        )
+
     def get_balance(self, account_id: Optional[str] = None) -> Dict[str, Any]:
         """
         استرجاع الرصيد

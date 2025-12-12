@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PhoneIcon, ArrowRightIcon, CheckCircleIcon } from '@heroicons/react/24/outline';
 import { useToast } from '../ui/toast';
-import axios from 'axios';
+import axios from '../../config/axios/interceptors';
 
 const ForgotPasswordPage = () => {
   const [phone, setPhone] = useState('');

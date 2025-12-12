@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
-import axios from 'axios';
+import axios from '../../config/axios/interceptors';
 import {
   CreditCardIcon,
   MapPinIcon,
@@ -18,15 +18,34 @@ const CheckoutPage = () => {
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
+  const [addresses, setAddresses] = useState([]);
   const [orderData, setOrderData] = useState({
-    delivery_address: user?.delivery_address || '',
+    delivery_address_id: null,
     delivery_notes: '',
-    payment_method: 'cash'
+    payment_method: 'card',
+    customer_notes: ''
   });
 
   useEffect(() => {
     fetchCart();
+    fetchAddresses();
   }, []);
+  
+  const fetchAddresses = async () => {
+    try {
+      // TODO: استبدال هذا بـ API endpoint فعلي لجلب العناوين
+      // const response = await axios.get('/users/addresses');
+      // setAddresses(response.data);
+      
+      // مؤقت: استخدام عنوان افتراضي من user
+      if (user?.delivery_address) {
+        setAddresses([{ id: 'temp', address: user.delivery_address }]);
+        setOrderData(prev => ({ ...prev, delivery_address_id: 'temp' }));
+      }
+    } catch (error) {
+      console.error('Error fetching addresses:', error);
+    }
+  };
 
   const fetchCart = async () => {
     try {
@@ -61,64 +80,83 @@ const CheckoutPage = () => {
     return cartItems.reduce((total, item) => total + item.total_price, 0);
   };
 
-  // Group items by supplier
-  const getOrdersBySupplier = () => {
-    const ordersBySupplier = {};
+  // Group items by vendor
+  const getOrdersByVendor = () => {
+    const ordersByVendor = {};
     
     cartItems.forEach(item => {
-      const supplierId = item.product.supplier_id;
-      if (!ordersBySupplier[supplierId]) {
-        ordersBySupplier[supplierId] = {
-          supplier_id: supplierId,
+      // استخدام vendor_id فقط (تم إزالة supplier_id fallback)
+      const vendorId = item.product.vendor_id;
+      if (!vendorId) {
+        console.warn('Product missing vendor_id:', item.product);
+        return; // تخطي المنتجات بدون vendor_id
+      }
+      if (!ordersByVendor[vendorId]) {
+        ordersByVendor[vendorId] = {
+          vendor_id: vendorId,
           items: [],
           total: 0
         };
       }
       
-      ordersBySupplier[supplierId].items.push({
+      ordersByVendor[vendorId].items.push({
         product_id: item.product.id,
         quantity: item.cart_item.quantity,
         price: item.product.price,
         name: item.product.name
       });
       
-      ordersBySupplier[supplierId].total += item.total_price;
+      ordersByVendor[vendorId].total += item.total_price;
     });
     
-    return Object.values(ordersBySupplier);
+    return Object.values(ordersByVendor);
   };
 
   const placeOrder = async () => {
-    if (!orderData.delivery_address.trim()) {
-      toast.error('عنوان مطلوب', 'يرجى إدخال عنوان التوصيل');
+    if (!orderData.delivery_address_id) {
+      toast.error('عنوان مطلوب', 'يرجى اختيار عنوان التوصيل');
       return;
     }
 
     setProcessing(true);
     
     try {
-      const orders = getOrdersBySupplier();
-      const createdOrders = [];
+      // ✅ استخدام الـ endpoint الجديد /orders/checkout
+      // هذا يضمن transaction.atomic() و ParentOrder
+      const checkoutPayload = {
+        delivery_address_id: orderData.delivery_address_id === 'temp' ? null : orderData.delivery_address_id,
+        delivery_type: 'standard',
+        delivery_notes: orderData.delivery_notes || '',
+        payment_method: orderData.payment_method || 'card',
+        customer_notes: orderData.customer_notes || ''
+      };
       
-      // Create separate orders for each supplier
-      for (const orderGroup of orders) {
-        const orderPayload = {
-          supplier_id: orderGroup.supplier_id,
-          items: orderGroup.items,
-          delivery_address: orderData.delivery_address,
-          delivery_notes: orderData.delivery_notes
-        };
+      const response = await axios.post('/orders/checkout', checkoutPayload);
+      
+      if (response.data.success) {
+        const { parent_order_id, parent_order_number, orders, payment_url } = response.data;
         
-        const response = await axios.post('/orders/orders', orderPayload);
-        createdOrders.push(response.data);
+        toast.success(
+          'تم إنشاء الطلبات بنجاح',
+          `تم إنشاء ${orders.length} طلب تحت الطلب الرئيسي #${parent_order_number}`
+        );
+        
+        // إذا كان هناك payment_url، ننقل المستخدم لصفحة الدفع
+        if (payment_url) {
+          // يمكن فتح صفحة الدفع في نافذة جديدة أو redirect
+          window.location.href = payment_url;
+        } else {
+          // إذا لم يكن هناك payment_url، ننقل لصفحة الطلبات
+          navigate('/orders');
+        }
+      } else {
+        throw new Error(response.data.error || 'فشل إنشاء الطلبات');
       }
-      
-      toast.success('تم إنشاء الطلب بنجاح', `تم إنشاء ${createdOrders.length} طلب`);
-      navigate('/orders');
       
     } catch (error) {
       console.error('Error placing order:', error);
-      toast.error('خطأ في الطلب', 'حدث خطأ أثناء إنشاء الطلب');
+      const errorMessage = error.response?.data?.error || error.response?.data?.details || 'حدث خطأ أثناء إنشاء الطلب';
+      toast.error('خطأ في الطلب', errorMessage);
     } finally {
       setProcessing(false);
     }
@@ -155,19 +193,42 @@ const CheckoutPage = () => {
               <div className="card-body">
                 <div className="space-y-4">
                   <div>
-                    <label htmlFor="delivery_address" className="block text-sm font-medium text-gray-700 mb-2">
+                    <label htmlFor="delivery_address_id" className="block text-sm font-medium text-gray-700 mb-2">
                       عنوان التوصيل *
                     </label>
-                    <textarea
-                      id="delivery_address"
-                      name="delivery_address"
-                      rows={3}
-                      value={orderData.delivery_address}
-                      onChange={handleInputChange}
-                      className="input-field"
-                      placeholder="أدخل العنوان الكامل للتوصيل"
-                      required
-                    />
+                    {addresses.length > 0 ? (
+                      <select
+                        id="delivery_address_id"
+                        name="delivery_address_id"
+                        value={orderData.delivery_address_id || ''}
+                        onChange={(e) => setOrderData(prev => ({ ...prev, delivery_address_id: e.target.value }))}
+                        className="input-field"
+                        required
+                      >
+                        <option value="">اختر عنوان التوصيل</option>
+                        {addresses.map((addr) => (
+                          <option key={addr.id} value={addr.id}>
+                            {addr.address || addr.street || `${addr.city}, ${addr.district}`}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <textarea
+                        id="delivery_address"
+                        name="delivery_address"
+                        rows={3}
+                        value={orderData.delivery_address || ''}
+                        onChange={(e) => {
+                          // إذا لم تكن هناك عناوين محفوظة، نستخدم النص مباشرة
+                          if (!addresses.length) {
+                            setOrderData(prev => ({ ...prev, delivery_address_id: 'temp' }));
+                          }
+                        }}
+                        className="input-field"
+                        placeholder="أدخل العنوان الكامل للتوصيل"
+                        required
+                      />
+                    )}
                   </div>
                   
                   <div>
@@ -213,17 +274,18 @@ const CheckoutPage = () => {
                     </div>
                   </label>
                   
-                  <label className="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 opacity-50">
+                  <label className="flex items-center p-4 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50">
                     <input
                       type="radio"
                       name="payment_method"
                       value="card"
-                      disabled
+                      checked={orderData.payment_method === 'card'}
+                      onChange={handleInputChange}
                       className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300"
                     />
                     <div className="mr-3">
                       <div className="font-medium text-gray-900">الدفع الإلكتروني</div>
-                      <div className="text-sm text-gray-500">متوفر قريباً</div>
+                      <div className="text-sm text-gray-500">بطاقة ائتمان / مدى / Apple Pay</div>
                     </div>
                   </label>
                 </div>
@@ -237,8 +299,8 @@ const CheckoutPage = () => {
               </div>
               <div className="card-body">
                 <div className="space-y-6">
-                  {getOrdersBySupplier().map((orderGroup, index) => (
-                    <div key={orderGroup.supplier_id} className="border border-gray-200 rounded-lg p-4">
+                  {getOrdersByVendor().map((orderGroup, index) => (
+                    <div key={orderGroup.vendor_id} className="border border-gray-200 rounded-lg p-4">
                       <h3 className="font-semibold text-gray-900 mb-3">
                         طلب #{index + 1} - {orderGroup.total} ر.س
                       </h3>
@@ -299,18 +361,26 @@ const CheckoutPage = () => {
 
                 <button
                   onClick={placeOrder}
-                  disabled={processing || !orderData.delivery_address.trim()}
+                  disabled={processing || !orderData.delivery_address_id}
                   className="w-full btn-primary mt-6 flex items-center justify-center"
                 >
                   {processing ? (
                     <div className="flex items-center">
                       <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white ml-2"></div>
-                      جاري إنشاء الطلب...
+                      جاري إنشاء الطلبات...
                     </div>
                   ) : (
-                    'تأكيد الطلب'
+                    'تأكيد الطلب والدفع'
                   )}
                 </button>
+                
+                {/* Info about ParentOrder */}
+                <div className="mt-4 p-3 bg-blue-50 rounded-lg">
+                  <p className="text-xs text-blue-800">
+                    <strong>ملاحظة:</strong> سيتم إنشاء طلب رئيسي واحد يضم جميع الطلبات من الموردين المختلفين.
+                    يمكنك متابعة جميع الطلبات من صفحة الطلبات.
+                  </p>
+                </div>
 
                 {/* Trust Badges */}
                 <div className="mt-6 grid grid-cols-2 gap-4 text-center">

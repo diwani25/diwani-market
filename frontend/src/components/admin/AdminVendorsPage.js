@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
-import axios from 'axios';
+import axios from '../../config/axios/interceptors';
 import {
   BuildingStorefrontIcon,
   MagnifyingGlassIcon,

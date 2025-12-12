@@ -9,7 +9,7 @@
 # المتطلبات:
 #   - Docker Swarm أو Kubernetes للـ High Availability
 #   - شهادات SSL في ./docker/ssl/
-#   - ملف .env.prod مع الأسرار الحقيقية
+#   - ملف backend/.env مع الأسرار الحقيقية
 # ===================================
 
 services:
@@ -37,7 +37,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=ar_SA.UTF-8"
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C.UTF-8"
     command: >
       postgres
       -c max_connections=200
@@ -132,33 +132,15 @@ services:
         reservations:
           cpus: '1'
           memory: 1G
-    command: >
-      sh -c "python manage.py migrate --noinput &&
-             python manage.py collectstatic --noinput &&
-             python manage.py setup_elasticsearch --no-data || true &&
-             gunicorn config.wsgi:application
-             --bind 0.0.0.0:8000
-             --workers ${GUNICORN_WORKERS:-4}
-             --threads ${GUNICORN_THREADS:-2}
-             --worker-class gthread
-             --worker-tmp-dir /dev/shm
-             --timeout 120
-             --graceful-timeout 30
-             --keep-alive 5
-             --max-requests 10000
-             --max-requests-jitter 1000
-             --access-logfile -
-             --error-logfile -
-             --capture-output
-             --enable-stdio-inheritance"
+    command: sh -c "python manage.py migrate --noinput && python manage.py collectstatic --noinput && python manage.py setup_elasticsearch --no-data || true && exec gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers $${GUNICORN_WORKERS:-4} --threads $${GUNICORN_THREADS:-2} --worker-class gthread --timeout 120 --access-logfile - --error-logfile -"
     volumes:
       - static_volume:/app/static
       - media_volume:/app/media
-      - ./logs/backend:/app/logs
+      - backend_logs:/app/logs
     expose:
       - "8000"
     env_file:
-      - .env.prod
+      - backend/.env
     environment:
       - DJANGO_SETTINGS_MODULE=config.settings.production
       - DATABASE_URL=postgis://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
@@ -211,7 +193,7 @@ services:
     expose:
       - "8001"
     env_file:
-      - .env.prod
+      - backend/.env
     environment:
       - DJANGO_SETTINGS_MODULE=config.settings.production
       - DATABASE_URL=postgis://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
@@ -256,7 +238,7 @@ services:
     volumes:
       - ./logs/celery:/app/logs
     env_file:
-      - .env.prod
+      - backend/.env
     environment:
       - DJANGO_SETTINGS_MODULE=config.settings.production
       - DATABASE_URL=postgis://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
@@ -303,7 +285,7 @@ services:
     volumes:
       - ./logs/celery:/app/logs
     env_file:
-      - .env.prod
+      - backend/.env
     environment:
       - DJANGO_SETTINGS_MODULE=config.settings.production
       - DATABASE_URL=postgis://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
@@ -351,7 +333,7 @@ services:
     expose:
       - "5555"
     env_file:
-      - .env.prod
+      - backend/.env
     environment:
       - CELERY_BROKER_URL=redis://:${REDIS_PASSWORD}@redis:6379/1
     depends_on:
@@ -568,6 +550,8 @@ volumes:
   static_volume:
     driver: local
   media_volume:
+    driver: local
+  backend_logs:
     driver: local
   elasticsearch_data:
     driver: local

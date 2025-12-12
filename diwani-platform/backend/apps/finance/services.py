@@ -797,12 +797,19 @@ class CommissionService:
         delivery_amount: Decimal,
         vendor_id: str,
         driver_id: Optional[str] = None,
-        category_id: Optional[str] = None
+        category_id: Optional[str] = None,
+        driver_type: Optional[str] = None  # 🔑 NEW: 'internal' or 'external'
     ) -> Dict[str, Decimal]:
         """
         حساب توزيع المبالغ بين الأطراف
         هذا ما نسجله للمقارنة مع Tap Connect
+        
+        🔑 منطق السائقين:
+        - INTERNAL: delivery_amount يذهب للمورد بالكامل (لا عمولة سائق)
+        - EXTERNAL: delivery_amount يذهب للسائق بعد خصم عمولة المنصة
         """
+        from apps.orders.models import OrderDelivery
+        
         vendor_rate = self.get_vendor_commission_rate(
             vendor_id, category_id, order_amount
         )
@@ -813,10 +820,17 @@ class CommissionService:
         driver_payout = Decimal('0')
         driver_commission = Decimal('0')
 
+        # 🔑 منطق السائقين - CRITICAL
         if driver_id and delivery_amount > 0:
-            driver_rate = self.get_driver_commission_rate(driver_id)
-            driver_commission = (delivery_amount * driver_rate).quantize(Decimal('0.01'))
-            driver_payout = delivery_amount - driver_commission
+            if driver_type == OrderDelivery.DriverType.INTERNAL:
+                # سائق المورد: delivery_amount يذهب للمورد بالكامل
+                vendor_payout += delivery_amount
+                # لا يوجد driver_commission (المال للمورد)
+            elif driver_type == OrderDelivery.DriverType.EXTERNAL or driver_type is None:
+                # سائق حر/شركة نقل: delivery_amount يذهب للسائق بعد خصم عمولة
+                driver_rate = self.get_driver_commission_rate(driver_id)
+                driver_commission = (delivery_amount * driver_rate).quantize(Decimal('0.01'))
+                driver_payout = delivery_amount - driver_commission
 
         platform_revenue = vendor_commission + driver_commission
 

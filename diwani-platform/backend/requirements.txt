@@ -79,6 +79,7 @@ elasticsearch-dsl
 sentry-sdk
 structlog
 python-json-logger
+django-prometheus
 
 # Production Server
 gunicorn

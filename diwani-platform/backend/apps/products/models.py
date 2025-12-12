@@ -8,7 +8,12 @@
 - تسعير مرن (ثابت، بالساعة، باليوم، بالوحدة، إلخ)
 - خيارات ومتغيرات المنتجات
 - صور وملفات المنتجات
+- الكتالوج الموحد (Master Catalog) - نظام PIM
+- القوالب الديناميكية (Dynamic Templates)
 """
+
+# Note: نماذج الكتالوج الموحد في models_master_catalog.py
+# يتم استيرادها في apps.py عند الحاجة
 
 import uuid
 from decimal import Decimal
