@@ -50,6 +50,10 @@ class TokenResponseSchema(Schema):
     user: 'UserBasicSchema'
 
 
+# Alias for LoginResponseSchema (used for registration responses)
+LoginResponseSchema = TokenResponseSchema
+
+
 class RefreshTokenRequestSchema(Schema):
     """طلب تحديث الرمز"""
     refresh_token: str
@@ -408,23 +412,32 @@ class SessionSchema(Schema):
 
 
 # =============================================
-# KYC التحقق من الهوية
+# التدقيق الإداري - Admin Audit & Verification
 # =============================================
 
-class KYCSubmitSchema(Schema):
-    """تقديم طلب التحقق"""
-    national_id: str
-    id_type: str = 'national_id'  # national_id, iqama, passport
-    front_image_id: Optional[str] = None  # معرف الصورة المرفوعة
-    back_image_id: Optional[str] = None
+class IdentityVerificationRequestSchema(Schema):
+    """سكيمه طلب التحقق من الهوية"""
+    user_id: str
+    phone_number: str
+    full_name: str
+    user_type: str
+    entity_type: Optional[str] = None
+    verification_status: str
+    documents: List[Dict[str, str]] = [] # [{type: 'cr', url: '...'}, ...]
+    created_at: datetime
 
+class AuditActionSchema(Schema):
+    """سكيمه اتخاذ إجراء تدقيقي (قبول/رفض)"""
+    user_id: UUID
+    action: str = Field(..., description="approve or reject")
+    reason: Optional[str] = None
+    verification_level: Optional[str] = 'bronze' # bronze, silver, gold, platinum
 
-class KYCStatusSchema(Schema):
-    """حالة التحقق"""
-    status: str
-    submitted_at: Optional[datetime]
-    verified_at: Optional[datetime]
-    rejection_reason: Optional[str]
+class AuditResponseSchema(Schema):
+    """استجابة عملية التدقيق"""
+    success: bool
+    message: str
+    new_status: str
 
 
 # =============================================

@@ -34,6 +34,8 @@ from .models import (
     UserNotificationPreferences,
 )
 
+from apps.users.models import User
+
 logger = logging.getLogger(__name__)
 User = get_user_model()
 
@@ -780,6 +782,89 @@ class EmailProvider(DeliveryProvider):
             )
 
 
+class WhatsAppProvider(DeliveryProvider):
+    """مزود واتساب التفاعلي (WhatsApp Business API)"""
+
+    @property
+    def channel(self) -> str:
+        return DeliveryChannel.WHATSAPP
+
+    async def send(
+        self,
+        notification: Notification,
+        preferences: UserNotificationPreferences,
+    ) -> DeliveryResult:
+        """إرسال رسالة واتساب (تفاعلية أو نصية)"""
+        try:
+            user = await User.objects.filter(id=notification.recipient_id).afirst()
+            if not user or not user.phone_number:
+                return DeliveryResult(
+                    channel=self.channel,
+                    success=False,
+                    error_message="لا يوجد رقم هاتف",
+                    error_code="no_phone",
+                )
+
+            # إرسال عبر WhatsApp Bridge (محاكاة أو Twilio WhatsApp)
+            result = await self._send_whatsapp(
+                phone=user.phone_number,
+                notification=notification
+            )
+
+            return result
+
+        except Exception as e:
+            logger.error(f"WhatsApp delivery error: {e}")
+            return DeliveryResult(
+                channel=self.channel,
+                success=False,
+                error_message=str(e),
+                error_code="whatsapp_error",
+            )
+
+    async def _send_whatsapp(self, phone: str, notification: Notification) -> DeliveryResult:
+        """منطق الإرسال الفعلي للواتساب"""
+        wa_config = getattr(settings, 'WHATSAPP_CONFIG', {})
+        test_mode = wa_config.get('TEST_MODE', settings.DEBUG)
+
+        if test_mode:
+            logger.info(f"[WHATSAPP TEST] To: {phone} | Title: {notification.title}")
+            return DeliveryResult(
+                channel=self.channel,
+                success=True,
+                message_id=f"wa_test_{notification.id}",
+            )
+            
+        # استخدام Twilio أو Official Meta API هنا
+        # للتبسيط سنستخدم هيكل Twilio WhatsApp
+        account_sid = wa_config.get('TWILIO_ACCOUNT_SID')
+        auth_token = wa_config.get('TWILIO_AUTH_TOKEN')
+        from_wa = wa_config.get('FROM_NUMBER', 'whatsapp:+14155238886')
+
+        if not all([account_sid, auth_token]):
+            return DeliveryResult(channel=self.channel, success=False, error_message="WhatsApp credentials missing")
+
+        try:
+            from twilio.rest import Client
+            import asyncio
+            
+            def send_wa():
+                client = Client(account_sid, auth_token)
+                # إذا كان الطلب للمورد، نرسل أزرار تفاعلية (عبر Template)
+                body = f"*{notification.title}*\n{notification.body}"
+                return client.messages.create(
+                    body=body,
+                    from_=from_wa,
+                    to=f"whatsapp:{phone}"
+                )
+
+            wa_msg = await asyncio.to_thread(send_wa)
+            return DeliveryResult(channel=self.channel, success=True, message_id=wa_msg.sid)
+            
+        except Exception as e:
+            return DeliveryResult(channel=self.channel, success=False, error_message=str(e))
+
+
 # =============================================================================
 # Notification Service
 # =============================================================================
@@ -800,6 +885,7 @@ class NotificationService:
             DeliveryChannel.PUSH: PushNotificationProvider(),
             DeliveryChannel.SMS: SMSProvider(),
             DeliveryChannel.EMAIL: EmailProvider(),
+            DeliveryChannel.WHATSAPP: WhatsAppProvider(),
         }
         self._redis: Optional[aioredis.Redis] = None
 

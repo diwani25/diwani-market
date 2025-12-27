@@ -77,6 +77,10 @@ class OrderService:
         delivery_address_id: Optional[str] = None,
         delivery_type: str = 'standard',
         delivery_notes: str = '',
+        delivery_address_text: str = '',  # العنوان النصي المكتوب
+        delivery_lat: Optional[float] = None,  # خط العرض (من الخريطة)
+        delivery_lng: Optional[float] = None,  # خط الطول (من الخريطة)
+        delivery_address_type: str = 'text',  # text, map, saved
         scheduled_delivery_date=None,
         scheduled_delivery_time: str = '',
         payment_method: str = 'card',
@@ -101,7 +105,7 @@ class OrderService:
 
         # التحقق من المتجر
         try:
-            vendor = Store.objects.get(id=vendor_id, is_active=True)
+            vendor = Store.objects.get(id=vendor_id, status='active')
         except Store.DoesNotExist:
             return OrderResult(
                 success=False,
@@ -128,6 +132,11 @@ class OrderService:
         order_type = self._determine_order_type(items)
 
         with transaction.atomic():
+            # تحويل إحداثيات الخريطة
+            from decimal import Decimal
+            lat_decimal = Decimal(str(delivery_lat)) if delivery_lat else None
+            lng_decimal = Decimal(str(delivery_lng)) if delivery_lng else None
+            
             # إنشاء الطلب
             order = Order.objects.create(
                 customer=customer,
@@ -137,6 +146,10 @@ class OrderService:
                 payment_method=payment_method,
                 delivery_type=delivery_type,
                 delivery_address=delivery_address,
+                delivery_address_text=delivery_address_text,
+                delivery_lat=lat_decimal,
+                delivery_lng=lng_decimal,
+                delivery_address_type=delivery_address_type,
                 delivery_notes=delivery_notes,
                 scheduled_delivery_date=scheduled_delivery_date,
                 scheduled_delivery_time=scheduled_delivery_time,
@@ -528,16 +541,17 @@ class OrderService:
                     error_code='out_of_stock'
                 )
 
-        # الخصم والحجز
-        for pid, required_qty in qty_map.items():
-            product = products[pid]
-            product.stock_quantity -= required_qty
-            product.save()  # يحافظ على تحديث الحالة (نفاد المخزون)
-
-        order.inventory_reserved = True
-        order.save(update_fields=['inventory_reserved'])
-
-        return OrderResult(success=True, order=order)
+        # Wrap the reservation in an atomic transaction to ensure consistency
+        from django.db import transaction
+        with transaction.atomic():
+            # Deduct stock and mark reservation
+            for pid, required_qty in qty_map.items():
+                product = products[pid]
+                product.stock_quantity -= required_qty
+                product.save()
+            order.inventory_reserved = True
+            order.save(update_fields=['inventory_reserved'])
+            return OrderResult(success=True, order=order)
 
     def _release_inventory(self, order: Order):
         """إرجاع المخزون المحجوز إذا كان محجوزاً"""
@@ -771,14 +785,36 @@ class OrderService:
         self,
         product,
         days: int,
-        hours: int
+        hours: int,
+        driver_profile=None
     ) -> Decimal:
-        """حساب سعر التأجير"""
-        daily_rate = product.pricing_config.get('daily_rate', product.price)
-        hourly_rate = product.pricing_config.get('hourly_rate', product.price / 8)
+        """
+        حساب سعر التأجير بذكاء بناءً على المنتج أو ملف المشغل
+        """
+        # إذا كان هناك مشغل محدد، نستخدم تسعيره الخاص (للمعدات المستقلة)
+        if driver_profile and driver_profile.category == 'equipment':
+            d_rate = driver_profile.daily_rate or product.price
+            h_rate = driver_profile.hourly_rate or (d_rate / 8)
+        else:
+            # استخدام إعدادات المنتج
+            pricing_config = getattr(product, 'pricing_config', {})
+            d_rate = pricing_config.get('daily_rate', product.price)
+            h_rate = pricing_config.get('hourly_rate', Decimal(str(d_rate)) / 8)
 
-        total = (Decimal(str(daily_rate)) * days) + (Decimal(str(hourly_rate)) * hours)
-        return total
+        d_rate = Decimal(str(d_rate))
+        h_rate = Decimal(str(h_rate))
+
+        # منطق الخصم الزمني
+        total = (d_rate * days) + (h_rate * hours)
+        
+        # خصم أسبوعي (أكثر من 6 أيام)
+        if days >= 7 and days < 30:
+            total *= Decimal('0.90')  # خصم 10%
+        # خصم شهري (أكثر من 29 يوم)
+        elif days >= 30:
+            total *= Decimal('0.80')  # خصم 20%
+
+        return total.quantize(Decimal('0.01'))
 
     def _estimate_distance(self, vendor, address) -> Decimal:
         """تقدير المسافة"""
@@ -2185,6 +2221,14 @@ class SplitRefundService:
         # 1. إرجاع المبلغ للعميل من Tap
         tap_config = getattr(settings, 'TAP_PAYMENT_CONFIG', {})
         test_mode = tap_config.get('TEST_MODE', settings.DEBUG)
+
+        # 🔑 إطلاق المخزون المحجوز (العميل لم يعد يملك المنتج)
+        if order.inventory_reserved:
+            try:
+                self._release_inventory(order)
+                self.logger.info(f"Inventory released for refund {refund.id}")
+            except Exception as e:
+                self.logger.error(f"Failed to release inventory during refund {refund.id}: {e}")
 
         customer_distribution = refund.distributions.filter(
             recipient_type=RefundDistribution.RecipientType.CUSTOMER

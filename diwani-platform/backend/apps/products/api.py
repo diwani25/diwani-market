@@ -370,7 +370,11 @@ def vendor_products(request, status: Optional[str] = None):
 @router.post('/vendor/products', response=ProductSchema, tags=['منتجات التاجر'])
 def create_product(request, data: ProductCreateSchema):
     """إنشاء منتج جديد"""
+    from apps.core.permissions import ensure_verified_vendor
     from apps.stores.models import Store
+
+    # 🛑 بوابة الأمان: التحقق من توثيق التاجر
+    ensure_verified_vendor(request)
 
     # التحقق من ملكية المتجر
     store = get_object_or_404(Store, id=data.vendor_id, owner=request.user)
@@ -403,6 +407,9 @@ def create_product(request, data: ProductCreateSchema):
 @router.put('/vendor/products/{product_id}', response=ProductSchema, tags=['منتجات التاجر'])
 def update_product(request, product_id: UUID, data: ProductUpdateSchema):
     """تحديث منتج"""
+    from apps.core.permissions import ensure_verified_vendor
+    ensure_verified_vendor(request)
+
     product = get_object_or_404(
         Product,
         id=product_id,
@@ -457,6 +464,9 @@ def upload_product_image(
 @router.post('/vendor/products/{product_id}/publish', response=ProductSchema, tags=['منتجات التاجر'])
 def publish_product(request, product_id: UUID):
     """نشر منتج"""
+    from apps.core.permissions import ensure_verified_vendor
+    ensure_verified_vendor(request)
+
     product = get_object_or_404(
         Product,
         id=product_id,

@@ -90,9 +90,9 @@ echo -e "${YELLOW}📤 التحقق من الملفات...${NC}"
 if [ ! -f "docker-compose.prod.yml" ] && [ ! -f "backend/Dockerfile.prod" ]; then
     echo -e "${YELLOW}⚠️  الملفات غير موجودة. يجب رفع الملفات من جهازك المحلي:${NC}"
     echo -e "${YELLOW}   من جهازك المحلي (Windows PowerShell):${NC}"
-    echo -e "${YELLOW}   scp -r diwani-platform/* root@78.47.223.71:$PROJECT_DIR/${NC}"
+    echo -e "${YELLOW}   scp -i \"C:\\Users\\sabri\\.ssh\\diwani_key\" -r diwani-platform/* fathi@34.166.88.245:$PROJECT_DIR/${NC}"
     echo -e "${YELLOW}   أو${NC}"
-    echo -e "${YELLOW}   rsync -avz --progress diwani-platform/ root@78.47.223.71:$PROJECT_DIR/${NC}"
+    echo -e "${YELLOW}   rsync -avz -e \"ssh -i C:\\Users\\sabri\\.ssh\\diwani_key\" --progress diwani-platform/ fathi@34.166.88.245:$PROJECT_DIR/${NC}"
     echo ""
     read -p "اضغط Enter بعد رفع الملفات..."
 fi
@@ -254,11 +254,11 @@ docker-compose -f docker-compose.prod.yml ps
 
 echo ""
 echo -e "${YELLOW}🌐 الروابط:${NC}"
-echo -e "   - API: http://78.47.223.71/api/"
-echo -e "   - Admin: http://78.47.223.71/admin/"
-echo -e "   - Health: http://78.47.223.71/api/health/"
-echo -e "   - Prometheus: http://78.47.223.71:9090/"
-echo -e "   - Grafana: http://78.47.223.71:3001/"
+echo -e "   - API: http://34.166.88.245/api/"
+echo -e "   - Admin: http://34.166.88.245/admin/"
+echo -e "   - Health: http://34.166.88.245/api/health/"
+echo -e "   - Prometheus: http://34.166.88.245:9090/"
+echo -e "   - Grafana: http://34.166.88.245:3001/"
 
 echo ""
 echo -e "${YELLOW}📝 الأوامر المفيدة:${NC}"

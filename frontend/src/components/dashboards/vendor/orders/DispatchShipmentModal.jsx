@@ -44,10 +44,10 @@ const DispatchShipmentModal = ({ order, isOpen, onClose, onSuccess }) => {
         selected_quantity: 0
       })) || [];
       setShipmentItems(items);
-      
+
       // جلب السائقين المتاحين
       fetchAvailableDrivers();
-      
+
       // جلب الكميات المرسلة سابقاً
       fetchShippedQuantities();
     }
@@ -55,27 +55,22 @@ const DispatchShipmentModal = ({ order, isOpen, onClose, onSuccess }) => {
 
   const fetchAvailableDrivers = async () => {
     try {
-      // TODO: استبدال بـ API حقيقي
-      // const response = await axios.get('/drivers/available');
-      // setDrivers(response.data);
-      
-      // Mock data للاختبار
-      setDrivers([
-        { id: '1', name: 'أحمد محمد', phone: '0501234569', vehicle: 'أ ب ج 1234' },
-        { id: '2', name: 'خالد علي', phone: '0501234570', vehicle: 'د هـ و 5678' },
-      ]);
+      const response = await axios.get('/tracking/drivers/available');
+      setDrivers(response.data.drivers || []);
     } catch (error) {
       console.error('Error fetching drivers:', error);
+      // Fallback to empty array - user can still use external driver option
+      setDrivers([]);
     }
   };
 
   const fetchShippedQuantities = async () => {
     if (!order) return;
-    
+
     try {
       const response = await axios.get(`/orders/vendor/orders/${order.id}/shipments`);
       const shipments = response.data || [];
-      
+
       // حساب الكميات المرسلة لكل عنصر
       const shippedByItem = {};
       shipments.forEach(shipment => {
@@ -84,7 +79,7 @@ const DispatchShipmentModal = ({ order, isOpen, onClose, onSuccess }) => {
           shippedByItem[itemId] = (shippedByItem[itemId] || 0) + item.quantity;
         });
       });
-      
+
       // تحديث الكميات المرسلة
       setShipmentItems(prev => prev.map(item => ({
         ...item,
@@ -151,11 +146,11 @@ const DispatchShipmentModal = ({ order, isOpen, onClose, onSuccess }) => {
       await axios.post(`/orders/vendor/orders/${order.id}/shipments`, payload);
 
       toast.success('نجح', 'تم إرسال الشحنة بنجاح');
-      
+
       if (onSuccess) {
         onSuccess();
       }
-      
+
       onClose();
     } catch (error) {
       console.error('Error creating shipment:', error);
@@ -184,7 +179,7 @@ const DispatchShipmentModal = ({ order, isOpen, onClose, onSuccess }) => {
               طلب #{order.order_number || order.id?.slice(0, 8)}
             </p>
           </div>
-          <button 
+          <button
             onClick={onClose}
             className="p-2 hover:bg-gray-200 rounded-full transition-colors"
           >
@@ -206,8 +201,8 @@ const DispatchShipmentModal = ({ order, isOpen, onClose, onSuccess }) => {
                       <div>
                         <p className="font-bold text-gray-800">{item.product_name}</p>
                         <p className="text-sm text-gray-500">
-                          إجمالي: {item.total_quantity} | 
-                          مرسل: {item.shipped_quantity} | 
+                          إجمالي: {item.total_quantity} |
+                          مرسل: {item.shipped_quantity} |
                           متبقي: {available}
                         </p>
                       </div>
@@ -230,7 +225,7 @@ const DispatchShipmentModal = ({ order, isOpen, onClose, onSuccess }) => {
             </div>
             <div className="mt-4 p-3 bg-blue-50 rounded-lg">
               <p className="text-sm text-gray-700">
-                <span className="font-bold">المحدد:</span> {totalSelected} | 
+                <span className="font-bold">المحدد:</span> {totalSelected} |
                 <span className="font-bold"> المتبقي:</span> {totalRemaining}
               </p>
             </div>
@@ -239,7 +234,7 @@ const DispatchShipmentModal = ({ order, isOpen, onClose, onSuccess }) => {
           {/* Driver Selection */}
           <div>
             <h3 className="text-lg font-bold text-gray-900 mb-4">اختر السائق</h3>
-            
+
             <div className="space-y-4">
               {/* Toggle: Internal vs External Driver */}
               <div className="flex items-center gap-4">
@@ -248,18 +243,18 @@ const DispatchShipmentModal = ({ order, isOpen, onClose, onSuccess }) => {
                     type="radio"
                     checked={!useExternalDriver}
                     onChange={() => setUseExternalDriver(false)}
-                    className="w-4 h-4"
+                    className="w-4 h-4 text-blue-600 focus:ring-blue-500"
                   />
-                  <span>سائق من النظام</span>
+                  <span className="font-medium text-gray-700">أسطول المتجر الخاص</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="radio"
                     checked={useExternalDriver}
                     onChange={() => setUseExternalDriver(true)}
-                    className="w-4 h-4"
+                    className="w-4 h-4 text-blue-600 focus:ring-blue-500"
                   />
-                  <span>سائق خارجي</span>
+                  <span className="font-medium text-gray-700">شركة شحن خارجية / طرف ثالث</span>
                 </label>
               </div>
 
@@ -270,11 +265,10 @@ const DispatchShipmentModal = ({ order, isOpen, onClose, onSuccess }) => {
                       <div
                         key={driver.id}
                         onClick={() => setSelectedDriver(driver.id)}
-                        className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${
-                          selectedDriver === driver.id
-                            ? 'border-blue-500 bg-blue-50'
-                            : 'border-gray-200 hover:border-gray-300'
-                        }`}
+                        className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${selectedDriver === driver.id
+                          ? 'border-blue-500 bg-blue-50'
+                          : 'border-gray-200 hover:border-gray-300'
+                          }`}
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-3">
@@ -346,8 +340,8 @@ const DispatchShipmentModal = ({ order, isOpen, onClose, onSuccess }) => {
           <Button variant="outline" onClick={onClose} disabled={loading}>
             إلغاء
           </Button>
-          <Button 
-            onClick={handleSubmit} 
+          <Button
+            onClick={handleSubmit}
             disabled={loading || totalSelected === 0}
             className="bg-blue-600 hover:bg-blue-700"
           >

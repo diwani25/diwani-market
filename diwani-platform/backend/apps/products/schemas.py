@@ -83,7 +83,16 @@ class VendorMiniSchema(Schema):
 
     @staticmethod
     def resolve_is_verified(obj):
-        return obj.verification_status == 'verified'
+        # 1. المحاولة الأولى: التحقق من وجود الحقل الأصلي
+        if hasattr(obj, 'verification_status'):
+            return obj.verification_status == 'verified'
+        
+        # 2. المحاولة الثانية: التحقق من حقل الحالة العام (شائع في المتاجر)
+        if hasattr(obj, 'status'):
+            return obj.status == 'active'
+            
+        # 3. الأمان: إذا لم يوجد أي حقل، نرجع False بدلاً من تحطيم النظام
+        return False
 
 
 class ProductImageSchema(Schema):
@@ -160,8 +169,24 @@ class ProductListSchema(Schema):
     free_delivery: bool
     primary_image: Optional[str] = None
     discount_percentage: Optional[int] = None
+    stock_quantity: float = 0
+    description: str = ""
+    total_reviews: int = 0
+    images: List[str] = []
     vendor: VendorMiniSchema
     category_name: str
+
+    @staticmethod
+    def resolve_description(obj):
+        return obj.short_description or (obj.description[:100] if obj.description else "")
+
+    @staticmethod
+    def resolve_total_reviews(obj):
+        return obj.reviews_count
+
+    @staticmethod
+    def resolve_images(obj):
+        return [img.image.url for img in obj.images.all()]
 
     @staticmethod
     def resolve_primary_image(obj):
@@ -354,6 +379,7 @@ class ProductFilterSchema(Schema):
     min_rating: Optional[float] = None
     free_delivery: Optional[bool] = None
     in_stock: Optional[bool] = None
+    city: Optional[str] = None
     sort_by: str = 'newest'  # newest, price_low, price_high, rating, popular
 
 
@@ -424,3 +450,48 @@ class MessageSchema(Schema):
     """رسالة عامة"""
     message: str
     image_id: Optional[str] = None
+
+
+# =============================================
+# نبض الأسعار (Price Pulse)
+# =============================================
+
+class PricePulseResponseSchema(Schema):
+    """استجابة نبض الأسعار"""
+    item_name: str
+    average_price: float
+    min_price: float
+    max_price: float
+    currency: str
+    trend: str
+    advice: str
+    smart_nudge: str
+
+
+# =============================================
+# عروض الموردين والراوتر (Marketplace Broker)
+# =============================================
+
+class VendorOfferSchema(Schema):
+    product_id: str
+    product_name: str
+    price: float
+    image_url: Optional[str]
+    vendor_name: str
+    vendor_rating: float
+    is_verified: bool
+    delivery_time: str
+
+
+class ItemWithOffersSchema(Schema):
+    requested_item: str
+    requested_quantity: float
+    best_offer: Optional[VendorOfferSchema]
+    alternative_offers: List[VendorOfferSchema]
+    found: bool
+
+
+class SmartProposalSchema(Schema):
+    summary: str
+    items_with_offers: List[ItemWithOffersSchema]
+    total_estimated_price: float

@@ -5,13 +5,14 @@ API المستخدمين
 Django Ninja API للمصادقة وإدارة المستخدمين
 """
 
-from typing import List, Optional
+from typing import List, Dict, Any, Optional
 from uuid import UUID
 
 from django.db import transaction
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404
-from ninja import Router, File, UploadedFile, Form
+from ninja import Router, Schema, Form, File
+from ninja.files import UploadedFile
 from ninja.pagination import paginate, LimitOffsetPagination
 
 from .models import (
@@ -30,6 +31,7 @@ from .schemas import (
     RefreshTokenRequestSchema,
     LogoutRequestSchema,
     OTPSentSchema,
+    LoginResponseSchema, # Added for new response type
     # User
     UserSchema,
     UserBasicSchema,
@@ -59,9 +61,14 @@ from .schemas import (
     # Common
     MessageSchema,
     ErrorSchema,
+    # Audit
+    AuditActionSchema,
+    AuditResponseSchema,
 )
 from .services import auth_service, user_service, otp_service
 from .auth import JWTAuth, get_current_user, OptionalJWTAuth, AdminJWTAuth
+from apps.notifications.tasks import send_notification_task
+# تم إزالة الاستيراد الخاطئ - get_client_ip معرفة محلياً في السطر 702
 
 router = Router()
 
@@ -213,11 +220,16 @@ def register_customer(request: HttpRequest, data: CustomerRegisterSchema):
     return 400, {'error': result.error, 'code': result.error_code}
 
 
-@router.post('/auth/register/vendor', response={200: TokenResponseSchema, 400: ErrorSchema}, tags=['التسجيل'])
-def register_vendor(request: HttpRequest, data: VendorRegisterSchema):
-    """تسجيل تاجر جديد"""
-    ip_address = get_client_ip(request)
-
+@router.post('/auth/register/vendor', response={200: LoginResponseSchema, 400: ErrorSchema}, tags=['المصادقة'])
+def register_vendor(
+    request: HttpRequest, 
+    data: Form[VendorRegisterSchema], 
+    cr_file: File[UploadedFile] = None, 
+    id_file: File[UploadedFile] = None,
+    tax_file: File[UploadedFile] = None
+):
+    """تسجيل تاجر جديد برقم الهاتف ورمز التحقق"""
+    # auth_service = AuthService() # auth_service is already imported
     result = auth_service.register_vendor(
         phone_number=data.phone_number,
         code=data.otp_code,
@@ -225,30 +237,50 @@ def register_vendor(request: HttpRequest, data: VendorRegisterSchema):
         last_name=data.last_name,
         email=data.email,
         company_name=data.company_name,
-        company_name_en=data.company_name_en,
+        company_name_en=data.company_name_en, # Kept original field
         commercial_register=data.commercial_register,
         tax_number=data.tax_number,
-        business_type=data.business_type,
-        ip_address=ip_address
+        business_type=data.business_type, # Kept original field
+        cr_doc=cr_file,
+        id_doc=id_file,
+        tax_doc=tax_file,
+        ip_address=get_client_ip(request) # Used get_client_ip
     )
+    
+    if not result.success:
+        return 400, {'error': result.error, 'code': result.error_code} # Changed 'message' to 'error' for consistency
+        
+    # إشعار للمشرفين بوجود تاجر جديد
+    # from apps.notifications.tasks import send_notification_task # Already imported
+    # البحث عن المسؤولين (يمكن تحسينه لاحقاً)
+    admin_ids = list(User.objects.filter(is_staff=True).values_list('id', flat=True)) # Re-used existing logic
+    for admin_id in admin_ids:
+        send_notification_task.delay(
+            recipient_id=admin_id, # تجريبي للمشرف الأول، يجب توجيهه لقسم التدقيق
+            title="طلب انضمام تاجر جديد 🏪",
+            body=f"قام التاجر {result.user.get_full_name()} بتسجيل شركة {data.company_name}. يرجى مراجعة الوثائق.",
+            category='admin_alert',
+            action_url='/admin/audit'
+        )
+    
+    return 200, {
+        'access_token': result.tokens.access_token,
+        'refresh_token': result.tokens.refresh_token,
+        'token_type': result.tokens.token_type,
+        'expires_in': result.tokens.expires_in,
+        'user': result.user
+    }
 
-    if result.success:
-        return 200, {
-            'access_token': result.tokens.access_token,
-            'refresh_token': result.tokens.refresh_token,
-            'token_type': result.tokens.token_type,
-            'expires_in': result.tokens.expires_in,
-            'user': result.user
-        }
 
-    return 400, {'error': result.error, 'code': result.error_code}
-
-
-@router.post('/auth/register/driver', response={200: TokenResponseSchema, 400: ErrorSchema}, tags=['التسجيل'])
-def register_driver(request: HttpRequest, data: DriverRegisterSchema):
-    """تسجيل سائق جديد"""
-    ip_address = get_client_ip(request)
-
+@router.post('/auth/register/driver', response={200: LoginResponseSchema, 400: ErrorSchema}, tags=['المصادقة'])
+def register_driver(
+    request: HttpRequest, 
+    data: Form[DriverRegisterSchema],
+    license_file: File[UploadedFile] = None,
+    vehicle_file: File[UploadedFile] = None
+):
+    """تسجيل سائق جديد برقم الهاتف ورمز التحقق"""
+    # auth_service = AuthService() # auth_service is already imported
     result = auth_service.register_driver(
         phone_number=data.phone_number,
         code=data.otp_code,
@@ -260,19 +292,21 @@ def register_driver(request: HttpRequest, data: DriverRegisterSchema):
         vehicle_type=data.vehicle_type,
         vehicle_model=data.vehicle_model,
         vehicle_plate=data.vehicle_plate,
-        ip_address=ip_address
+        license_file=license_file,
+        vehicle_file=vehicle_file,
+        ip_address=get_client_ip(request)
     )
-
-    if result.success:
-        return 200, {
-            'access_token': result.tokens.access_token,
-            'refresh_token': result.tokens.refresh_token,
-            'token_type': result.tokens.token_type,
-            'expires_in': result.tokens.expires_in,
-            'user': result.user
-        }
-
-    return 400, {'error': result.error, 'code': result.error_code}
+    
+    if not result.success:
+        return 400, {'error': result.error, 'code': result.error_code}
+        
+    return 200, {
+        'access_token': result.tokens.access_token,
+        'refresh_token': result.tokens.refresh_token,
+        'token_type': result.tokens.token_type,
+        'expires_in': result.tokens.expires_in,
+        'user': result.user
+    }
 
 
 @router.post('/auth/register/request-otp', response={200: OTPSentSchema, 400: ErrorSchema}, tags=['التسجيل'])
@@ -1171,3 +1205,105 @@ def get_admin_stats(request: HttpRequest):
         'drivers': drivers_stats,
         'updated_at': today.isoformat(),
     }
+# =============================================
+# نظام التدقيق والتحقق الإداري - Admin Audit System
+# =============================================
+
+@router.get('/admin/verifications', auth=AdminJWTAuth(), tags=['إدارة التحقق'])
+def list_pending_verifications(request: HttpRequest):
+    """قائمة الحسابات التي تنتظر التدقيق (موردين وسائقين)"""
+    from .models import UserStatus, VerificationStatus
+    
+    # جلب جميع المستخدمين في حالة PENDING
+    pending_users = User.objects.filter(status=UserStatus.PENDING).order_by('created_at')
+    
+    results = []
+    for user in pending_users:
+        docs = []
+        if user.user_type == 'vendor':
+            profile = getattr(user, 'vendor_profile', None)
+            if profile:
+                if profile.commercial_register_doc:
+                    docs.append({'type': 'سجل تجاري', 'url': profile.commercial_register_doc.url})
+                if profile.id_document:
+                    docs.append({'type': 'هوية', 'url': profile.id_document.url})
+                if profile.tax_certificate_doc:
+                    docs.append({'type': 'شهادة ضريبية', 'url': profile.tax_certificate_doc.url})
+        elif user.user_type == 'driver':
+            profile = getattr(user, 'driver_profile', None)
+            if profile:
+                if profile.license_image:
+                    docs.append({'type': 'رخصة القيادة', 'url': profile.license_image.url})
+                if profile.vehicle_image:
+                    docs.append({'type': 'صورة المركبة', 'url': profile.vehicle_image.url})
+
+        results.append({
+            'user_id': str(user.id),
+            'phone_number': user.phone_number,
+            'full_name': user.get_full_name(),
+            'user_type': user.user_type,
+            'created_at': user.created_at.isoformat(),
+            'documents': docs
+        })
+        
+    return results
+
+@router.post('/admin/verifications/audit', response=AuditResponseSchema, auth=AdminJWTAuth(), tags=['إدارة التحقق'])
+def audit_account(request: HttpRequest, data: AuditActionSchema):
+    """قبول أو رفض حساب مورد/سائث"""
+    from .models import UserStatus, VerificationStatus
+    
+    user = get_object_or_404(User, id=data.user_id)
+    
+    if data.action == 'approve':
+        user.status = UserStatus.ACTIVE
+        user.is_verified = True
+        user.save(update_fields=['status', 'is_verified'])
+        
+        # تحديث ملف المورد/السائق
+        if user.user_type == 'vendor':
+            profile = user.vendor_profile
+            profile.verification_status = VerificationStatus.VERIFIED
+            profile.verification_level = data.verification_level
+            profile.verified_at = __import__('django.utils.timezone', fromlist=['now']).now()
+            profile.save()
+        elif user.user_type == 'driver':
+            profile = user.driver_profile
+            profile.verification_status = VerificationStatus.VERIFIED
+            profile.verified_at = __import__('django.utils.timezone', fromlist=['now']).now()
+            profile.save()
+            
+        # إشعار للمستخدم بالقبول
+        send_notification_task.delay(
+            recipient_id=user.id,
+            title="تم تفعيل حسابك بنجاح! 🎉",
+            body="تهانينا، تم التدقيق في وثائقك وتفعيل حسابك. يمكنك الآن البدء في استخدام كافة مميزات ديواني.",
+            category='account_update',
+            action_url='/dashboard'
+        )
+            
+        return {'success': True, 'message': 'تم تفعيل الحساب والتحقق من الوثائق بنجاح', 'new_status': 'active'}
+        
+    elif data.action == 'reject':
+        user.status = UserStatus.PENDING # نبقيه PENDING ليتمكن من التعديل أو نحوله لـ BANNED حسب السياسة
+        user.save(update_fields=['status'])
+        
+        # حفظ سبب الرفض في الملاحظات
+        if user.user_type == 'vendor':
+            profile = user.vendor_profile
+            profile.verification_status = VerificationStatus.REJECTED
+            profile.verification_notes = data.reason or 'مستندات غير واضحة'
+            profile.save()
+            
+        # إشعار للمستخدم بالرفض
+        send_notification_task.delay(
+            recipient_id=user.id,
+            title="لم يتم قبول طلب التحقق ⚠️",
+            body=f"نعتذر، لم نتمكن من تفعيل حسابك للسبب التالي: {data.reason}. يرجى تحديث بياناتك وإعادة المحاولة.",
+            category='account_update',
+            priority=3
+        )
+            
+        return {'success': True, 'message': f'تم رفض الحساب. السبب: {data.reason}', 'new_status': 'rejected'}
+
+    return 400, {'success': False, 'message': 'إجراء غير صالح', 'new_status': 'error'}

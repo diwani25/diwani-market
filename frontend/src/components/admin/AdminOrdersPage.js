@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
+import { useTranslation } from 'react-i18next';
 import axios from '../../config/axios/interceptors';
 import {
   ShoppingCartIcon,
@@ -18,6 +19,7 @@ import {
 } from '@heroicons/react/24/outline';
 
 const AdminOrdersPage = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -62,7 +64,7 @@ const AdminOrdersPage = () => {
       }));
     } catch (error) {
       console.error('Error fetching orders:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل الطلبات');
+      toast.error(t('toast.error'), t('common.errorLoading'));
     } finally {
       setLoading(false);
     }
@@ -77,12 +79,12 @@ const AdminOrdersPage = () => {
   const updateOrderStatus = async (orderId, newStatus) => {
     try {
       await axios.put(`/orders/orders/${orderId}/status`, { status: newStatus });
-      toast.success('تم بنجاح', 'تم تحديث حالة الطلب');
+      toast.success(t('success.success'), t('success.statusUpdated'));
       fetchOrders();
       setShowModal(false);
     } catch (error) {
       console.error('Error updating order status:', error);
-      toast.error('خطأ', 'حدث خطأ في تحديث حالة الطلب');
+      toast.error(t('toast.error'), t('error.statusUpdateError'));
     }
   };
 
@@ -93,22 +95,12 @@ const AdminOrdersPage = () => {
       setShowModal(true);
     } catch (error) {
       console.error('Error fetching order details:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل بيانات الطلب');
+      toast.error(t('toast.error'), t('common.errorLoading'));
     }
   };
 
   const getStatusLabel = (status) => {
-    const labels = {
-      'pending': 'بانتظار',
-      'confirmed': 'مؤكد',
-      'processing': 'قيد التجهيز',
-      'shipped': 'تم الشحن',
-      'out_for_delivery': 'في الطريق',
-      'delivered': 'تم التوصيل',
-      'completed': 'مكتمل',
-      'cancelled': 'ملغي'
-    };
-    return labels[status] || status;
+    return t(`dashboard.admin.orders.status.${status}`, status);
   };
 
   const getStatusColor = (status) => {
@@ -160,9 +152,9 @@ const AdminOrdersPage = () => {
         <div className="max-w-7xl mx-auto">
           <h1 className="text-2xl font-bold flex items-center">
             <ShoppingCartIcon className="h-7 w-7 ml-2" />
-            إدارة الطلبات
+            {t('dashboard.admin.orders.title')}
           </h1>
-          <p className="text-sm opacity-90 mt-1">عرض ومتابعة جميع الطلبات</p>
+          <p className="text-sm opacity-90 mt-1">{t('dashboard.admin.orders.subtitle')}</p>
         </div>
       </div>
 
@@ -174,7 +166,7 @@ const AdminOrdersPage = () => {
               <MagnifyingGlassIcon className="h-5 w-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="البحث برقم الطلب..."
+                placeholder={t('dashboard.admin.orders.filters.searchPlaceholder')}
                 value={filters.search}
                 onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
                 className="input-field pr-10"
@@ -186,19 +178,19 @@ const AdminOrdersPage = () => {
               onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
               className="input-field"
             >
-              <option value="">جميع الحالات</option>
-              <option value="pending">بانتظار</option>
-              <option value="confirmed">مؤكد</option>
-              <option value="processing">قيد التجهيز</option>
-              <option value="shipped">تم الشحن</option>
-              <option value="delivered">تم التوصيل</option>
-              <option value="completed">مكتمل</option>
-              <option value="cancelled">ملغي</option>
+              <option value="">{t('dashboard.admin.orders.filters.allStatuses')}</option>
+              <option value="pending">{t('dashboard.admin.orders.status.pending')}</option>
+              <option value="confirmed">{t('dashboard.admin.orders.status.confirmed')}</option>
+              <option value="processing">{t('dashboard.admin.orders.status.processing')}</option>
+              <option value="shipped">{t('dashboard.admin.orders.status.shipped')}</option>
+              <option value="delivered">{t('dashboard.admin.orders.status.delivered')}</option>
+              <option value="completed">{t('dashboard.admin.orders.status.completed')}</option>
+              <option value="cancelled">{t('dashboard.admin.orders.status.cancelled')}</option>
             </select>
 
             <button type="submit" className="btn-primary flex items-center justify-center">
               <FunnelIcon className="h-5 w-5 ml-2" />
-              تصفية
+              {t('dashboard.admin.orders.filters.filter')}
             </button>
           </form>
         </div>
@@ -207,25 +199,25 @@ const AdminOrdersPage = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <div className="bg-white rounded-xl shadow-sm p-4 text-center">
             <p className="text-2xl font-bold text-gray-900">{pagination.total}</p>
-            <p className="text-sm text-gray-600">إجمالي الطلبات</p>
+            <p className="text-sm text-gray-600">{t('dashboard.admin.orders.stats.totalOrders')}</p>
           </div>
           <div className="bg-white rounded-xl shadow-sm p-4 text-center">
             <p className="text-2xl font-bold text-yellow-600">
               {orders.filter(o => o.status === 'pending').length}
             </p>
-            <p className="text-sm text-gray-600">بانتظار</p>
+            <p className="text-sm text-gray-600">{t('dashboard.admin.orders.stats.pending')}</p>
           </div>
           <div className="bg-white rounded-xl shadow-sm p-4 text-center">
             <p className="text-2xl font-bold text-blue-600">
               {orders.filter(o => ['processing', 'shipped'].includes(o.status)).length}
             </p>
-            <p className="text-sm text-gray-600">قيد التنفيذ</p>
+            <p className="text-sm text-gray-600">{t('dashboard.admin.orders.stats.inProgress')}</p>
           </div>
           <div className="bg-white rounded-xl shadow-sm p-4 text-center">
             <p className="text-2xl font-bold text-green-600">
               {orders.filter(o => ['delivered', 'completed'].includes(o.status)).length}
             </p>
-            <p className="text-sm text-gray-600">مكتمل</p>
+            <p className="text-sm text-gray-600">{t('dashboard.admin.orders.stats.completed')}</p>
           </div>
         </div>
 
@@ -236,22 +228,22 @@ const AdminOrdersPage = () => {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    رقم الطلب
+                    {t('dashboard.admin.orders.table.orderNumber')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    العميل
+                    {t('dashboard.admin.orders.table.customer')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    المبلغ
+                    {t('dashboard.admin.orders.table.amount')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    الحالة
+                    {t('dashboard.admin.orders.table.status')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    التاريخ
+                    {t('dashboard.admin.orders.table.date')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    الإجراءات
+                    {t('dashboard.admin.orders.table.actions')}
                   </th>
                 </tr>
               </thead>
@@ -268,7 +260,7 @@ const AdminOrdersPage = () => {
                             #{order.order_number || order.id?.slice(0, 8)}
                           </div>
                           <div className="text-xs text-gray-500">
-                            {order.items_count || order.items?.length || 0} منتج
+                            {order.items_count || order.items?.length || 0} {t('dashboard.admin.orders.table.itemsCount')}
                           </div>
                         </div>
                       </div>
@@ -279,7 +271,7 @@ const AdminOrdersPage = () => {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm font-bold text-gray-900">
-                        {order.total_amount || 0} ر.س
+                        {order.total_amount || 0} {t('products.sar')}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
@@ -289,14 +281,14 @@ const AdminOrdersPage = () => {
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {new Date(order.created_at).toLocaleDateString('ar-SA')}
+                      {new Date(order.created_at).toLocaleDateString(t('common.dateLocale') || 'ar-SA')}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => viewOrderDetails(order.id)}
                           className="text-blue-600 hover:text-blue-900"
-                          title="عرض التفاصيل"
+                          title={t('dashboard.admin.orders.actions.details')}
                         >
                           <EyeIcon className="h-5 w-5" />
                         </button>
@@ -312,7 +304,7 @@ const AdminOrdersPage = () => {
           {orders.length === 0 && !loading && (
             <div className="text-center py-12">
               <ShoppingCartIcon className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-500">لا توجد طلبات</p>
+              <p className="text-gray-500">{t('orders.empty')}</p>
             </div>
           )}
 
@@ -364,41 +356,41 @@ const AdminOrdersPage = () => {
                 {/* Order Info */}
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm text-gray-500">الحالة</label>
+                    <label className="text-sm text-gray-500">{t('dashboard.admin.orders.modal.status')}</label>
                     <p className={`inline-flex items-center px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(selectedOrder.status)}`}>
                       {getStatusLabel(selectedOrder.status)}
                     </p>
                   </div>
                   <div>
-                    <label className="text-sm text-gray-500">تاريخ الطلب</label>
+                    <label className="text-sm text-gray-500">{t('dashboard.admin.orders.modal.orderDate')}</label>
                     <p className="font-medium">
-                      {new Date(selectedOrder.created_at).toLocaleDateString('ar-SA')}
+                      {new Date(selectedOrder.created_at).toLocaleDateString(t('common.dateLocale') || 'ar-SA')}
                     </p>
                   </div>
                   <div>
-                    <label className="text-sm text-gray-500">إجمالي المبلغ</label>
+                    <label className="text-sm text-gray-500">{t('dashboard.admin.orders.modal.totalAmount')}</label>
                     <p className="font-bold text-lg text-blue-600">
-                      {selectedOrder.total_amount || 0} ر.س
+                      {selectedOrder.total_amount || 0} {t('products.sar')}
                     </p>
                   </div>
                   <div>
-                    <label className="text-sm text-gray-500">طريقة الدفع</label>
+                    <label className="text-sm text-gray-500">{t('dashboard.admin.orders.modal.paymentMethod')}</label>
                     <p className="font-medium">
-                      {selectedOrder.payment_method === 'cash' ? 'نقدي عند التوصيل' : 'إلكتروني'}
+                      {selectedOrder.payment_method === 'cash' ? t('dashboard.admin.orders.modal.cashOnDelivery') : t('dashboard.admin.orders.modal.online')}
                     </p>
                   </div>
                 </div>
 
                 {/* Customer Info */}
                 <div className="border-t pt-4">
-                  <h3 className="font-semibold mb-2">معلومات العميل</h3>
+                  <h3 className="font-semibold mb-2">{t('dashboard.admin.orders.modal.customerInfo')}</h3>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="text-sm text-gray-500">الاسم</label>
+                      <label className="text-sm text-gray-500">{t('dashboard.admin.orders.modal.name')}</label>
                       <p className="font-medium">{selectedOrder.customer_name || '-'}</p>
                     </div>
                     <div>
-                      <label className="text-sm text-gray-500">الهاتف</label>
+                      <label className="text-sm text-gray-500">{t('dashboard.admin.orders.modal.phone')}</label>
                       <p className="font-medium">{selectedOrder.customer_phone || '-'}</p>
                     </div>
                   </div>
@@ -406,14 +398,14 @@ const AdminOrdersPage = () => {
 
                 {/* Delivery Info */}
                 <div className="border-t pt-4">
-                  <h3 className="font-semibold mb-2">معلومات التوصيل</h3>
+                  <h3 className="font-semibold mb-2">{t('dashboard.admin.orders.modal.deliveryInfo')}</h3>
                   <div>
-                    <label className="text-sm text-gray-500">العنوان</label>
+                    <label className="text-sm text-gray-500">{t('dashboard.admin.orders.modal.address')}</label>
                     <p className="font-medium">{selectedOrder.delivery_address || '-'}</p>
                   </div>
                   {selectedOrder.delivery_notes && (
                     <div className="mt-2">
-                      <label className="text-sm text-gray-500">ملاحظات</label>
+                      <label className="text-sm text-gray-500">{t('dashboard.admin.orders.modal.notes')}</label>
                       <p className="font-medium">{selectedOrder.delivery_notes}</p>
                     </div>
                   )}
@@ -422,15 +414,15 @@ const AdminOrdersPage = () => {
                 {/* Items */}
                 {selectedOrder.items && selectedOrder.items.length > 0 && (
                   <div className="border-t pt-4">
-                    <h3 className="font-semibold mb-2">المنتجات</h3>
+                    <h3 className="font-semibold mb-2">{t('dashboard.admin.orders.modal.items')}</h3>
                     <div className="space-y-2">
                       {selectedOrder.items.map((item, index) => (
                         <div key={index} className="flex justify-between items-center p-2 bg-gray-50 rounded">
                           <div>
                             <p className="font-medium">{item.product_name || item.name}</p>
-                            <p className="text-sm text-gray-500">الكمية: {item.quantity}</p>
+                            <p className="text-sm text-gray-500">{t('dashboard.admin.orders.modal.quantity')}: {item.quantity}</p>
                           </div>
-                          <p className="font-bold">{item.subtotal || (item.price * item.quantity)} ر.س</p>
+                          <p className="font-bold">{item.subtotal || (item.price * item.quantity)} {t('products.sar')}</p>
                         </div>
                       ))}
                     </div>
@@ -445,7 +437,7 @@ const AdminOrdersPage = () => {
                     onClick={() => updateOrderStatus(selectedOrder.id, 'confirmed')}
                     className="btn-primary flex-1"
                   >
-                    تأكيد الطلب
+                    {t('dashboard.admin.orders.actions.confirm')}
                   </button>
                 )}
                 {selectedOrder.status === 'confirmed' && (
@@ -453,7 +445,7 @@ const AdminOrdersPage = () => {
                     onClick={() => updateOrderStatus(selectedOrder.id, 'processing')}
                     className="btn-primary flex-1"
                   >
-                    بدء التجهيز
+                    {t('dashboard.admin.orders.actions.startProcessing')}
                   </button>
                 )}
                 {['pending', 'confirmed'].includes(selectedOrder.status) && (
@@ -461,14 +453,14 @@ const AdminOrdersPage = () => {
                     onClick={() => updateOrderStatus(selectedOrder.id, 'cancelled')}
                     className="btn-secondary flex-1 text-red-600"
                   >
-                    إلغاء الطلب
+                    {t('dashboard.admin.orders.actions.cancel')}
                   </button>
                 )}
                 <button
                   onClick={() => setShowModal(false)}
                   className="btn-secondary flex-1"
                 >
-                  إغلاق
+                  {t('dashboard.admin.orders.actions.close')}
                 </button>
               </div>
             </div>

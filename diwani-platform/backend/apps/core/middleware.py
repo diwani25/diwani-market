@@ -361,21 +361,38 @@ class JSONErrorMiddleware(MiddlewareMixin):
         if not request.path.startswith('/api/'):
             return None
 
-        # تسجيل الخطأ
-        logger.exception(f'Unhandled exception: {exception}')
+        # تسجيل الخطأ بشكل مفصّل
+        import traceback
+        error_traceback = traceback.format_exc()
+        error_type = type(exception).__name__
+        error_message = str(exception)
+        
+        # تسجيل الخطأ الكامل في السجلات
+        logger.error(f'=== UNHANDLED API EXCEPTION ===')
+        logger.error(f'Path: {request.path}')
+        logger.error(f'Method: {request.method}')
+        logger.error(f'Error Type: {error_type}')
+        logger.error(f'Error Message: {error_message}')
+        logger.error(f'Full Traceback:\n{error_traceback}')
+        logger.error(f'=== END EXCEPTION ===')
 
         # في وضع التطوير، أظهر التفاصيل
         if settings.DEBUG:
             return JsonResponse({
-                'error': str(exception),
-                'type': type(exception).__name__,
+                'error': error_message,
+                'type': error_type,
+                'traceback': error_traceback,
             }, status=500)
 
-        # في الإنتاج، رسالة عامة
+        # في الإنتاج، رسالة عامة مع معرف الخطأ للتتبع
+        request_id = getattr(request, 'request_id', 'unknown')
         return JsonResponse({
             'error': 'حدث خطأ في الخادم',
             'code': 'internal_server_error',
+            'error_type': error_type,
+            'request_id': request_id,
         }, status=500)
+
 
 
 # =============================================

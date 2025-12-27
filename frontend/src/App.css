@@ -2,287 +2,156 @@
 @import 'tailwindcss/components';
 @import 'tailwindcss/utilities';
 
-/* Custom Arabic fonts and RTL styles */
-@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;700;800;900&display=swap');
+/* Premium Arabic fonts and RTL styles */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700;800;900&family=Montserrat:wght@400;700;900&display=swap');
 
 body {
-  font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+  font-family: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  direction: rtl;
+  background-color: #f8fafc;
+  overflow-x: hidden;
+}
+
+/* Premium Realism Utilities */
+.premium-glass {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 15px 45px 0 rgba(15, 23, 42, 0.08);
+}
+
+.premium-glass-dark {
+  background: rgba(10, 15, 28, 0.98);
+  backdrop-filter: blur(40px);
+  -webkit-backdrop-filter: blur(40px);
+  border-bottom: 2px solid rgba(197, 160, 40, 0.25);
+  box-shadow: 0 10px 50px rgba(0, 0, 0, 0.8);
+}
+
+.premium-gradient-text {
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+}
+
+.premium-btn-shadow {
+  box-shadow: 0 15px 30px -10px rgba(197, 160, 40, 0.5);
 }
 
 /* Custom CSS for construction materials theme */
 .construction-gradient {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
 }
 
-.construction-pattern {
-  background-image: 
-    repeating-linear-gradient(
-      45deg,
-      transparent,
-      transparent 2px,
-      rgba(255,255,255,0.1) 2px,
-      rgba(255,255,255,0.1) 4px
-    );
+.premium-card {
+  @apply bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden transition-all duration-700 ease-in-out;
+  box-shadow: 0 25px 70px rgba(15, 23, 42, 0.04);
 }
 
-.glass-morphism {
-  background: rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-}
-
-.category-card {
-  transition: all 0.3s ease;
-  transform: perspective(1000px) rotateX(0deg);
-}
-
-.category-card:hover {
-  transform: perspective(1000px) rotateX(-5deg) translateY(-5px);
-  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
-}
-
-.product-card {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.product-card:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+.premium-card:hover {
+  @apply shadow-2xl -translate-y-4;
+  border-color: rgba(197, 160, 40, 0.4);
+  box-shadow: 0 40px 100px rgba(15, 23, 42, 0.12);
 }
 
 .btn-primary {
-  @apply bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105;
+  @apply bg-[#0f172a] hover:bg-[#1e3a5f] text-white font-black py-4 px-4 sm:px-12 rounded-2xl shadow-2xl transition-all duration-500 transform hover:-translate-y-2 active:scale-95 flex items-center justify-center tracking-widest uppercase text-sm;
+  background-image: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
 }
 
 .btn-secondary {
-  @apply bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300;
+  @apply bg-white border-2 border-[#0f172a] text-[#0f172a] font-black py-4 px-4 sm:px-12 rounded-2xl hover:bg-slate-50 transition-all duration-500 active:scale-95;
 }
 
-.btn-success {
-  @apply bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300;
+.btn-accent {
+  @apply bg-gradient-to-r from-[#C5A028] to-[#E8C55A] hover:from-[#E8C55A] hover:to-[#C5A028] text-[#0f172a] font-black py-4 px-12 rounded-2xl shadow-2xl transition-all duration-500 transform hover:-translate-y-2 active:scale-95;
+  box-shadow: 0 20px 40px rgba(197, 160, 40, 0.4);
 }
 
-.btn-danger {
-  @apply bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300;
+.hero-glass-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+  border-radius: 2rem;
 }
 
-.input-field {
-  @apply w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 bg-white shadow-sm;
-}
-
-.input-field:focus {
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-.card {
-  @apply bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden;
-}
-
-.card-header {
-  @apply px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white;
-}
-
-.card-body {
-  @apply p-6;
-}
-
-.badge {
-  @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium;
-}
-
-.badge-primary {
-  @apply bg-blue-100 text-blue-800;
-}
-
-.badge-success {
-  @apply bg-green-100 text-green-800;
-}
-
-.badge-warning {
-  @apply bg-yellow-100 text-yellow-800;
-}
-
-.badge-danger {
-  @apply bg-red-100 text-red-800;
-}
-
-.badge-info {
-  @apply bg-cyan-100 text-cyan-800;
-}
-
-/* Loading animations */
-.loading-dots {
-  display: inline-block;
-  position: relative;
-  width: 80px;
-  height: 80px;
-}
-
-.loading-dots div {
-  position: absolute;
-  top: 33px;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  background: #3b82f6;
-  animation-timing-function: cubic-bezier(0, 1, 1, 0);
-}
-
-.loading-dots div:nth-child(1) {
-  left: 8px;
-  animation: loading-dots1 0.6s infinite;
-}
-
-.loading-dots div:nth-child(2) {
-  left: 8px;
-  animation: loading-dots2 0.6s infinite;
-}
-
-.loading-dots div:nth-child(3) {
-  left: 32px;
-  animation: loading-dots2 0.6s infinite;
-}
-
-.loading-dots div:nth-child(4) {
-  left: 56px;
-  animation: loading-dots3 0.6s infinite;
-}
-
-@keyframes loading-dots1 {
-  0% { transform: scale(0); }
-  100% { transform: scale(1); }
-}
-
-@keyframes loading-dots3 {
-  0% { transform: scale(1); }
-  100% { transform: scale(0); }
-}
-
-@keyframes loading-dots2 {
-  0% { transform: translate(0, 0); }
-  100% { transform: translate(24px, 0); }
-}
-
-/* Chat styles */
-.chat-bubble {
-  max-width: 70%;
-  word-wrap: break-word;
-}
-
-.chat-bubble-sent {
-  @apply bg-blue-500 text-white rounded-lg rounded-br-sm p-3 ml-auto;
-}
-
-.chat-bubble-received {
-  @apply bg-gray-200 text-gray-900 rounded-lg rounded-bl-sm p-3 mr-auto;
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-  .product-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+/* Animations */
+@keyframes float {
+  0% {
+    transform: translateY(0px);
   }
-  
-  .category-grid {
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+
+  50% {
+    transform: translateY(-15px);
+  }
+
+  100% {
+    transform: translateY(0px);
   }
 }
 
-/* Scrollbar styling */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
-}
-
-/* Text selection */
-::selection {
-  background: rgba(59, 130, 246, 0.2);
-}
-
-/* Focus styles for accessibility */
-.focus-ring:focus {
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
-}
-
-/* Custom animations */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-fade-in-up {
-  animation: fadeInUp 0.6s ease-out;
-}
-
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-  to {
-    opacity: 1;
+@keyframes marquee {
+  0% {
     transform: translateX(0);
   }
+
+  100% {
+    transform: translateX(-50%);
+  }
 }
 
-.animate-slide-in-right {
-  animation: slideInRight 0.5s ease-out;
+.animate-float {
+  animation: float 6s ease-in-out infinite;
 }
 
-/* Hero section styles */
-.hero-pattern {
-  background-image: 
-    radial-gradient(circle at 25% 25%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
-    radial-gradient(circle at 75% 75%, rgba(147, 51, 234, 0.1) 0%, transparent 50%);
+.animate-marquee {
+  animation: marquee 30s linear infinite;
+  display: flex;
+  width: max-content;
 }
 
-/* Glass card effect */
-.glass-card {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+/* Dropdown visibility enhancement */
+.dropdown-item {
+  @apply flex items-center px-4 py-2 text-sm text-white/70 hover:text-white transition-all rounded-xl;
 }
 
-/* Construction theme colors */
-.text-construction-primary {
-  color: #2563eb;
+/* Responsive Overrides & Fixes */
+@media (max-width: 768px) {
+
+  .btn-primary,
+  .btn-secondary,
+  .btn-accent {
+    @apply py-3 px-6 text-[10px] sm:text-xs !important;
+    border-radius: 1rem;
+  }
+
+  h1 {
+    @apply text-4xl !important;
+    line-height: 1.2 !important;
+  }
+
+  .premium-card {
+    border-radius: 1.5rem;
+  }
+
+  .hero-glass-card {
+    padding: 1.5rem !important;
+  }
 }
 
-.text-construction-secondary {
-  color: #7c3aed;
+/* Ensure Logo Readability on Sticky Nav */
+.premium-glass-dark img {
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.2));
 }
 
-.bg-construction-primary {
-  background-color: #2563eb;
-}
-
-.bg-construction-secondary {
-  background-color: #7c3aed;
+.rtl {
+  direction: rtl;
 }

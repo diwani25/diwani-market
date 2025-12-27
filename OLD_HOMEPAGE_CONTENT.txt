@@ -1,0 +1,1651 @@
+# محتوى الواجهة القديمة من اللقطات
+
+## تعليمات:
+انسخ هنا كل النصوص والكود الموجود في لقطات الشاشة.
+سأقرأه وأحلله بدقة لفهم المنطق والبنية الكاملة.
+
+---
+
+## المحتوى المنسوخ:
+
+[ابدأ النسخ هنا...]
+
+أهلاً بك. لقد قمت باستخراج النص البرمجي (HTML) من جميع الصور التي أرفقتها، وقمت بترتيبها وتجميعها في ملف واحد متسلسل منطقياً (من بداية الصفحة head مروراً بالقائمة العلوية Navbar، ثم القسم الرئيسي Hero، والإحصائيات، والمميزات، والتصنيفات، وصولاً إلى الأقسام الأخيرة).
+
+ملاحظة هامة: الصور مأخوذة من أداة المطور في المتصفح (Inspect Element)، مما يعني أنها تحتوي على بعض الزوائد الخاصة بالمتصفح. لقد قمت بتنظيف الكود ليكون "HTML" نظيفاً وجاهزاً للنسخ والعمل قدر الإمكان.
+
+إليك الكود كاملاً في ملف واحد:
+
+HTML
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="description" content="ديواني - منصة مواد البناء الرائدة في المملكة العربية السعودية. اكتشف أفضل مواد البناء من موردين موثوقين.">
+    <meta name="keywords" content="مواد بناء, أسمنت, حديد, سيراميك, دهانات, مقاولين, موردين, السعودية">
+    <meta property="og:title" content="ديواني | منصة مواد البناء">
+    <meta property="og:description" content="اكتشف أفضل مواد البناء من موردين موثوقين في المملكة العربية السعودية">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ar_SA">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/logo.svg">
+    <link rel="manifest" href="/manifest.json">
+    <title>ديواني | Diwani</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        body{font-family:Tajawal,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+    </style>
+    <style id="antigravity-scroll-lock-style">
+        html:root body.antigravity-scroll-lock {
+            overflow: hidden !important;
+        }
+    </style>
+</head>
+<body class>
+    <noscript>يجب تفعيل JavaScript لتشغيل هذا التطبيق.</noscript>
+    <div id="root">
+        <div class="App min-h-screen bg-gray-50 ltr" dir="ltr">
+            <div class="flex flex-col min-h-screen">
+                
+                <nav class="fixed top-0 w-full z-50 premium-glass-dark border-b border-white/5 rtl">
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                        <div class="flex justify-between items-center h-24">
+                            <a class="flex items-center group relative" href="/" data-discover="true">
+                                <img alt="ديواني" class="h-12 sm:h-16 w-auto transform transition-all duration-700 group-hover:scale-110 drop-shadow-2xl" src="/logo.svg">
+                                <span class="absolute -top-1 -left-4 bg-amber-500 text-[#0f172a] text-[10px] font-black px-2 py-0.5 rounded-full rotate-[-15deg] shadow-lg animate-pulse">BETA</span>
+                                <div class="hidden sm:block mr-2 px-2 py-1 border border-white/10 rounded-lg backdrop-blur-md">
+                                    <span class="text-[10px] text-white/50 font-bold uppercase tracking-widest whitespace-nowrap">إطلاق تجريبي</span>
+                                </div>
+                            </a>
+
+                            <div class="hidden lg:flex items-center gap-2">
+                                <a class="nav-link-premium" href="/" data-discover="true">Home</a>
+                                
+                                <div class="relative group px-4 py-6">
+                                    <button class="flex items-center gap-1 text-white/80 group-hover:text-[#E8C55A] transition-all font-bold text-sm uppercase tracking-wider">
+                                        الحلول
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25-7.5 7.5-7.5-7.5" />
+                                        </svg>
+                                    </button>
+                                    <div class="absolute top-full right-0 w-64 pt-2 scale-95 opacity-0 pointer-events-none group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300">
+                                        <div class="bg-[#0f172ae6] backdrop-blur-3xl border border-white/10 rounded-2xl p-3 shadow-2xl">
+                                            <a class="dropdown-item" href="/solutions/auction" data-discover="true">المزادات الإنشائية</a>
+                                            <a class="dropdown-item" href="/solutions/fleet" data-discover="true">إدارة الأسطول</a>
+                                            <a class="dropdown-item" href="/solutions/payments" data-discover="true">حلول الدفع</a>
+                                            <div class="border-t border-white/5 my-2"></div>
+                                            <a class="dropdown-item text-[#E8C55A]" href="/solutions/ai" data-discover="true">المستشار التقني (AI)</a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="relative group px-4 py-6">
+                                    <button class="flex items-center gap-1 text-white/80 group-hover:text-[#E8C55A] transition-all font-bold text-sm uppercase tracking-wider">
+                                        الصناعات
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25-7.5 7.5-7.5-7.5" />
+                                        </svg>
+                                    </button>
+                                    <div class="absolute top-full right-0 w-[480px] pt-2 scale-95 opacity-0 pointer-events-none group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300">
+                                        <div class="bg-[#0f172ae6] backdrop-blur-3xl border border-white/10 rounded-3xl p-6 shadow-2xl grid grid-cols-2 gap-4">
+                                            <div>
+                                                <h5 class="text-[10px] text-white/30 uppercase tracking-[0.2em] mb-3">الصناعات الرئيسية</h5>
+                                                <a class="dropdown-item" href="/products?cat=steel" data-discover="true">الحديد والصلب</a>
+                                                <a class="dropdown-item" href="/products?cat=concrete" data-discover="true">الخرسانة والأسمنت</a>
+                                                <a class="dropdown-item" href="/products?cat=electrical" data-discover="true">الكهرباء والطاقة</a>
+                                            </div>
+                                            <div>
+                                                <h5 class="text-[10px] text-white/30 uppercase tracking-[0.2em] mb-3">التشطيبات والجمال</h5>
+                                                <a class="dropdown-item" href="/products?cat=finishing" data-discover="true">الدهانات والأرضيات</a>
+                                                <a class="dropdown-item" href="/products?cat=interior" data-discover="true">التصميم الداخلي</a>
+                                                <a class="dropdown-item" href="/products?cat=landscape" data-discover="true">تنسيق المواقع</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="relative group px-4 py-6">
+                                    <button class="flex items-center gap-1 text-white/80 group-hover:text-[#E8C55A] transition-all font-bold text-sm uppercase tracking-wider">
+                                        الموارد
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25-7.5 7.5-7.5-7.5" />
+                                        </svg>
+                                    </button>
+                                    <div class="absolute top-full right-0 w-64 pt-2 scale-95 opacity-0 pointer-events-none group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300">
+                                        <div class="bg-[#0f172ae6] backdrop-blur-3xl border border-white/10 rounded-2xl p-3 shadow-2xl">
+                                            <a class="dropdown-item" href="/help" data-discover="true">مركز المساعدة</a>
+                                            <a class="dropdown-item" href="/blog" data-discover="true">مدونة ديواني</a>
+                                            <a class="dropdown-item" href="/academy" data-discover="true">أكاديمية التدريب</a>
+                                            <a class="dropdown-item" href="/research" data-discover="true">أبحاث السوق</a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <a class="nav-link-premium" href="/pricing" data-discover="true">الأسعار</a>
+                            </div>
+
+                            <div class="h-6 w-[1px] bg-white/20 mx-4"></div>
+
+                            <button class="flex items-center gap-2 px-4 py-2 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-white transition-all duration-300 shadow-lg backdrop-blur-md group" title="common.language">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5 text-amber-500 group-hover:rotate-180 transition-transform duration-700">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1 1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" />
+                                </svg>
+                                <span class="text-sm font-bold tracking-wider">العربية</span>
+                            </button>
+
+                            <div class="flex items-center gap-4 mr-4">
+                                <a class="text-white/60 hover:text-white font-bold text-sm uppercase tracking-widest" href="/login" data-discover="true">Login</a>
+                                <a class="btn-accent py-3 px-8 text-sm rounded-2xl" href="/register" data-discover="true">أنشئ متجرك مجاناً</a>
+                            </div>
+
+                            <div class="md:hidden flex items-center space-x-2 space-x-reverse">
+                                </div>
+                        </div>
+                    </div>
+                </nav>
+
+                <main class="flex-1 pt-24 lg:pt-32">
+                    <div class="min-h-screen bg-white">
+                        
+                        <div class="sticky top-0 z-[60] bg-[#0f172a]/90 backdrop-blur-md border-b border-white/10 py-3 px-6 shadow-2xl"></div>
+                        <section class="relative min-h-[90vh] flex flex-col justify-center overflow-hidden">
+                            <div class="absolute inset-0 z-0">
+                                <div class="absolute inset-0 bg-gradient-to-t from-[#0f172a]/95 via-[#0f172a]/80 to-transparent z-10"></div>
+                                <img alt="مستقبل بناء المملكة - ديواني" class="w-full h-full object-cover scale-105" src="/images/hero.png">
+                            </div>
+                            <div class="relative z-20 max-w-7xl mx-auto px-6 py-20 w-full">
+                                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                                    <div class="max-w-3xl">
+                                        <div class="inline-flex items-center gap-3 mb-8 px-6 py-2 bg-[#C5A028]/10 backdrop-blur-md rounded-full border border-[#C5A028]/30">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5 text-[#C5A028] animate-pulse">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.751-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25 1.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.18 3a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z" />
+                                            </svg>
+                                            <span class="text-xs font-black text-[#E8C55A] uppercase tracking-widest">مستقبل البناء يبدأ من هنا</span>
+                                        </div>
+                                        <h1 class="text-5xl sm:text-6xl md:text-8xl font-black mb-8 leading-[1.1] tracking-tighter">
+                                            <span class="text-white drop-shadow-2xl">صنّاع</span>
+                                            <br>
+                                            <span class="text-white opacity-90">المتانة</span>
+                                            <br>
+                                            <span class="premium-gradient-text animate-pulse">ديواني</span>
+                                        </h1>
+                                        <p class="text-xl md:text-2xl text-white/70 mb-12 leading-relaxed max-w-xl font-medium">
+                                            "الوجهة الأولى والأكثر موثوقية لتأمين مواد البناء والتشطيبات في المملكة العربية السعودية"
+                                        </p>
+                                        <div class="flex flex-wrap gap-6">
+                                            <a class="btn-accent text-lg px-12" href="/products" data-discover="true">ابدأ مشروعك الآن</a>
+                                            <a class="btn-secondary bg-transparent text-white border-white/30 hover:bg-white/10 text-lg px-12" href="/suppliers" data-discover="true">تصفح الموردين</a>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="hidden lg:block">
+                                        <div class="hero-glass-card p-10 transform hover:scale-[1.02] transition-all duration-700">
+                                            <h3 class="text-2xl font-bold text-white mb-6 text-right">ابحث عن الجودة</h3>
+                                            <form class="space-y-6">
+                                                <div class="relative">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-6 w-6 text-white/40 absolute right-4 top 1/2 -translate-y-1/2">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z" />
+                                                    </svg>
+                                                    <input placeholder="...حديد, خرسانة, أدوات سباكة" class="w-full bg-white/10 border border-white/20 rounded-2xl py-5 pr-12 pl-6 text-white placeholder-white/40 focus:ring-2 focus:ring-[#C5A028] outline-none transition-all text-lg" type="text">
+                                                </div>
+                                                <button type="submit" class="w-full btn-accent py-5 text-xl">بحث سريع</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mt-8 pt-8 border-t border-white/10 grid grid-cols-2 gap-4">
+                                    <div class="text-center">
+                                        <div class="text-3xl font-black text-[#E8C55A] tracking-tighter">+500</div>
+                                        <div class="text-[10px] text-white/50 uppercase tracking-widest mt-1">مورد معتمد</div>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="text-3xl font-black text-white tracking-tighter">+15 000</div>
+                                        <div class="text-[10px] text-white/50 uppercase tracking-widest mt-1">منتج أصلي</div>
+                                    </div>
+                                </div>
+                                <div class="mt-6 text-center">
+                                    <p class="text-white/40 text-[10px] uppercase tracking-[0.2em] font-bold italic">أكثر من 50,000,000 ر.س حجم التداولات السنوية</p>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="py-32 bg-white relative overflow-hidden">
+                            <div class="max-w-7xl mx-auto px-6">
+                                <div class="text-center mb-24">
+                                    <span class="text-[#C5A028] font-black tracking-[0.3em] uppercase text-xs">منظومتنا المتكاملة</span>
+                                    <h2 class="text-5xl font-black text-slate-900 mt-4 mb-6">تجارة إنشائية ذكية.. بلا تعقيد</h2>
+                                    <p class="text-xl text-slate-500 max-w-2xl mx-auto font-medium">"نوفر لك الأدوات الرقمية التي تحتاجها لإدارة مشروعك أو متجرك من أي مكان في العالم."</p>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                    
+                                    <div class="group p-10 rounded-[3rem] bg-slate-50 hover:bg-[#0f172a] transition-all duration-700 hover:-translate-y-4">
+                                        <div class="w-20 h-20 bg-[#C5A028]/10 rounded-3xl flex items-center justify-center mb-10 group-hover:bg-[#C5A028] transition-all duration-500">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-[#C5A028] group-hover:text-white">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                            </svg>
+                                        </div>
+                                        <h3 class="text-2xl font-black text-slate-900 mb-6 group-hover:text-white transition-colors">مدفوعات آمنة ولحظية</h3>
+                                        <ul class="space-y-4 text-slate-500 group-hover:text-white/60 transition-colors">
+                                            <li class="flex items-center gap-3">
+                                                <div class="w-1.5 h-1.5 bg-[#C5A028] rounded-full"></div>
+                                                <span>تفعيل نظام المدفوعات خلال 24 ساعة</span>
+                                            </li>
+                                            <li class="flex items-center gap-3">
+                                                <div class="w-1.5 h-1.5 bg-[#C5A028] rounded-full"></div>
+                                                <span>دعم كافة وسائل الدفع (Mada, Visa, STC Pay)</span>
+                                            </li>
+                                            <li class="flex items-center gap-3">
+                                                <div class="w-1.5 h-1.5 bg-[#C5A028] rounded-full"></div>
+                                                <span>أمان كامل لكافة العمليات المالية</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="group p-10 rounded-[3rem] bg-slate-50 hover:bg-[#0f172a] transition-all duration-700 hover:-translate-y-4 border-2 border-transparent hover:border-[#C5A028]/20">
+                                        <div class="w-20 h-20 bg-blue-500/10 rounded-3xl flex items-center justify-center mb-10 group-hover:bg-blue-600 transition-all duration-500">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-blue-600 group-hover:text-white">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+                                            </svg>
+                                        </div>
+                                        <h3 class="text-2xl font-black text-slate-900 mb-6 group-hover:text-white transition-colors">أسطول شحن في خدمتك</h3>
+                                        <ul class="space-y-4 text-slate-500 group-hover:text-white/60 transition-colors">
+                                            <li class="flex items-center gap-3">
+                                                <div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+                                                <span>إدارة مباشرة لأسطول النقل الخاص بك</span>
+                                            </li>
+                                            <li class="flex items-center gap-3">
+                                                <div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+                                                <span>تتبع مباشر للشحنات بنظام GPS</span>
+                                            </li>
+                                            <li class="flex items-center gap-3">
+                                                <div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+                                                <span>ربط سهل مع كبرى شركات اللوجستيك</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+
+                                    <div class="group p-10 rounded-[3rem] bg-slate-50 hover:bg-[#0f172a] transition-all duration-700 hover:-translate-y-4">
+                                        <div class="w-20 h-20 bg-emerald-500/10 rounded-3xl flex items-center justify-center mb-10 group-hover:bg-emerald-600 transition-all duration-500">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-emerald-600 group-hover:text-white">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.751-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25 1.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.18 3a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394 1.183a2.25 2.25 0 0 0-1.423 1.423Z" />
+                                            </svg>
+                                        </div>
+                                        <h3 class="text-2xl font-black text-slate-900 mb-6 group-hover:text-white transition-colors">أدوات تسويق ذكية</h3>
+                                        <ul class="space-y-4 text-slate-500 group-hover:text-white/60 transition-colors">
+                                            <li class="flex items-center gap-3">
+                                                <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
+                                                <span>نظام كوبونات خصم متطور</span>
+                                            </li>
+                                            <li class="flex items-center gap-3">
+                                                <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
+                                                <span>تواصل مباشر مع آلاف المقاولين</span>
+                                            </li>
+                                            <li class="flex items-center gap-3">
+                                                <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
+                                                <span>تحليلات دقيقة لسلوك العملاء والمبيعات</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="py-20 bg-slate-50">
+                            <div class="max-w-7xl mx-auto px-6">
+                                <div class="text-center mb-16">
+                                    <h2 class="text-4xl font-bold text-slate-900 mb-4">منصة ديواني الشاملة</h2>
+                                    <p class="text-xl text-slate-600 max-w-2xl mx-auto">كل ما تحتاجه لمشروعك من الأساسات حتى التسليم</p>
+                                    <div class="w-24 h-1 bg-gradient-to-l from-amber-500 to-yellow-500 mx-auto mt-6 rounded-full"></div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                                    
+                                    <a class="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" href="/products?search=حديد" data-discover="true">
+                                        <div class="aspect-[4/3] relative overflow-hidden">
+                                            <div class="absolute inset-0 bg-gradient-to-t from-slate-800 to-slate-900 opacity-60 z-10 group-hover:opacity-70 transition-opacity"></div>
+                                            <img alt="مواد العظم" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="/images/structural.png">
+                                        </div>
+                                        <div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+                                            <h3 class="text-2xl font-bold text-white mb-1">مواد العظم</h3>
+                                            <p class="text-white/80 text-sm">حديد - خرسانة - بلوك - عزل</p>
+                                        </div>
+                                        <div class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                                            <span class="text-white text-xl">↖</span>
+                                        </div>
+                                    </a>
+
+                                    <a class="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" href="/products?search=سباكة" data-discover="true">
+                                        <div class="aspect-[4/3] relative overflow-hidden">
+                                            <div class="absolute inset-0 bg-gradient-to-t from-blue-800 to-blue-900 opacity-60 z-10 group-hover:opacity-70 transition-opacity"></div>
+                                            <img alt="مواد السباكة" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="/images/plumbing.png">
+                                        </div>
+                                        <div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+                                            <h3 class="text-2xl font-bold text-white mb-1">مواد السباكة</h3>
+                                            <p class="text-white/80 text-sm">أنابيب - تركيبات - صنابير</p>
+                                        </div>
+                                        <div class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                                            <span class="text-white text-xl">↖</span>
+                                        </div>
+                                    </a>
+
+                                    <a class="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" href="/products?search=كهرباء" data-discover="true">
+                                        <div class="aspect-[4/3] relative overflow-hidden">
+                                            <div class="absolute inset-0 bg-gradient-to-t from-amber-700 to-amber-800 opacity-60 z-10 group-hover:opacity-70 transition-opacity"></div>
+                                            <img alt="مواد الكهرباء" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="/images/electrical.png">
+                                        </div>
+                                        <div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+                                            <h3 class="text-2xl font-bold text-white mb-1">مواد الكهرباء</h3>
+                                            <p class="text-white/80 text-sm">كابلات - مفاتيح - لوحات</p>
+                                        </div>
+                                        <div class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                                            <span class="text-white text-xl">↖</span>
+                                        </div>
+                                    </a>
+
+                                    <a class="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" href="/products?search=سيراميك" data-discover="true">
+                                        <div class="aspect-[4/3] relative overflow-hidden">
+                                            <div class="absolute inset-0 bg-gradient-to-t from-emerald-700 to-emerald-800 opacity-60 z-10 group-hover:opacity-70 transition-opacity"></div>
+                                            <img alt="التشطيبات" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="/images/finishing.png">
+                                        </div>
+                                        <div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+                                            <h3 class="text-2xl font-bold text-white mb-1">التشطيبات</h3>
+                                            <p class="text-white/80 text-sm">سيراميك - دهانات - ديكور</p>
+                                        </div>
+                                        <div class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                                            <span class="text-white text-xl">↖</span>
+                                        </div>
+                                    </a>
+
+                                    <a class="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" href="/products?search=أثاث" data-discover="true">
+                                        <div class="aspect-[4/3] relative overflow-hidden">
+                                            <div class="absolute inset-0 bg-gradient-to-t from-purple-700 to-purple-800 opacity-60 z-10 group-hover:opacity-70 transition-opacity"></div>
+                                            <img alt="الأثاث والعتاد" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="/images/furniture.png">
+                                        </div>
+                                        <div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+                                            <h3 class="text-2xl font-bold text-white mb-1">الأثاث والعتاد</h3>
+                                            <p class="text-white/80 text-sm">تجهيزات - أجهزة - أثاث</p>
+                                        </div>
+                                        <div class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                                            <span class="text-white text-xl">↖</span>
+                                        </div>
+                                    </a>
+
+                                    <a class="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" href="/suppliers?search=نقل" data-discover="true">
+                                        <div class="aspect-[4/3] relative overflow-hidden">
+                                            <div class="absolute inset-0 bg-gradient-to-t from-rose-700 to-rose-800 opacity-60 z-10 group-hover:opacity-70 transition-opacity"></div>
+                                            <img alt="خدمات لوجستية" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="/images/logistics.png">
+                                        </div>
+                                        <div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+                                            <h3 class="text-2xl font-bold text-white mb-1">خدمات لوجستية</h3>
+                                            <p class="text-white/80 text-sm">توصيل - نقل - تخزين</p>
+                                        </div>
+                                        <div class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                                            <span class="text-white text-xl">↖</span>
+                                        </div>
+                                    </a>
+
+                                    <a class="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" href="/suppliers?search=هندسة" data-discover="true">
+                                        <div class="aspect-[4/3] relative overflow-hidden">
+                                            <div class="absolute inset-0 bg-gradient-to-t from-cyan-700 to-cyan-800 opacity-60 z-10 group-hover:opacity-70 transition-opacity"></div>
+                                            <img alt="خدمات هندسية" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="/images/engineer.png">
+                                        </div>
+                                        <div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+                                            <h3 class="text-2xl font-bold text-white mb-1">خدمات هندسية</h3>
+                                            <p class="text-white/80 text-sm">صيانة - إشراف - استشارات</p>
+                                        </div>
+                                        <div class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+                                            <span class="text-white text-xl">↖</span>
+                                        </div>
+                                    </a>
+
+                                </div>
+                                
+                                <div class="text-center mt-12">
+                                    <a class="btn-primary" href="/products" data-discover="true">
+                                        <span>تصفح جميع المنتجات</span>
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-5 w-5 mr-2">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                                        </svg>
+                                    </a>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="py-24 bg-white">
+                            <div class="max-w-7xl mx-auto px-6">
+                                <div class="text-center mb-16">
+                                    <h2 class="text-4xl font-bold text-slate-900 mb-4">لماذا ديواني؟</h2>
+                                    <p class="text-xl text-slate-600">الجودة والموثوقية التي يستحقها مشروعك</p>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                                    
+                                    <div class="text-center group">
+                                        <div class="w-20 h-20 bg-gradient-to-br from-amber-100 to-yellow-100 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform shadow-lg">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-10 w-10 text-amber-600">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+                                            </svg>
+                                        </div>
+                                        <h3 class="text-2xl font-bold text-slate-900 mb-3">منتجات معتمدة</h3>
+                                        <p class="text-slate-600 leading-relaxed">جميع منتجاتنا مطابقة لمعايير ISO و SASO مع شهادات الجودة والمطابقة</p>
+                                    </div>
+
+                                    <div class="text-center group">
+                                        <div class="w-20 h-20 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform shadow-lg">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-10 w-10 text-blue-600">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+                                            </svg>
+                                        </div>
+                                        <h3 class="text-2xl font-bold text-slate-900 mb-3">توصيل سريع</h3>
+                                        <p class="text-slate-600 leading-relaxed">شبكة توصيل متكاملة تغطي جميع مناطق المملكة مع تتبع الشحنات</p>
+                                    </div>
+
+                                    <div class="text-center group">
+                                        <div class="w-20 h-20 bg-gradient-to-br from-emerald-100 to-green-100 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform shadow-lg">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-10 w-10 text-emerald-600">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z" />
+                                            </svg>
+                                        </div>
+                                        <h3 class="text-2xl font-bold text-slate-900 mb-3">موردون موثوقون</h3>
+                                        <p class="text-slate-600 leading-relaxed">شبكة واسعة من الموردين المعتمدين والمتحققين مع تقييمات حقيقية</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="py-24 bg-white overflow-hidden">
+                            <div class="max-w-7xl mx-auto px-6">
+                                <div class="text-center mb-16">
+                                    <span class="text-[#C5A028] font-bold tracking-widest uppercase text-xs">جولة داخل ديواني</span>
+                                    <h2 class="text-4xl font-black text-slate-900 mt-2 mb-4">تجربة رقمية متكاملة</h2>
+                                    <p class="text-slate-600">بساطة في الاستخدام، عمق في الوظائف</p>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                                    <div class="space-y-8">
+                                        <div class="p-6 rounded-2xl bg-slate-50 border-r-4 border-[#C5A028]">
+                                            <h4 class="font-bold text-xl mb-2">لوحة تحكم ذكية</h4>
+                                            <p class="text-slate-600 text-sm leading-relaxed">أدوات تحليلية متقدمة للموردين لمتابعة المبيعات، المخزون، والأسطول بدقة متناهية.</p>
+                                        </div>
+                                        </div>
+                                    </div>
+                            </div>
+                        </section>
+
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+هل تريد مني مساعدتك في تحويل هذا الكود إلى مكونات React منفصلة (Components) لجعل المشروع أكثر تنظيماً؟
+أهلاً بك مجدداً. لقد قمت بتحليل الصور الجديدة (من 11 إلى 20). هذه الصور تحتوي على تكملة الصفحة (بقية قسم "جولة داخل ديواني"، قسم "شركاء النجاح"، والـ Footer "تذييل الصفحة" بالكامل مع الروابط ومعلومات الاتصال).
+
+ملاحظة: الصور من 16 إلى 20 تحتوي على أكواد CSS (أنماط) خاصة بالمتصفح، وقد تجاهلتها لأنها ليست جزءاً من هيكلية الصفحة (HTML) بل وصف تقني للخطوط والأبعاد، واكتفيت باستخراج تصميم الصفحة الفعلي.
+
+إليك الكود التكميلي (الجزء الثاني). يمكنك نسخه ولصقه أسفل الكود الذي أعطيتك إياه في الرد السابق (تحديداً داخل وسم main قبل إغلاقه):
+
+HTML
+
+                        <div class="space-y-8">
+                                        <div class="p-6 rounded-2xl bg-slate-50 border-r-4 border-blue-500">
+                                            <h4 class="font-bold text-xl mb-2">طلب عروض أسعار</h4>
+                                            <p class="text-slate-600 text-sm leading-relaxed">نظام مفاوضات ذكي يتيح تداول عروض الأسعار والمواصفات الفنية بشكل رسمي وموثق.</p>
+                                        </div>
+                                        <div class="p-6 rounded-2xl bg-slate-50 border-r-4 border-emerald-500">
+                                            <h4 class="font-bold text-xl mb-2">إدارة الأسطول</h4>
+                                            <p class="text-slate-600 text-sm leading-relaxed">تتبع مباشر لشحنات مواد البناء من المصنع إلى موقع المشروع مع إشعارات فورية.</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="relative group">
+                                        <div class="absolute -inset-4 bg-gradient-to-tr from-[#C5A028]/20 to-blue-500/20 rounded-3xl blur-2xl group-hover:opacity-100 transition duration-1000 opacity-70"></div>
+                                        <div class="relative bg-[#0f172a] rounded-3xl p-4 shadow-2xl border border-white/10">
+                                            <img alt="لوحة تحكم ديواني" class="rounded-2xl w-full" src="/images/dashboard-preview.png">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="py-20 bg-slate-50 border-y border-slate-100">
+                            <div class="max-w-7xl mx-auto px-6">
+                                <div class="text-center mb-12">
+                                    <h3 class="text-lg font-bold text-slate-400 uppercase tracking-[0.3em]">شركاء النجاح في ديواني</h3>
+                                </div>
+                                <div class="flex flex-wrap justify-center items-center gap-12 md:gap-24 opacity-50 grayscale hover:grayscale-0 transition-all duration-700">
+                                    <span class="text-3xl font-black text-slate-800">ARAMCO</span>
+                                    <span class="text-3xl font-black text-slate-800">SABIC</span>
+                                    <span class="text-3xl font-black text-slate-800">ROSHN</span>
+                                    <span class="text-3xl font-black text-slate-800">BINLADIN</span>
+                                    <span class="text-3xl font-black text-slate-800">MAADEN</span>
+                                </div>
+                            </div>
+                        </section>
+
+                    </div> </main>
+
+                <footer class="relative bg-[#0f172a] text-white pt-24 pb-12 overflow-hidden border-t border-white/5 rtl">
+                    <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-[#C5A028]/5 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
+                    
+                    <div class="max-w-7xl mx-auto px-6 relative z-10">
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-12 mb-20">
+                            
+                            <div class="col-span-2 md:col-span-1"> <div class="flex flex-col items-start gap-6">
+                                    <img alt="ديواني" class="h-20 mb-6 drop-shadow-2xl" src="/logo.svg">
+                                    <p class="text-white/50 max-w-md text-lg leading-relaxed">
+                                        "ديواني.. المنصة الأولى والذكية لتجارة مواد البناء والتوريدات في الشرق الأوسط. نجعلها لا تحتاج لتعقيد"
+                                    </p>
+                                    <a class="btn-accent px-10 py-4 text-lg" href="/register" data-discover="true">أنشئ متجرك مجاناً</a>
+                                    <div class="flex gap-4 opacity-50 hover:opacity-100 transition-opacity">
+                                        <div class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 cursor-pointer">X</div>
+                                        <div class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 cursor-pointer">L</div>
+                                        <div class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 cursor-pointer">I</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <h4 class="text-[#E8C55A] font-black text-lg mb-8 uppercase tracking-widest">القطاعات</h4>
+                                <ul class="space-y-4">
+                                    <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/products?category=structural" data-discover="true">مواد العظم والأساسات</a></li>
+                                    <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/products?category=plumbing" data-discover="true">السباكة والأدوات الصحية</a></li>
+                                    <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/products?category=electrical" data-discover="true">الكهرباء والإنارة</a></li>
+                                    <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/products?category=finishing" data-discover="true">الأرضيات والتشطيبات</a></li>
+                                    <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/products?category=machinery" data-discover="true">المعدات والآلات الثقيلة</a></li>
+                                    <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/products?category=furniture" data-discover="true">الأثاث والتجهيزات</a></li>
+                                </ul>
+                            </div>
+
+                            <div>
+                                <h4 class="text-[#E8C55A] font-black text-lg mb-8 uppercase tracking-widest">الحلول والخدمات</h4>
+                                <ul class="space-y-4">
+                                    <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/solutions/payments" data-discover="true">أنظمة الدفع الإنشائية</a></li>
+                                    <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/solutions/logistics" data-discover="true">إدارة أسطول النقل</a></li>
+                                    <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/tenders/opportunities" data-discover="true">المناقصات والمزايدات</a></li>
+                                    <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/solutions/pro" data-discover="true">ديواني برو للمقاولين</a></li>
+                                    <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/ai-advisor" data-discover="true">المستشار التقني (AI)</a></li>
+                                    <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/finance" data-discover="true">تحويلات العملات اللحظية</a></li>
+                                </ul>
+                            </div>
+
+                            <div class="space-y-12">
+                                <div>
+                                    <h4 class="text-[#E8C55A] font-black text-lg mb-8 uppercase tracking-widest">الموارد والدعم</h4>
+                                    <ul class="space-y-4">
+                                        <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/help" data-discover="true">مركز مساعدة ديواني</a></li>
+                                        <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/academy" data-discover="true">أكاديمية ديواني للتدريب</a></li>
+                                        <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/blog" data-discover="true">مدونة المنصة</a></li>
+                                        <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/updates" data-discover="true">التحديثات الشهرية</a></li>
+                                        <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/pricing" data-discover="true">التسعير والباقات</a></li>
+                                        <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/affiliate" data-discover="true">التسويق بالعمولة</a></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 class="text-[#E8C55A] font-black text-lg mb-8 uppercase tracking-widest">عن ديواني</h4>
+                                    <ul class="space-y-4">
+                                        <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/about" data-discover="true">من نحن</a></li>
+                                        <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/team" data-discover="true">فريق العمل</a></li>
+                                        <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/terms" data-discover="true">اتفاقية الاستخدام</a></li>
+                                        <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/privacy" data-discover="true">سياسة الخصوصية</a></li>
+                                        <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/support" data-discover="true">منصة الشكاوى</a></li>
+                                        <li><a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/contact" data-discover="true">تواصل معنا</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 p-10 bg-white/5 backdrop-blur-md rounded-[2.5rem] border border-white/10 mb-20 shadow-2xl">
+                            
+                            <div class="flex items-center gap-5">
+                                <div class="w-14 h-14 bg-[#C5A028]/10 rounded-2xl flex items-center justify-center shrink-0 border border-[#C5A028]/20">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-6 w-6 text-[#C5A028]">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-white/40 text-xs uppercase tracking-tighter mb-1">اتصل بنا</p>
+                                    <p class="text-white font-bold text-lg" dir="ltr">920 000 000</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-5">
+                                <div class="w-14 h-14 bg-blue-500/10 rounded-2xl flex items-center justify-center shrink-0 border border-blue-500/20">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-6 w-6 text-blue-400">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-white/40 text-xs uppercase tracking-tighter mb-1">البريد الإلكتروني</p>
+                                    <p class="text-white font-bold text-lg">support@diwanico.com</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-5">
+                                <div class="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center shrink-0 border border-emerald-500/20">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-6 w-6 text-emerald-400">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-white/40 text-xs uppercase tracking-tighter mb-1">الموقع</p>
+                                    <p class="text-white font-bold text-lg">الرياض، مكة المكرمة</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-10">
+                            <div class="text-white/30 text-sm font-medium">
+                                " © جميع الحقوق محفوظة لشركة ديواني القابضة"
+                                <br>
+                                "2025"
+                                <br>
+                                " • صنع لخدمة رؤية المملكة 2030"
+                            </div>
+
+                            <div class="flex items-center gap-6 saturate-0 opacity-40 hover:saturate-100 hover:opacity-100 transition-all duration-700">
+                                <span class="font-black text-xl italic tracking-tighter">MASTER</span>
+                                <span class="font-black text-xl italic tracking-tighter">MADA</span>
+                                <span class="font-black text-xl italic tracking-tighter">TAP</span>
+                                <span class="font-black text-xl italic tracking-tighter">STCPAY</span>
+                            </div>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<meta name="description" content=".ديواني - منصة مواد البناء الرائدة في المملكة العربية السعودية. اكتشف أفضل مواد البناء من موردين موثوقين.">
+<meta name="keywords" content="مواد بناء, أسمنت, حديد, سيراميك, دهانات, مقاولين, موردين, السعودية">
+<meta property="og:title" content="ديواني | منصة مواد البناء">
+<meta property="og:description" content="اكتشف أفضل مواد البناء من موردين موثوقين في المملكة العربية السعودية">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_SA">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/logo.svg">
+<link rel="manifest" href="/manifest.json">
+<title>ديواني | Diwani</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+body{font-family:Tajawal,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
+</style>
+<script defer="defer" src="/static/js/main.e8c685f7.js"></script>
+<link href="/static/css/main.4d1f96bd.css" rel="stylesheet">
+<style id="antigravity-scroll-lock-style">
+html:root body.antigravity-scroll-lock {
+overflow: hidden !important;
+}
+</style>
+</head>
+<body class>
+<noscript>يجب تفعيل JavaScript لتشغيل هذا التطبيق.</noscript>
+<div id="root">
+<div class="App min-h-screen bg-gray-50 ltr" dir="ltr">
+<div class="flex flex-col min-h-screen">
+<nav class="fixed top-0 w-full z-50 premium-glass-dark border-b border-white/5 rtl">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex justify-between items-center h-24">
+<a class="flex items-center group relative" href="/" data-discover="true">
+<img alt="ديواني" class="h-12 sm:h-16 w-auto transform transition-all duration-700 group-hover:scale-110 drop-shadow-2xl" src="/logo.svg">
+<span class="absolute -top-1 -left-4 bg-amber-500 text-[#0f172a] text-[10px] font-black px-2 py-0.5 rounded-full rotate-[-15deg] shadow-lg animate-pulse">BETA</span>
+<div class="hidden sm:block mr-2 px-2 py-1 border border-white/10 rounded-lg backdrop-blur-md">
+<span class="text-[10px] text-white/50 font-bold uppercase tracking-widest whitespace-nowrap">إطلاق تجريبي</span>
+</div>
+</a>
+<div class="hidden lg:flex items-center gap-2">
+<a class="nav-link-premium" href="/" data-discover="true">Home</a>
+<div class="relative group px-4 py-6">
+
+<path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"></path>
+</svg>
+</div>
+<h3 class="text-2xl font-bold text-slate-900 mb-3">منتجات معتمدة</h3>
+<p class="text-slate-600 leading-relaxed">جميع منتجاتنا مطابقة لمعايير ISO و SASO مع شهادات الجودة والمطابقة</p>
+</div>
+<div class="text-center group">
+<div class="w-20 h-20 bg-gradient-to-br from-blue-100 to-cyan-100 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform shadow-lg">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="h-10 w-10 text-blue-600">
+<path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"></path>
+</svg>
+</div>
+<h3 class="text-2xl font-bold text-slate-900 mb-3">توصيل سريع</h3>
+<p class="text-slate-600 leading-relaxed">شبكة توصيل متكاملة تغطي جميع مناطق المملكة مع تتبع الشحنات</p>
+</div>
+<div class="text-center group">
+<div class="w-20 h-20 bg-gradient-to-br from-emerald-100 to-green-100 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform shadow-lg">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="h-10 w-10 text-emerald-600">
+<path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z"></path>
+</svg>
+</div>
+<h3 class="text-2xl font-bold text-slate-900 mb-3">موردون موثوقون</h3>
+<p class="text-slate-600 leading-relaxed">شبكة واسعة من الموردين المعتمدين والمتحققين مع تقييمات حقيقية</p>
+</div>
+</div>
+</div>
+</section>
+<section class="py-24 bg-white overflow-hidden">
+<div class="max-w-7xl mx-auto px-6">
+<div class="text-center mb-16">
+<span class="text-[#C5A028] font-bold tracking-widest uppercase text-xs">جولة داخل ديواني</span>
+<h2 class="text-4xl font-black text-slate-900 mt-2 mb-4">تجربة رقمية متكاملة</h2>
+<p class="text-slate-600">بساطة في الاستخدام، عمق في الوظائف</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+<div class="space-y-8">
+<div class="p-6 rounded-2xl bg-slate-50 border-r-4 border-[#C5A028]">
+<h4 class="font-bold text-xl mb-2">لوحة تحكم ذكية</h4>
+<p class="text-slate-600 text-sm leading-relaxed">أدوات تحليلية متقدمة للموردين لمتابعة المبيعات، المخزون، والأسطول بدقة متناهية.</p>
+</div>
+
+<div class="bg-[#0f172ae6] backdrop-blur-3xl border border-white/10 rounded-2xl p-3 shadow-2xl">
+<a class="dropdown-item" href="/help" data-discover="true">مركز المساعدة</a>
+<a class="dropdown-item" href="/blog" data-discover="true">مدونة ديواني</a>
+<a class="dropdown-item" href="/academy" data-discover="true">أكاديمية التدريب</a>
+<a class="dropdown-item" href="/research" data-discover="true">أبحاث السوق</a>
+</div>
+</div>
+</div>
+<a class="nav-link-premium" href="/pricing" data-discover="true">الأسعار</a>
+</div>
+<div class="h-6 w-[1px] bg-white/20 mx-4"></div>
+<button class="flex items-center gap-2 px-4 py-2 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-white transition-all duration-300 shadow-lg backdrop-blur-md group" title="common.language">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="h-5 w-5 text-amber-500 group-hover:rotate-180 transition-transform duration-700">
+<path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1 1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418"></path>
+</svg>
+<span class="text-sm font-bold tracking-wider">العربية</span>
+</button>
+<div class="flex items-center gap-4 mr-4">
+<a class="text-white/60 hover:text-white font-bold text-sm uppercase tracking-widest" href="/login" data-discover="true">Login</a>
+<a class="btn-accent py-3 px-8 text-sm rounded-2xl" href="/register" data-discover="true">أنشئ متجرك مجاناً</a>
+</div>
+</div>
+<div class="md:hidden flex items-center space-x-2 space-x-reverse">
+<button class="flex items-center gap-2 px-4 py-2 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-white transition-all duration-300 shadow-lg backdrop-blur-md group" title="common.language">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="h-5 w-5 text-amber-500 group-hover:rotate-180 transition-transform duration-700">
+<path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1 1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418"></path>
+</svg>
+<span class="text-sm font-bold tracking-wider">العربية</span>
+</button>
+<button class="text-gray-700 hover:text-gray-900 focus:outline-none p-2 rounded-xl hover:bg-gray-100">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="h-6 w-6">
+<path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</nav>
+<main class="flex-1 pt-24 lg:pt-32">
+<div class="min-h-screen bg-white">
+
+<div class="text-center">
+<div class="text-3xl font-black text-[#E8C55A] tracking-tighter">
+"+"
+"500"
+</div>
+<div class="text-[10px] text-white/50 uppercase tracking-widest mt-1">مورد معتمد</div>
+</div>
+<div class="text-center">
+<div class="text-3xl font-black text-white tracking-tighter">
+"+"
+"15 000"
+</div>
+<div class="text-[10px] text-white/50 uppercase tracking-widest mt-1">منتج أصلي</div>
+</div>
+</div>
+<div class="mt-6 text-center">
+<p class="text-white/40 text-[10px] uppercase tracking-[0.2em] font-bold italic">أكثر من 50,000,000 ر.س حجم التداولات السنوية</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="py-32 bg-white relative overflow-hidden">
+<div class="max-w-7xl mx-auto px-6">
+<div class="text-center mb-24">
+<span class="text-[#C5A028] font-black tracking-[0.3em] uppercase text-xs">منظومتنا المتكاملة</span>
+<h2 class="text-5xl font-black text-slate-900 mt-4 mb-6">تجارة إنشائية ذكية.. بلا تعقيد</h2>
+<p class="text-xl text-slate-500 max-w-2xl mx-auto font-medium">
+".نوفر لك الأدوات الرقمية التي تحتاجها لإدارة مشروعك أو متجرك من أي مكان في العالم"
+</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="group p-10 rounded-[3rem] bg-slate-50 hover:bg-[#0f172a] transition-all duration-700 hover:-translate-y-4">
+<div class="w-20 h-20 bg-[#C5A028]/10 rounded-3xl flex items-center justify-center mb-10 group-hover:bg-[#C5A028] transition-all duration-500">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="w-10 h-10 text-[#C5A028] group-hover:text-white">
+<path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path>
+</svg>
+</div>
+<h3 class="text-2xl font-black text-slate-900 mb-6 group-hover:text-white transition-colors">مدفوعات آمنة ولحظية</h3>
+<ul class="space-y-4 text-slate-500 group-hover:text-white/60 transition-colors">
+<li class="flex items-center gap-3">
+<div class="w-1.5 h-1.5 bg-[#C5A028] rounded-full"></div>
+<span>تفعيل نظام المدفوعات خلال 24 ساعة</span>
+</li>
+<li class="flex items-center gap-3">
+<div class="w-1.5 h-1.5 bg-[#C5A028] rounded-full"></div>
+<span>دعم كافة وسائل الدفع (Mada, Visa, STC Pay)</span>
+
+</li>
+<li class="flex items-center gap-3">
+<div class="w-1.5 h-1.5 bg-[#C5A028] rounded-full"></div>
+<span>أمان كامل لكافة العمليات المالية</span>
+</li>
+</ul>
+</div>
+<div class="group p-10 rounded-[3rem] bg-slate-50 hover:bg-[#0f172a] transition-all duration-700 hover:-translate-y-4 border-2 border-transparent hover:border-[#C5A028]/20">
+<div class="w-20 h-20 bg-blue-500/10 rounded-3xl flex items-center justify-center mb-10 group-hover:bg-blue-600 transition-all duration-500">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="w-10 h-10 text-blue-600 group-hover:text-white">
+<path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"></path>
+</svg>
+</div>
+<h3 class="text-2xl font-black text-slate-900 mb-6 group-hover:text-white transition-colors">أسطول شحن في خدمتك</h3>
+<ul class="space-y-4 text-slate-500 group-hover:text-white/60 transition-colors">
+<li class="flex items-center gap-3">
+<div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+<span>إدارة مباشرة لأسطول النقل الخاص بك</span>
+</li>
+<li class="flex items-center gap-3">
+<div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+<span>تتبع مباشر للشحنات بنظام GPS</span>
+</li>
+<li class="flex items-center gap-3">
+<div class="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+<span>ربط سهل مع كبرى شركات اللوجستيك</span>
+</li>
+</ul>
+</div>
+<div class="group p-10 rounded-[3rem] bg-slate-50 hover:bg-[#0f172a] transition-all duration-700 hover:-translate-y-4">
+<div class="w-20 h-20 bg-emerald-500/10 rounded-3xl flex items-center justify-center mb-10 group-hover:bg-emerald-600 transition-all duration-500">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="w-10 h-10 text-emerald-600 group-hover:text-white">
+<path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.751-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25 1.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.18 3a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394 1.183a2.25 2.25 0 0 0-1.423 1.423Z"></path>
+</svg>
+</div>
+<h3 class="text-2xl font-black text-slate-900 mb-6 group-hover:text-white transition-colors">أدوات تسويق ذكية</h3>
+<ul class="space-y-4 text-slate-500 group-hover:text-white/60 transition-colors">
+<li class="flex items-center gap-3">
+<div class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
+<span>نظام كوبونات خصم متطور</span>
+</li>
+
+<button class="flex items-center gap-1 text-white/80 group-hover:text-[#E8C55A] transition-all font-bold text-sm uppercase tracking-wider">
+"الحلول"
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="w-4 h-4">
+<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25-7.5 7.5-7.5-7.5"></path>
+</svg>
+</button>
+<div class="absolute top-full right-0 w-64 pt-2 scale-95 opacity-0 pointer-events-none group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300">
+<div class="bg-[#0f172ae6] backdrop-blur-3xl border border-white/10 rounded-2xl p-3 shadow-2xl">
+<a class="dropdown-item" href="/solutions/auction" data-discover="true">المزادات الإنشائية</a>
+<a class="dropdown-item" href="/solutions/fleet" data-discover="true">إدارة الأسطول</a>
+<a class="dropdown-item" href="/solutions/payments" data-discover="true">حلول الدفع</a>
+<div class="border-t border-white/5 my-2"></div>
+<a class="dropdown-item text-[#E8C55A]" href="/solutions/ai" data-discover="true">المستشار التقني (AI)</a>
+</div>
+</div>
+</div>
+<div class="relative group px-4 py-6">
+<button class="flex items-center gap-1 text-white/80 group-hover:text-[#E8C55A] transition-all font-bold text-sm uppercase tracking-wider">
+"الصناعات"
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="w-4 h-4">
+<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25-7.5 7.5-7.5-7.5"></path>
+</svg>
+</button>
+<div class="absolute top-full right-0 w-[480px] pt-2 scale-95 opacity-0 pointer-events-none group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300">
+<div class="bg-[#0f172ae6] backdrop-blur-3xl border border-white/10 rounded-3xl p-6 shadow-2xl grid grid-cols-2 gap-4">
+<div>
+<h5 class="text-[10px] text-white/30 uppercase tracking-[0.2em] mb-3">الصناعات الرئيسية</h5>
+<a class="dropdown-item" href="/products?cat=steel" data-discover="true">الحديد والصلب</a>
+<a class="dropdown-item" href="/products?cat=concrete" data-discover="true">الخرسانة والأسمنت</a>
+<a class="dropdown-item" href="/products?cat=electrical" data-discover="true">الكهرباء والطاقة</a>
+</div>
+<div>
+<h5 class="text-[10px] text-white/30 uppercase tracking-[0.2em] mb-3">التشطيبات والجمال</h5>
+<a class="dropdown-item" href="/products?cat=finishing" data-discover="true">الدهانات والأرضيات</a>
+<a class="dropdown-item" href="/products?cat=interior" data-discover="true">التصميم الداخلي</a>
+<a class="dropdown-item" href="/products?cat=landscape" data-discover="true">تنسيق المواقع</a>
+</div>
+</div>
+</div>
+</div>
+<div class="relative group px-4 py-6">
+<button class="flex items-center gap-1 text-white/80 group-hover:text-[#E8C55A] transition-all font-bold text-sm uppercase tracking-wider">
+"الموارد"
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="w-4 h-4">
+<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25-7.5 7.5-7.5-7.5"></path>
+</svg>
+</button>
+<div class="absolute top-full right-0 w-64 pt-2 scale-95 opacity-0 pointer-events-none group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300">
+
+<li class="flex items-center gap-3">
+<div class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
+<span>تواصل مباشر مع آلاف المقاولين</span>
+</li>
+<li class="flex items-center gap-3">
+<div class="w-1.5 h-1.5 bg-emerald-500 rounded-full"></div>
+<span>تحليلات دقيقة لسلوك العملاء والمبيعات</span>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section class="py-20 bg-slate-50">
+<div class="max-w-7xl mx-auto px-6">
+<div class="text-center mb-16">
+<h2 class="text-4xl font-bold text-slate-900 mb-4">منصة ديواني الشاملة</h2>
+<p class="text-xl text-slate-600 max-w-2xl mx-auto">كل ما تحتاجه لمشروعك من الأساسات حتى التسليم</p>
+<div class="w-24 h-1 bg-gradient-to-l from-amber-500 to-yellow-500 mx-auto mt-6 rounded-full"></div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+<a class="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" href="/products?search=حديد" data-discover="true" style="animation-delay: 0s;">
+<div class="aspect-[4/3] relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-t from-slate-800 to-slate-900 opacity-60 z-10 group-hover:opacity-70 transition-opacity"></div>
+<img alt="مواد العظم" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="/images/structural.png">
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+<h3 class="text-2xl font-bold text-white mb-1">مواد العظم</h3>
+<p class="text-white/80 text-sm">عزل - بلوك - خرسانة - حديد</p>
+</div>
+<div class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+<span class="text-white text-xl">↖</span>
+</div>
+</a>
+<a class="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" href="/products?search=سباكة" data-discover="true" style="animation-delay: 0.1s;">
+<div class="aspect-[4/3] relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-t from-blue-800 to-blue-900 opacity-60 z-10 group-hover:opacity-70 transition-opacity"></div>
+<img alt="مواد السباكة" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="/images/plumbing.png">
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+<h3 class="text-2xl font-bold text-white mb-1">مواد السباكة</h3>
+<p class="text-white/80 text-sm">صنابير - تركيبات - أنابيب</p>
+</div>
+<div class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+<span class="text-white text-xl">↖</span>
+</div>
+</div>
+</div>
+
+<img alt="خدمات لوجستية" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="/images/logistics.png">
+<div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+<h3 class="text-2xl font-bold text-white mb-1">خدمات لوجستية</h3>
+<p class="text-white/80 text-sm">تخزين - نقل - توصيل</p>
+</div>
+<div class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+<span class="text-white text-xl">↖</span>
+</div>
+</div>
+</a>
+<a class="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" href="/suppliers?search=هندسة" data-discover="true" style="animation-delay: 0.6s;">
+<div class="aspect-[4/3] relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-t from-cyan-700 to-cyan-800 opacity-60 z-10 group-hover:opacity-70 transition-opacity"></div>
+<img alt="خدمات هندسية" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="/images/engineer.png">
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+<h3 class="text-2xl font-bold text-white mb-1">خدمات هندسية</h3>
+<p class="text-white/80 text-sm">استشارات - إشراف - صيانة</p>
+</div>
+<div class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+<span class="text-white text-xl">↖</span>
+</div>
+</div>
+</a>
+</div>
+<div class="text-center mt-12">
+<a class="btn-primary" href="/products" data-discover="true">
+<span>تصفح جميع المنتجات</span>
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="h-5 w-5 mr-2">
+<path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"></path>
+</svg>
+</a>
+</div>
+</div>
+</section>
+<section class="py-24 bg-white">
+<div class="max-w-7xl mx-auto px-6">
+<div class="text-center mb-16">
+<h2 class="text-4xl font-bold text-slate-900 mb-4">لماذا ديواني؟</h2>
+<p class="text-xl text-slate-600">الجودة والموثوقية التي يستحقها مشروعك</p>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+<div class="text-center group">
+<div class="w-20 h-20 bg-gradient-to-br from-amber-100 to-yellow-100 rounded-3xl flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform shadow-lg">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="h-10 w-10 text-amber-600">
+
+<div class="sticky top-0 z-[60] bg-[#0f172a]/90 backdrop-blur-md border-b border-white/10 py-3 px-6 shadow-2xl"></div>
+<section class="relative min-h-[90vh] flex flex-col justify-center overflow-hidden">
+<div class="absolute inset-0 z-0">
+<div class="absolute inset-0 bg-gradient-to-t from-[#0f172a]/95 via-[#0f172a]/80 to-transparent z-10"></div>
+<img alt="مستقبل بناء المملكة - ديواني" class="w-full h-full object-cover scale-105" src="/images/hero.png">
+</div>
+<div class="relative z-20 max-w-7xl mx-auto px-6 py-20 w-full">
+<div class="grid lg:grid-cols-2 gap-12 items-center">
+<div class="max-w-3xl">
+<div class="inline-flex items-center gap-3 mb-8 px-6 py-2 bg-[#C5A028]/10 backdrop-blur-md rounded-full border border-[#C5A028]/30">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="h-5 w-5 text-[#C5A028] animate-pulse">
+<path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.751-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25 1.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456ZM16.894 20.567 16.5 21.75l-.394-1.18 3a2.25 2.25 0 0 0-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 0 0 1.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 0 0 1.423 1.423l1.183.394-1.183.394a2.25 2.25 0 0 0-1.423 1.423Z"></path>
+</svg>
+<span class="text-xs font-black text-[#E8C55A] uppercase tracking-widest">مستقبل البناء يبدأ من هنا</span>
+</div>
+<h1 class="text-5xl sm:text-6xl md:text-8xl font-black mb-8 leading-[1.1] tracking-tighter">
+<span class="text-white drop-shadow-2xl">صنّاع</span>
+<br>
+<span class="text-white opacity-90">المتانة</span>
+<br>
+<span class="premium-gradient-text animate-pulse">ديواني</span>
+</h1>
+<p class="text-xl md:text-2xl text-white/70 mb-12 leading-relaxed max-w-xl font-medium">
+"الوجهة الأولى والأكثر موثوقية لتأمين مواد البناء والتشطيبات في المملكة العربية السعودية"
+</p>
+<div class="flex flex-wrap gap-6">
+<a class="btn-accent text-lg px-12" href="/products" data-discover="true">ابدأ مشروعك الآن</a>
+<a class="btn-secondary bg-transparent text-white border-white/30 hover:bg-white/10 text-lg px-12" href="/suppliers" data-discover="true">تصفح الموردين</a>
+</div>
+</div>
+<div class="hidden lg:block">
+<div class="hero-glass-card p-10 transform hover:scale-[1.02] transition-all duration-700">
+<h3 class="text-2xl font-bold text-white mb-6 text-right">ابحث عن الجودة</h3>
+<form class="space-y-6">
+<div class="relative">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="h-6 w-6 text-white/40 absolute right-4 top 1/2 -translate-y-1/2">
+<path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.607 10.607Z"></path>
+</svg>
+<input placeholder="...حديد, خرسانة, أدوات سباكة" class="w-full bg-white/10 border border-white/20 rounded-2xl py-5 pr-12 pl-6 text-white placeholder-white/40 focus:ring-[#C5A028] outline-none transition-all text-lg" type="text" value>
+</div>
+<button type="submit" class="w-full btn-accent py-5 text-xl">بحث سريع</button>
+</form>
+<div class="mt-8 pt-8 border-t border-white/10 grid grid-cols-2 gap-4">
+
+</a>
+<a class="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" href="/products?search=كهرباء" data-discover="true" style="animation-delay: 0.2s;">
+<div class="aspect-[4/3] relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-t from-amber-700 to-amber-800 opacity-60 z-10 group-hover:opacity-70 transition-opacity"></div>
+<img alt="مواد الكهرباء" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="/images/electrical.png">
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+<h3 class="text-2xl font-bold text-white mb-1">مواد الكهرباء</h3>
+<p class="text-white/80 text-sm">كابلات - مفاتيح - لوحات</p>
+</div>
+<div class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+<span class="text-white text-xl">↖</span>
+</div>
+</div>
+</a>
+<a class="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" href="/products?search=سيراميك" data-discover="true" style="animation-delay: 0.3s;">
+<div class="aspect-[4/3] relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-t from-emerald-700 to-emerald-800 opacity-60 z-10 group-hover:opacity-70 transition-opacity"></div>
+<img alt="التشطيبات" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="/images/finishing.png">
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+<h3 class="text-2xl font-bold text-white mb-1">التشطيبات</h3>
+<p class="text-white/80 text-sm">ديكور - دهانات - سيراميك</p>
+</div>
+<div class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+<span class="text-white text-xl">↖</span>
+</div>
+</div>
+</a>
+<a class="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" href="/products?search=أثاث" data-discover="true" style="animation-delay: 0.4s;">
+<div class="aspect-[4/3] relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-t from-purple-700 to-purple-800 opacity-60 z-10 group-hover:opacity-70 transition-opacity"></div>
+<img alt="الأثاث والعتاد" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="/images/furniture.png">
+</div>
+<div class="absolute bottom-0 left-0 right-0 p-6 z-20">
+<h3 class="text-2xl font-bold text-white mb-1">الأثاث والعتاد</h3>
+<p class="text-white/80 text-sm">تجهيزات - أجهزة - أثاث</p>
+</div>
+<div class="absolute top-4 left-4 w-10 h-10 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-20">
+<span class="text-white text-xl">↖</span>
+</div>
+</div>
+</a>
+<a class="group relative rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-500 hover:-translate-y-2" href="/suppliers?search=نقل" data-discover="true" style="animation-delay: 0.5s;">
+<div class="aspect-[4/3] relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-t from-rose 700 to-rose 800 opacity 60 z 10 group hover:opacity 70 transition opacity"></div>
+
+#preact-border-container ::placeholder {
+opacity: 1;
+}
+@supports (not (-webkit-appearance: -apple-pay-button)) or (contain-intrinsic-size: 1px) {
+#preact-border-container ::-moz-placeholder {
+color: currentcolor;
+@supports (color: color-mix(in lab, red, red)) {
+color: color-mix(in oklab, currentcolor 50%, transparent);
+}
+}
+#preact-border-container ::placeholder {
+color: currentcolor;
+@supports (color: color-mix(in lab, red, red)) {
+color: color-mix(in oklab, currentcolor 50%, transparent);
+}
+}
+}
+#preact-border-container textarea {
+resize: vertical;
+}
+#preact-border-container ::-webkit-search-decoration {
+-webkit-appearance: none;
+}
+#preact-border-container ::-webkit-date-and-time-value {
+min-height: 1lh;
+text-align: inherit;
+}
+#preact-border-container ::-webkit-datetime-edit {
+display: inline-flex;
+}
+#preact-border-container ::-webkit-datetime-edit-fields-wrapper {
+padding: 0;
+}
+#preact-border-container ::-webkit-datetime-edit, #preact-border-container ::-webkit-datetime-edit-year-field, #preact-border-container ::-webkit-datetime-edit-month-field, #preact-border-container ::-webkit-datetime-edit-day-field, #preact-border-container ::-webkit-datetime-edit-hour-field, #preact-border-container ::-webkit-datetime-edit-minute-field, #preact-border-container ::-webkit-datetime-edit-second-field, #preact-border-container ::-webkit-datetime-edit-millisecond-field, #preact-border-container ::-webkit-datetime-edit-meridiem-field {
+padding-block: 0;
+}
+#preact-border-container ::-webkit-calendar-picker-indicator {
+line-height: 1;
+}
+#preact-border-container :-moz-ui-invalid {
+box-shadow: none;
+}
+#preact-border-container button, #preact-border-container input:where([type="button"], [type="reset"], [type="submit"]), #preact-border-container ::file-selector-button {
+-webkit-appearance: button;
+-moz-appearance: button;
+appearance: button;
+}
+#preact-border-container ::-webkit-inner-spin-button, #preact-border-container ::-webkit-outer-spin-button {
+height: auto;
+}
+
+<span class="font-black text-xl italic tracking-tighter">MASTER</span>
+<span class="font-black text-xl italic tracking-tighter">MADA</span>
+<span class="font-black text-xl italic tracking-tighter">TAP</span>
+<span class="font-black text-xl italic tracking-tighter">STCPAY</span>
+</div>
+</div>
+</footer>
+</div>
+</div>
+</div>
+<div id="preact-border-shadow-host" popover="manual" style="border: none; padding: 0px; margin: 0px; inset: 0px; position: fixed; width: 100vw; height: 100vh; background: transparent; pointer-events: none;">
+#shadow-root (open)
+<div id="preact-border-container" style="position: fixed; top: 0px; left: 0px; width: 100%; height: 100%; pointer-events: none;"></div>
+<style>
+/*! tailwindcss v4.1.14 | MIT License | https://tailwindcss.com */
+@layer properties;
+@layer theme, base, components, utilities;
+@layer theme {
+#preact-border-container, #preact-border-container :host {
+--font-sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
+"Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+--font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+"Courier New", monospace;
+--color-gray-200: oklch(92.8% 0.006 264.531);
+--color-gray-400: oklch(70.7% 0.022 261.325);
+--color-gray-800: oklch(27.8% 0.033 256.848);
+--color-black: #000;
+--color-white: #fff;
+--spacing: 0.25rem;
+--text-xs: 0.75rem;
+--text-xs--line-height: calc(1 / 0.75);
+--text-sm: 0.875rem;
+--text-sm--line-height: calc(1.25 / 0.875);
+--font-weight-medium: 500;
+--radius-lg: 0.5rem;
+--ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+--blur-sm: 8px;
+--default-transition-duration: 150ms;
+--default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+--default-font-family: var(--font-sans);
+--default-mono-font-family: var(--font-mono);
+--color-agy-blue: rgb(0, 102, 255);
+--color-agy-blue-glow: rgba(0, 102, 255, 0.9);
+--color-agy-red: rgb(210, 0, 0);
+}
+}
+@layer base {
+#preact-border-container *, #preact-border-container ::after, #preact-border-container ::before, #preact-border-container ::backdrop, #preact-border-container ::file-selector-button {
+box-sizing: border-box;
+;
+
+<div class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 cursor-pointer">I</div>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-12 mb-20">
+<div>
+<h4 class="text-[#E8C55A] font-black text-lg mb-8 uppercase tracking-widest">القطاعات</h4>
+<ul class="space-y-4">
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/products?category=structural" data-discover="true">مواد العظم والأساسات</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/products?category=plumbing" data-discover="true">السباكة والأدوات الصحية</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/products?category=electrical" data-discover="true">الكهرباء والإنارة</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/products?category=finishing" data-discover="true">الأرضيات والتشطيبات</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/products?category=machinery" data-discover="true">المعدات والآلات الثقيلة</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/products?category=furniture" data-discover="true">الأثاث والتجهيزات</a>
+</li>
+</ul>
+</div>
+<div>
+<h4 class="text-[#E8C55A] font-black text-lg mb-8 uppercase tracking-widest">الحلول والخدمات</h4>
+<ul class="space-y-4">
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/solutions/payments" data-discover="true">أنظمة الدفع الإنشائية</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/solutions/logistics" data-discover="true">إدارة أسطول النقل</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/tenders/opportunities" data-discover="true">المناقصات والمزايدات</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/solutions/pro" data-discover="true">ديواني برو للمقاولين</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/ai-advisor" data-discover="true">المستشار التقني (AI)</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/finance" data-discover="true">تحويلات العملات اللحظية</a>
+
+margin: 0;
+padding: 0;
+border: 0 solid;
+}
+#preact-border-container, #preact-border-container :host {
+line-height: 1.5;
+-webkit-text-size-adjust: 100%;
+-moz-tab-size: 4;
+-o-tab-size: 4;
+tab-size: 4;
+font-family: var(--default-font-family, ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");
+font-feature-settings: var(--default-font-feature-settings, normal);
+font-variation-settings: var(--default-font-variation-settings, normal);
+-webkit-tap-highlight-color: transparent;
+}
+#preact-border-container hr {
+height: 0;
+color: inherit;
+border-top-width: 1px;
+}
+#preact-border-container abbr:where([title]) {
+-webkit-text-decoration: underline dotted;
+text-decoration: underline dotted;
+}
+#preact-border-container h1, #preact-border-container h2, #preact-border-container h3, #preact-border-container h4, #preact-border-container h5, #preact-border-container h6 {
+font-size: inherit;
+font-weight: inherit;
+}
+#preact-border-container a {
+color: inherit;
+-webkit-text-decoration: inherit;
+text-decoration: inherit;
+}
+#preact-border-container b, #preact-border-container strong {
+font-weight: bolder;
+}
+#preact-border-container code, #preact-border-container kbd, #preact-border-container samp, #preact-border-container pre {
+font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);
+font-feature-settings: var(--default-mono-font-feature-settings, normal);
+font-variation-settings: var(--default-mono-font-variation-settings, normal);
+font-size: 1em;
+}
+#preact-border-container small {
+font-size: 80%;
+}
+#preact-border-container sub, #preact-border-container sup {
+font-size: 75%;
+line-height: 0;
+position: relative;
+vertical-align: baseline;
+}
+#preact-border-container sub {
+bottom: -0.25em;
+
+<div class="p-6 rounded-2xl bg-slate-50 border-r-4 border-blue-500">
+<h4 class="font-bold text-xl mb-2">طلب عروض أسعار</h4>
+<p class="text-slate-600 text-sm leading-relaxed">نظام مفاوضات ذكي يتيح تداول عروض الأسعار والمواصفات الفنية بشكل رسمي وموثق.</p>
+</div>
+<div class="p-6 rounded-2xl bg-slate-50 border-r-4 border-emerald-500">
+<h4 class="font-bold text-xl mb-2">إدارة الأسطول</h4>
+<p class="text-slate-600 text-sm leading-relaxed">تتبع مباشر لشحنات مواد البناء من المصنع إلى موقع المشروع مع إشعارات فورية.</p>
+</div>
+</div>
+<div class="relative group">
+<div class="absolute -inset-4 bg-gradient-to-tr from-[#C5A028]/20 to-blue-500/20 rounded-3xl blur-2xl group-hover:opacity-100 transition duration-1000 opacity-70">
+</div>
+<div class="relative bg-[#0f172a] rounded-3xl p-4 shadow-2xl border border-white/10">
+<img alt="لوحة تحكم ديواني" class="rounded-2xl w-full" src="/images/dashboard-preview.png">
+</div>
+</div>
+</div>
+</section>
+<section class="py-20 bg-slate-50 border-y border-slate-100">
+<div class="max-w-7xl mx-auto px-6">
+<div class="text-center mb-12">
+<h3 class="text-lg font-bold text-slate-400 uppercase tracking-[0.3em]">شركاء النجاح في ديواني</h3>
+</div>
+<div class="flex flex-wrap justify-center items-center gap-12 md:gap-24 opacity-50 grayscale hover:grayscale-0 transition-all duration-700">
+<span class="text-3xl font-black text-slate-800">ARAMCO</span>
+<span class="text-3xl font-black text-slate-800">SABIC</span>
+<span class="text-3xl font-black text-slate-800">ROSHN</span>
+<span class="text-3xl font-black text-slate-800">BINLADIN</span>
+<span class="text-3xl font-black text-slate-800">MAADEN</span>
+</div>
+</div>
+</section>
+</div>
+</main>
+<footer class="relative bg-[#0f172a] text-white pt-24 pb-12 overflow-hidden border-t border-white/5 rtl">
+<div class="absolute top-0 right-0 w-[500px] h-[500px] bg-[#C5A028]/5 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/2"></div>
+<div class="max-w-7xl mx-auto px-6 relative z-10">
+<div class="flex flex-col md:flex-row justify-between items-center mb-20 gap-10">
+<div class="text-center md:text-right">
+<img alt="ديواني" class="h-20 mb-6 mx-auto md:mx-0 drop-shadow-2xl" src="/logo.svg">
+<p class="text-white/50 max-w-md text-lg leading-relaxed">
+"ديواني.. المنصة الأولى والذكية لتجارة مواد البناء والتوريدات في الشرق الأوسط. نجعلها لا تحتاج لتعقيد"
+</p>
+</div>
+<div class="flex flex-col sm:flex-row gap-4 items-center">
+<a class="btn-accent px-10 py-4 text-lg" href="/register" data-discover="true">أنشئ متجرك مجاناً</a>
+<div class="flex gap-4 opacity-50 hover:opacity-100 transition-opacity">
+<div class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 cursor-pointer">X</div>
+<div class="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 cursor-pointer">L</div>
+
+</li>
+</ul>
+</div>
+<div>
+<h4 class="text-[#E8C55A] font-black text-lg mb-8 uppercase tracking-widest">الموارد والدعم</h4>
+<ul class="space-y-4">
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/help" data-discover="true">مركز مساعدة ديواني</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/academy" data-discover="true">أكاديمية ديواني للتدريب</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/blog" data-discover="true">مدونة المنصة</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/updates" data-discover="true">التحديثات الشهرية</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/pricing" data-discover="true">التسعير والباقات</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/affiliate" data-discover="true">التسويق بالعمولة</a>
+</li>
+</ul>
+</div>
+<div>
+<h4 class="text-[#E8C55A] font-black text-lg mb-8 uppercase tracking-widest">عن ديواني</h4>
+<ul class="space-y-4">
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/about" data-discover="true">من نحن</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/team" data-discover="true">فريق العمل</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/terms" data-discover="true">اتفاقية الاستخدام</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/privacy" data-discover="true">سياسة الخصوصية</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/support" data-discover="true">منصة الشكاوى</a>
+</li>
+<li>
+<a class="text-white/60 hover:text-white transition-all text-base hover:translate-x-2 block" href="/contact" data-discover="true">تواصل معنا</a>
+</li>
+</ul>
+</div>
+</div>
+
+max-width: 96rem;
+}
+}
+#preact-border-container .mb-2 {
+margin-bottom: calc(var(--spacing) * 2);
+}
+#preact-border-container .flex {
+display: flex;
+}
+#preact-border-container .hidden {
+display: none;
+}
+#preact-border-container .inline {
+display: inline;
+}
+#preact-border-container .h-5 {
+height: calc(var(--spacing) * 5);
+}
+#preact-border-container .h-7 {
+height: calc(var(--spacing) * 7);
+}
+#preact-border-container .h-\[14px\] {
+height: 14px;
+}
+#preact-border-container .w-7 {
+width: calc(var(--spacing) * 7);
+}
+#preact-border-container .w-\[13px\] {
+width: 13px;
+}
+#preact-border-container .w-full {
+width: 100%;
+}
+#preact-border-container .w-max {
+width: -moz-max-content;
+width: max-content;
+}
+#preact-border-container .flex-shrink-0 {
+flex-shrink: 0;
+}
+#preact-border-container .flex-grow {
+flex-grow: 1;
+}
+#preact-border-container .cursor-pointer {
+cursor: pointer;
+}
+#preact-border-container .items-center {
+align-items: center;
+}
+#preact-border-container .justify-between {
+justify-content: space-between;
+}
+#preact-border-container .justify-center {
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-8 p-10 bg-white/5 backdrop-blur-md rounded-[2.5rem] border border-white/10 mb-20 shadow-2xl">
+<div class="flex items-center gap-5">
+<div class="w-14 h-14 bg-[#C5A028]/10 rounded-2xl flex items-center justify-center shrink-0 border border-[#C5A028]/20">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="h-6 w-6 text-[#C5A028]">
+<path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"></path>
+</svg>
+</div>
+<div>
+<p class="text-white/40 text-xs uppercase tracking-tighter mb-1">اتصل بنا</p>
+<p class="text-white font-bold text-lg" dir="ltr">920 000 000</p>
+</div>
+</div>
+<div class="flex items-center gap-5">
+<div class="w-14 h-14 bg-blue-500/10 rounded-2xl flex items-center justify-center shrink-0 border border-blue-500/20">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="h-6 w-6 text-blue-400">
+<path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75"></path>
+</svg>
+</div>
+<div>
+<p class="text-white/40 text-xs uppercase tracking-tighter mb-1">البريد الإلكتروني</p>
+<p class="text-white font-bold text-lg">support@diwanico.com</p>
+</div>
+</div>
+<div class="flex items-center gap-5">
+<div class="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center shrink-0 border border-emerald-500/20">
+<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true" data-slot="icon" class="h-6 w-6 text-emerald-400">
+<path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"></path>
+<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1 1 15 0Z"></path>
+</svg>
+</div>
+<div>
+<p class="text-white/40 text-xs uppercase tracking-tighter mb-1">الموقع</p>
+<p class="text-white font-bold text-lg">الرياض، مكة المكرمة</p>
+</div>
+</div>
+</div>
+<div class="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-10">
+<div class="text-white/30 text-sm font-medium">
+" © جميع الحقوق محفوظة لشركة ديواني القابضة"
+<br>
+"2025"
+<br>
+" • صنع لخدمة رؤية المملكة 2030"
+</div>
+<div class="flex items-center gap-6 saturate-0 opacity-40 hover:saturate-100 hover:opacity-100 transition-all duration-700">
+<span class="font-black text-xl italic tracking-tighter">VISA</span>
+
+#preact-border-container [hidden]:where(:not([hidden="until-found"])) {
+display: none !important;
+}
+@layer utilities {
+#preact-border-container .pointer-events-auto {
+pointer-events: auto;
+}
+#preact-border-container .pointer-events-none {
+pointer-events: none;
+}
+#preact-border-container .visible {
+visibility: visible;
+}
+#preact-border-container .absolute {
+position: absolute;
+}
+#preact-border-container .fixed {
+position: fixed;
+}
+#preact-border-container .relative {
+position: relative;
+}
+#preact-border-container .inset-0 {
+inset: calc(var(--spacing) * 0);
+}
+#preact-border-container .bottom-5 {
+bottom: calc(var(--spacing) * 5);
+}
+#preact-border-container .bottom-28 {
+bottom: calc(var(--spacing) * 28);
+}
+#preact-border-container .bottom-full {
+bottom: 100%;
+}
+#preact-border-container .left-1\/2 {
+left: calc(1/2 * 100%);
+}
+#preact-border-container .container {
+width: 100%;
+@media (width >= 40rem) {
+max-width: 40rem;
+}
+@media (width >= 48rem) {
+max-width: 48rem;
+}
+@media (width >= 64rem) {
+max-width: 64rem;
+}
+@media (width >= 80rem) {
+max-width: 80rem;
+}
+@media (width >= 96rem) {
+
+}
+#preact-border-container sup {
+top: -0.5em;
+}
+#preact-border-container table {
+text-indent: 0;
+border-color: inherit;
+border-collapse: collapse;
+}
+#preact-border-container :-moz-focusring {
+outline: auto;
+}
+#preact-border-container progress {
+vertical-align: baseline;
+}
+#preact-border-container summary {
+display: list-item;
+}
+#preact-border-container ol, #preact-border-container ul, #preact-border-container menu {
+list-style: none;
+}
+#preact-border-container img, #preact-border-container svg, #preact-border-container video, #preact-border-container canvas, #preact-border-container audio, #preact-border-container iframe, #preact-border-container embed, #preact-border-container object {
+display: block;
+vertical-align: middle;
+}
+#preact-border-container img, #preact-border-container video {
+max-width: 100%;
+height: auto;
+}
+#preact-border-container button, #preact-border-container input, #preact-border-container select, #preact-border-container optgroup, #preact-border-container textarea, #preact-border-container ::file-selector-button {
+font: inherit;
+font-feature-settings: inherit;
+font-variation-settings: inherit;
+letter-spacing: inherit;
+color: inherit;
+border-radius: 0;
+background-color: transparent;
+opacity: 1;
+}
+#preact-border-container :where(select:is([multiple], [size])) optgroup {
+font-weight: bolder;
+}
+#preact-border-container :where(select:is([multiple], [size])) optgroup option {
+padding-inline-start: 20px;
+}
+#preact-border-container ::file-selector-button {
+margin-inline-end: 4px;
+}
+#preact-border-container ::-moz-placeholder {
+opacity: 1;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+

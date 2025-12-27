@@ -1,45 +1,69 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
+import React, { createContext, useContext, useReducer, useEffect, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import './App.css';
 
 // Import Axios with Interceptors (Centralized Error Handling & Token Refresh)
 import axios from './config/axios/interceptors';
 
-// Import components (we'll create these)
-import HomePage from './components/HomePage';
-import LoginPage from './components/auth/LoginPage';
-import RegisterPage from './components/auth/RegisterPage';
-import ForgotPasswordPage from './components/auth/ForgotPasswordPage';
-import CustomerDashboard from './components/customer/CustomerDashboard';
-import SupplierDashboard from './components/supplier/SupplierDashboard';
-import VendorDashboard from './components/dashboards/vendor/VendorDashboard';
-import DriverDashboard from './components/driver/DriverDashboard';
-import AdminDashboard from './components/admin/AdminDashboard';
-import AdminUsersPage from './components/admin/AdminUsersPage';
-import AdminVendorsPage from './components/admin/AdminVendorsPage';
-import AdminOrdersPage from './components/admin/AdminOrdersPage';
-import ProductCatalog from './components/product/ProductCatalog';
-import ProductDetail from './components/product/ProductDetail';
-import CartPage from './components/cart/CartPage';
-import CheckoutPage from './components/checkout/CheckoutPage';
-import OrdersPage from './components/orders/OrdersPage';
-import ChatPage from './components/chat/ChatPage';
-import SuppliersPage from './components/suppliers/SuppliersPage';
-import TermsPage from './components/pages/TermsPage';
-import PrivacyPage from './components/pages/PrivacyPage';
-import Navigation from './components/layout/Navigation';
+// Toast Provider (Safe to import statically as it doesn't depend on App.js)
 import { ToastProvider } from './components/ui/toast';
-// Tenders Pages
-import CreateTenderPage from './components/tenders/CreateTenderPage';
-import MyTendersPage from './components/tenders/MyTendersPage';
-import TenderDetailPage from './components/tenders/TenderDetailPage';
-import OpportunitiesPage from './components/tenders/OpportunitiesPage';
-import MyProposalsPage from './components/tenders/MyProposalsPage';
 
-// Axios is already configured with baseURL in interceptors.js
+// Loading Component for Suspense
+const PageLoader = () => (
+  <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
+  </div>
+);
+
+// Lazy Load Components to fix Circular Dependencies with useAuth
+// App -> Component -> App (useAuth) cycle is broken because import is deferred.
+const HomePage = React.lazy(() => import('./components/HomePage'));
+const LoginPage = React.lazy(() => import('./components/auth/LoginPage'));
+const RegisterPage = React.lazy(() => import('./components/auth/RegisterPage'));
+const ForgotPasswordPage = React.lazy(() => import('./components/auth/ForgotPasswordPage'));
+
+// Customer Dashboards
+const CustomerDashboard = React.lazy(() => import('./components/customer/CustomerDashboard'));
+const CartPage = React.lazy(() => import('./components/cart/CartPage'));
+const CheckoutPage = React.lazy(() => import('./components/checkout/CheckoutPage'));
+const OrdersPage = React.lazy(() => import('./components/orders/OrdersPage'));
+
+// Supplier/Vendor Dashboards
+const SupplierDashboard = React.lazy(() => import('./components/supplier/SupplierDashboard'));
+const VendorDashboard = React.lazy(() => import('./components/dashboards/vendor/VendorDashboard'));
+const SuppliersPage = React.lazy(() => import('./components/suppliers/SuppliersPage'));
+
+// Driver Dashboard
+const DriverDashboard = React.lazy(() => import('./components/driver/DriverDashboard'));
+
+// Admin Dashboard
+const AdminDashboard = React.lazy(() => import('./components/admin/AdminDashboard'));
+const AdminUsersPage = React.lazy(() => import('./components/admin/AdminUsersPage'));
+const AdminVendorsPage = React.lazy(() => import('./components/admin/AdminVendorsPage'));
+const AdminOrdersPage = React.lazy(() => import('./components/admin/AdminOrdersPage'));
+
+// Products & Tenders
+const ProductCatalog = React.lazy(() => import('./components/product/ProductCatalog'));
+const ProductDetail = React.lazy(() => import('./components/product/ProductDetail'));
+const ChatPage = React.lazy(() => import('./components/chat/ChatPage'));
+
+// Pages
+const TermsPage = React.lazy(() => import('./components/pages/TermsPage'));
+const PrivacyPage = React.lazy(() => import('./components/pages/PrivacyPage'));
+
+// Layout
+const Navigation = React.lazy(() => import('./components/layout/Navigation'));
+
+// Tenders Pages
+const CreateTenderPage = React.lazy(() => import('./components/tenders/CreateTenderPage'));
+const MyTendersPage = React.lazy(() => import('./components/tenders/MyTendersPage'));
+const TenderDetailPage = React.lazy(() => import('./components/tenders/TenderDetailPage'));
+const OpportunitiesPage = React.lazy(() => import('./components/tenders/OpportunitiesPage'));
+const MyProposalsPage = React.lazy(() => import('./components/tenders/MyProposalsPage'));
+
 
 // Auth Context
-const AuthContext = createContext();
+export const AuthContext = createContext();
 
 const authReducer = (state, action) => {
   switch (action.type) {
@@ -71,17 +95,24 @@ const authReducer = (state, action) => {
         loading: action.payload
       };
     case 'LOAD_USER':
-      const token = localStorage.getItem('token');
-      const user = localStorage.getItem('user');
-      if (token && user) {
-        axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-        return {
-          ...state,
-          isAuthenticated: true,
-          user: JSON.parse(user),
-          token: token,
-          loading: false
-        };
+      try {
+        const token = localStorage.getItem('token');
+        const user = localStorage.getItem('user');
+        if (token && user) {
+          axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+          return {
+            ...state,
+            isAuthenticated: true,
+            user: JSON.parse(user),
+            token: token,
+            loading: false
+          };
+        }
+      } catch (e) {
+        console.error("Error loading user from local storage", e);
+        // Fallback to logged out state if parsing fails
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
       }
       return {
         ...state,
@@ -117,6 +148,7 @@ export const AuthProvider = ({ children }) => {
       dispatch({ type: 'LOGIN_SUCCESS', payload: response.data });
       return { success: true };
     } catch (error) {
+      // console.error("Login Error:", error);
       dispatch({ type: 'SET_LOADING', payload: false });
       return {
         success: false,
@@ -134,10 +166,11 @@ export const AuthProvider = ({ children }) => {
       dispatch({ type: 'LOGIN_SUCCESS', payload: response.data });
       return { success: true };
     } catch (error) {
+      // console.error("Register Error:", error);
       dispatch({ type: 'SET_LOADING', payload: false });
-      return { 
-        success: false, 
-        error: error.response?.data?.detail || 'حدث خطأ في التسجيل' 
+      return {
+        success: false,
+        error: error.response?.data?.detail || 'حدث خطأ في التسجيل'
       };
     }
   };
@@ -189,149 +222,6 @@ const ProtectedRoute = ({ children, allowedRoles = [] }) => {
   return children;
 };
 
-function App() {
-  return (
-    <div className="App min-h-screen bg-gray-50" dir="rtl">
-      <BrowserRouter>
-        <AuthProvider>
-          <ToastProvider>
-            <div className="flex flex-col min-h-screen">
-              <Navigation />
-              <main className="flex-1">
-                <Routes>
-                  <Route path="/" element={<HomePage />} />
-                  <Route path="/login" element={<LoginPage />} />
-                  <Route path="/register" element={<RegisterPage />} />
-                  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-                  <Route path="/terms" element={<TermsPage />} />
-                  <Route path="/privacy" element={<PrivacyPage />} />
-                  <Route path="/products" element={<ProductCatalog />} />
-                  <Route path="/products/:id" element={<ProductDetail />} />
-                  <Route path="/suppliers" element={<SuppliersPage />} />
-                  
-                  {/* Customer Routes */}
-                  <Route path="/customer/dashboard" element={
-                    <ProtectedRoute allowedRoles={['customer']}>
-                      <CustomerDashboard />
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/cart" element={
-                    <ProtectedRoute allowedRoles={['customer']}>
-                      <CartPage />
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/checkout" element={
-                    <ProtectedRoute allowedRoles={['customer']}>
-                      <CheckoutPage />
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/orders" element={
-                    <ProtectedRoute allowedRoles={['customer', 'supplier']}>
-                      <OrdersPage />
-                    </ProtectedRoute>
-                  } />
-                  
-                  {/* Tenders Routes - Customer */}
-                  <Route path="/tenders/create" element={
-                    <ProtectedRoute allowedRoles={['customer']}>
-                      <CreateTenderPage />
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/tenders/my" element={
-                    <ProtectedRoute allowedRoles={['customer']}>
-                      <MyTendersPage />
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/tenders/:id" element={
-                    <ProtectedRoute allowedRoles={['customer']}>
-                      <TenderDetailPage />
-                    </ProtectedRoute>
-                  } />
-                  
-                  {/* Supplier/Vendor Routes */}
-                  <Route path="/supplier/dashboard" element={
-                    <ProtectedRoute allowedRoles={['supplier', 'vendor']}>
-                      <VendorDashboard />
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/vendor/dashboard" element={
-                    <ProtectedRoute allowedRoles={['supplier', 'vendor']}>
-                      <VendorDashboard />
-                    </ProtectedRoute>
-                  } />
-
-                  {/* Driver Routes */}
-                  <Route path="/driver/dashboard" element={
-                    <ProtectedRoute allowedRoles={['driver']}>
-                      <DriverDashboard />
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/driver/history" element={
-                    <ProtectedRoute allowedRoles={['driver']}>
-                      <DriverDashboard />
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/driver/earnings" element={
-                    <ProtectedRoute allowedRoles={['driver']}>
-                      <DriverDashboard />
-                    </ProtectedRoute>
-                  } />
-
-                  {/* Admin Routes */}
-                  <Route path="/admin/dashboard" element={
-                    <ProtectedRoute allowedRoles={['admin']}>
-                      <AdminDashboard />
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/admin/users" element={
-                    <ProtectedRoute allowedRoles={['admin']}>
-                      <AdminUsersPage />
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/admin/vendors" element={
-                    <ProtectedRoute allowedRoles={['admin']}>
-                      <AdminVendorsPage />
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/admin/orders" element={
-                    <ProtectedRoute allowedRoles={['admin']}>
-                      <AdminOrdersPage />
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/admin/finance" element={
-                    <ProtectedRoute allowedRoles={['admin']}>
-                      <AdminDashboard />
-                    </ProtectedRoute>
-                  } />
-
-                  {/* Chat */}
-                  <Route path="/chat" element={
-                    <ProtectedRoute>
-                      <ChatPage />
-                    </ProtectedRoute>
-                  } />
-                  <Route path="/chat/:conversationId" element={
-                    <ProtectedRoute>
-                      <ChatPage />
-                    </ProtectedRoute>
-                  } />
-                  
-                  {/* Redirect based on user role */}
-                  <Route path="/dashboard" element={
-                    <ProtectedRoute>
-                      <DashboardRedirect />
-                    </ProtectedRoute>
-                  } />
-                </Routes>
-              </main>
-            </div>
-          </ToastProvider>
-        </AuthProvider>
-      </BrowserRouter>
-    </div>
-  );
-}
-
 // Component to redirect to appropriate dashboard
 const DashboardRedirect = () => {
   const { user } = useAuth();
@@ -348,5 +238,163 @@ const DashboardRedirect = () => {
     return <Navigate to="/" replace />;
   }
 };
+
+function App() {
+  return (
+    <div className="App min-h-screen bg-gray-50" dir="rtl">
+      <BrowserRouter>
+        <AuthProvider>
+          <ToastProvider>
+            <Suspense fallback={<PageLoader />}>
+              <div className="flex flex-col min-h-screen">
+                <Navigation />
+                <main className="flex-1">
+                  <Routes>
+                    <Route path="/" element={<HomePage />} />
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                    <Route path="/terms" element={<TermsPage />} />
+                    <Route path="/privacy" element={<PrivacyPage />} />
+                    <Route path="/products" element={<ProductCatalog />} />
+                    <Route path="/products/:id" element={<ProductDetail />} />
+                    <Route path="/suppliers" element={<SuppliersPage />} />
+
+                    {/* Customer Routes */}
+                    <Route path="/customer/dashboard" element={
+                      <ProtectedRoute allowedRoles={['customer']}>
+                        <CustomerDashboard />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/cart" element={
+                      <ProtectedRoute allowedRoles={['customer']}>
+                        <CartPage />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/checkout" element={
+                      <ProtectedRoute allowedRoles={['customer']}>
+                        <CheckoutPage />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/orders" element={
+                      <ProtectedRoute allowedRoles={['customer', 'supplier']}>
+                        <OrdersPage />
+                      </ProtectedRoute>
+                    } />
+
+                    {/* Tenders Routes - Customer */}
+                    <Route path="/tenders/create" element={
+                      <ProtectedRoute allowedRoles={['customer']}>
+                        <CreateTenderPage />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/tenders/my" element={
+                      <ProtectedRoute allowedRoles={['customer']}>
+                        <MyTendersPage />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/tenders/:id" element={
+                      <ProtectedRoute allowedRoles={['customer', 'supplier', 'vendor']}>
+                        <TenderDetailPage />
+                      </ProtectedRoute>
+                    } />
+
+                    {/* Tenders Routes - Supplier */}
+                    <Route path="/tenders/opportunities" element={
+                      <ProtectedRoute allowedRoles={['supplier', 'vendor']}>
+                        <OpportunitiesPage />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/tenders/my-proposals" element={
+                      <ProtectedRoute allowedRoles={['supplier', 'vendor']}>
+                        <MyProposalsPage />
+                      </ProtectedRoute>
+                    } />
+
+                    {/* Supplier/Vendor Routes */}
+                    <Route path="/supplier/dashboard" element={
+                      <ProtectedRoute allowedRoles={['supplier', 'vendor']}>
+                        <VendorDashboard />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/vendor/dashboard" element={
+                      <ProtectedRoute allowedRoles={['supplier', 'vendor']}>
+                        <VendorDashboard />
+                      </ProtectedRoute>
+                    } />
+
+                    {/* Driver Routes */}
+                    <Route path="/driver/dashboard" element={
+                      <ProtectedRoute allowedRoles={['driver']}>
+                        <DriverDashboard />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/driver/history" element={
+                      <ProtectedRoute allowedRoles={['driver']}>
+                        <DriverDashboard />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/driver/earnings" element={
+                      <ProtectedRoute allowedRoles={['driver']}>
+                        <DriverDashboard />
+                      </ProtectedRoute>
+                    } />
+
+                    {/* Admin Routes */}
+                    <Route path="/admin/dashboard" element={
+                      <ProtectedRoute allowedRoles={['admin']}>
+                        <AdminDashboard />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/admin/users" element={
+                      <ProtectedRoute allowedRoles={['admin']}>
+                        <AdminUsersPage />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/admin/vendors" element={
+                      <ProtectedRoute allowedRoles={['admin']}>
+                        <AdminVendorsPage />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/admin/orders" element={
+                      <ProtectedRoute allowedRoles={['admin']}>
+                        <AdminOrdersPage />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/admin/finance" element={
+                      <ProtectedRoute allowedRoles={['admin']}>
+                        <AdminDashboard />
+                      </ProtectedRoute>
+                    } />
+
+                    {/* Chat */}
+                    <Route path="/chat" element={
+                      <ProtectedRoute>
+                        <ChatPage />
+                      </ProtectedRoute>
+                    } />
+                    <Route path="/chat/:conversationId" element={
+                      <ProtectedRoute>
+                        <ChatPage />
+                      </ProtectedRoute>
+                    } />
+
+                    {/* Redirect based on user role */}
+                    <Route path="/dashboard" element={
+                      <ProtectedRoute>
+                        <DashboardRedirect />
+                      </ProtectedRoute>
+                    } />
+
+                  </Routes>
+                </main>
+              </div>
+            </Suspense>
+          </ToastProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </div>
+  );
+}
 
 export default App;

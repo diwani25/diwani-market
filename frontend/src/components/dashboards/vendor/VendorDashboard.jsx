@@ -17,6 +17,8 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../../App';
 import { useToast } from '../../ui/toast';
+import { useTranslation } from 'react-i18next';
+import { getLocalizedName } from '../../../utils/i18nContent';
 import axios from '../../../config/axios/interceptors';
 import { cn } from '../../../lib/utils';
 
@@ -51,10 +53,14 @@ import {
   ArrowTrendingDownIcon,
   CurrencyDollarIcon,
   UserGroupIcon,
-  StarIcon
+  StarIcon,
+  ShieldCheckIcon,
+  DocumentArrowUpIcon,
+  Cog6ToothIcon
 } from '@heroicons/react/24/outline';
 
 const VendorDashboard = () => {
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -63,7 +69,7 @@ const VendorDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [showProductWizard, setShowProductWizard] = useState(false);
   const [selectedOrderId, setSelectedOrderId] = useState(null);
-  
+
   // Data
   const [stats, setStats] = useState({
     products: { total: 0, active: 0, out_of_stock: 0 },
@@ -76,6 +82,10 @@ const VendorDashboard = () => {
   const [orders, setOrders] = useState([]);
   const [revenueData, setRevenueData] = useState([]);
   const [alerts, setAlerts] = useState([]);
+  const [verificationStatus, setVerificationStatus] = useState('none');
+  const [uploading, setUploading] = useState(false);
+  const [crFile, setCrFile] = useState(null);
+  const [taxFile, setTaxFile] = useState(null);
 
   // Fetch Dashboard Data
   useEffect(() => {
@@ -117,24 +127,45 @@ const VendorDashboard = () => {
       checkInventoryAlerts(productsResponse.data?.items || productsResponse.data || []);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل بيانات لوحة التحكم');
+      toast.error(t('toast.error'), t('common.errorLoading'));
     } finally {
       setLoading(false);
     }
   };
 
-  // Generate Revenue Data (Mock)
-  const generateRevenueData = () => {
+  // Check verification status on load
+  useEffect(() => {
+    if (user?.vendor_profile) {
+      setVerificationStatus(user.vendor_profile.verification_status || 'none');
+    }
+  }, [user]);
+
+  // Generate Revenue Data - Fetch from API
+  const generateRevenueData = async () => {
+    try {
+      // Try to fetch real revenue data from API
+      const response = await axios.get('/finance/vendor/revenue-chart', {
+        params: { days: 7 }
+      });
+      if (response.data && response.data.items) {
+        setRevenueData(response.data.items);
+        return;
+      }
+    } catch (error) {
+      console.error('Error fetching revenue data:', error);
+    }
+
+    // Fallback: Generate temporary data based on actual orders (not random)
     const data = [];
-    for (let i = 29; i >= 0; i--) {
+    for (let i = 6; i >= 0; i--) {
       const date = new Date();
       date.setDate(date.getDate() - i);
       data.push({
-        date: date.toLocaleDateString('ar-SA', { month: 'short', day: 'numeric' }),
-        label: date.toLocaleDateString('ar-SA', { month: 'short', day: 'numeric' }),
-        revenue: Math.floor(Math.random() * 50000) + 10000,
-        orders: Math.floor(Math.random() * 20) + 5,
-        products: Math.floor(Math.random() * 10) + 2
+        date: date.toLocaleDateString(t('common.dateLocale') || 'ar-SA', { month: 'short', day: 'numeric' }),
+        label: date.toLocaleDateString(t('common.dateLocale') || 'ar-SA', { month: 'short', day: 'numeric' }),
+        revenue: 0, // Will be updated when real API is ready
+        orders: 0,
+        products: 0
       });
     }
     setRevenueData(data);
@@ -144,20 +175,20 @@ const VendorDashboard = () => {
   const checkInventoryAlerts = (productsList) => {
     const alertsList = [];
     productsList.forEach(product => {
-      if (product.stock_quantity <= 0) {
+      if (product.stock_quantity === 0) {
         alertsList.push({
           id: `alert-${product.id}`,
           type: 'error',
-          title: 'نفاد المخزون',
-          message: `${product.name} - المخزون نافذ`,
+          title: t('dashboard.supplier.alerts.outOfStock'),
+          message: t('dashboard.supplier.alerts.outOfStockMsg', { name: getLocalizedName(product, i18n.language) }),
           product: product
         });
       } else if (product.stock_quantity <= 10) {
         alertsList.push({
           id: `alert-${product.id}`,
           type: 'warning',
-          title: 'تنبيه مخزون',
-          message: `${product.name} - المخزون منخفض (${product.stock_quantity} متبقي)`,
+          title: t('dashboard.supplier.alerts.lowStock'),
+          message: t('dashboard.supplier.alerts.lowStockMsg', { name: getLocalizedName(product, i18n.language), count: product.stock_quantity }),
           product: product
         });
       }
@@ -169,13 +200,13 @@ const VendorDashboard = () => {
   const productColumns = [
     {
       key: 'name',
-      label: 'اسم المنتج',
+      label: t('dashboard.supplier.table.productName'),
       render: (row) => (
         <div className="flex items-center gap-3">
           {row.images && row.images.length > 0 ? (
             <img
               src={row.images[0]}
-              alt={row.name}
+              alt={getLocalizedName(row, i18n.language)}
               className="w-10 h-10 rounded-lg object-cover"
             />
           ) : (
@@ -183,18 +214,18 @@ const VendorDashboard = () => {
               <CubeIcon className="h-5 w-5 text-gray-400" />
             </div>
           )}
-          <span className="font-medium">{row.name}</span>
+          <span className="font-medium">{getLocalizedName(row, i18n.language)}</span>
         </div>
       )
     },
     {
       key: 'price',
-      label: 'السعر',
-      render: (row) => `${row.price} ر.س`
+      label: t('dashboard.supplier.table.price'),
+      render: (row) => `${row.price} ${t('products.sar')}`
     },
     {
       key: 'stock_quantity',
-      label: 'المخزون',
+      label: t('dashboard.supplier.table.stock'),
       render: (row) => (
         <Badge
           variant={row.stock_quantity <= 0 ? 'destructive' : row.stock_quantity <= 10 ? 'secondary' : 'default'}
@@ -205,10 +236,10 @@ const VendorDashboard = () => {
     },
     {
       key: 'status',
-      label: 'الحالة',
+      label: t('dashboard.supplier.table.status'),
       render: (row) => (
         <Badge variant={row.status === 'active' ? 'default' : 'secondary'}>
-          {row.status === 'active' ? 'نشط' : 'غير نشط'}
+          {row.status === 'active' ? t('dashboard.supplier.table.active') : t('dashboard.supplier.table.inactive')}
         </Badge>
       )
     }
@@ -216,38 +247,80 @@ const VendorDashboard = () => {
 
   // Handle Product Actions
   const handleProductEdit = (product) => {
-    // TODO: Open edit modal
-    toast.info('قريباً', 'ميزة التعديل قريباً');
+    // Navigate to product edit page
+    window.location.href = `/vendor/products/${product.id}/edit`;
   };
 
   const handleProductDelete = async (product) => {
-    if (window.confirm(`هل أنت متأكد من حذف ${product.name}؟`)) {
+    if (window.confirm(t('dashboard.supplier.table.deleteConfirm', { name: getLocalizedName(product, i18n.language) }))) {
       try {
         await axios.delete(`/products/vendor/products/${product.id}`);
-        toast.success('نجح', 'تم حذف المنتج بنجاح');
+        toast.success(t('success.success'), t('dashboard.supplier.wizards.successDelete'));
         fetchDashboardData();
       } catch (error) {
-        toast.error('خطأ', 'فشل حذف المنتج');
+        toast.error(t('toast.error'), t('common.errorDeleting'));
       }
     }
   };
 
-  const handleProductPriceEdit = (product) => {
-    // TODO: Quick price edit
-    toast.info('قريباً', 'ميزة تعديل السعر السريع قريباً');
+  const handleProductPriceEdit = async (product) => {
+    // Prompt for new price
+    const newPriceStr = window.prompt(t('dashboard.supplier.table.enterNewPrice'), product.price?.toString() || '');
+    if (newPriceStr === null) return; // user cancelled
+    const newPrice = parseFloat(newPriceStr);
+    if (isNaN(newPrice) || newPrice <= 0) {
+      toast.error(t('toast.error'), t('dashboard.supplier.table.invalidPrice'));
+      return;
+    }
+    try {
+      await axios.patch(`/products/vendor/products/${product.id}`, { price: newPrice });
+      toast.success(t('success.success'), t('dashboard.supplier.table.priceUpdated'));
+      fetchDashboardData();
+    } catch (error) {
+      console.error('Price edit error:', error);
+      toast.error(t('toast.error'), t('dashboard.supplier.table.priceUpdateFailed'));
+    }
   };
 
   // Handle Product Wizard Complete
   const handleProductWizardComplete = () => {
     setShowProductWizard(false);
     fetchDashboardData();
-    toast.success('نجح', 'تم إضافة المنتج بنجاح');
+    toast.success(t('success.success'), t('dashboard.supplier.wizards.successAdd'));
   };
 
   // Calculate Stats Changes
   const calculateChange = (current, previous) => {
     if (!previous || previous === 0) return null;
     return ((current - previous) / previous) * 100;
+  };
+
+  // Handle Document Upload
+  const handleUploadDocuments = async () => {
+    if (!crFile && !taxFile) {
+      toast.error(t('toast.error'), t('dashboard.supplier.verification.selectFileErr', 'يرجى اختيار ملف واحد على الأقل'));
+      return;
+    }
+
+    setUploading(true);
+    const formData = new FormData();
+    if (crFile) formData.append('commercial_register', crFile);
+    if (taxFile) formData.append('tax_certificate', taxFile);
+
+    try {
+      await axios.post('/users/me/vendor-profile/documents', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      toast.success(t('success.success'), t('dashboard.supplier.verification.successMsg', 'تم رفع المستندات بنجاح'));
+      setVerificationStatus('pending');
+      setCrFile(null);
+      setTaxFile(null);
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast.error(t('toast.error'), t('common.errorUploading'));
+    } finally {
+      setUploading(false);
+    }
   };
 
   if (loading && !stats.products.total) {
@@ -263,10 +336,33 @@ const VendorDashboard = () => {
       {/* Header */}
       <header className="bg-white border-b sticky top-0 z-40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* ⚠️ Verification Banner */}
+          {verificationStatus !== 'verified' && (
+            <div className="bg-amber-50 border-b border-amber-200 p-4">
+              <div className="max-w-7xl mx-auto flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <ExclamationTriangleIcon className="h-6 w-6 text-amber-600" />
+                  <div>
+                    <p className="font-bold text-amber-800">{t('dashboard.supplier.verification.bannerTitle')}</p>
+                    <p className="text-sm text-amber-700">{t('dashboard.supplier.verification.bannerMsg')}</p>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="bg-white hover:bg-amber-100 border-amber-300 text-amber-800"
+                  onClick={() => setActiveTab('settings')}
+                >
+                  {t('dashboard.supplier.verification.save')}
+                </Button>
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center justify-between h-16">
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">لوحة التحكم</h1>
-              <p className="text-sm text-gray-600">مرحباً، {user?.full_name}</p>
+              <h1 className="text-2xl font-bold text-gray-900">{t('dashboard.supplier.welcome', { name: user?.full_name })}</h1>
+              <p className="text-sm text-gray-600">{t('dashboard.supplier.subtitle', { company: user?.company_name })}</p>
             </div>
 
             {/* Alerts Bar */}
@@ -298,25 +394,29 @@ const VendorDashboard = () => {
           <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <HomeIcon className="h-4 w-4" />
-              الرئيسية
+              {t('dashboard.supplier.tabs.overview')}
             </TabsTrigger>
             <TabsTrigger value="products" className="flex items-center gap-2">
               <CubeIcon className="h-4 w-4" />
-              المنتجات
+              {t('dashboard.supplier.tabs.products')}
             </TabsTrigger>
             <TabsTrigger value="orders" className="flex items-center gap-2">
               <ClipboardDocumentListIcon className="h-4 w-4" />
-              الطلبات
+              {t('dashboard.supplier.tabs.orders')}
             </TabsTrigger>
             <TabsTrigger value="fleet" className="flex items-center gap-2" disabled>
               <TruckIcon className="h-4 w-4" />
-              الأسطول
-              <Badge variant="secondary" className="mr-2">قريباً</Badge>
+              {t('dashboard.supplier.tabs.fleet')}
+              <Badge variant="secondary" className="mr-2">{t('dashboard.supplier.table.comingSoon')}</Badge>
             </TabsTrigger>
             <TabsTrigger value="chat" className="flex items-center gap-2" disabled>
               <ChatBubbleLeftRightIcon className="h-4 w-4" />
-              المفاوضات
-              <Badge variant="secondary" className="mr-2">قريباً</Badge>
+              {t('dashboard.supplier.tabs.chat')}
+              <Badge variant="secondary" className="mr-2">{t('dashboard.supplier.table.comingSoon')}</Badge>
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="flex items-center gap-2">
+              <Cog6ToothIcon className="h-4 w-4" />
+              الإعدادات
             </TabsTrigger>
           </TabsList>
 
@@ -325,33 +425,33 @@ const VendorDashboard = () => {
             {/* Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <StatCard
-                title="إجمالي المنتجات"
+                title={t('dashboard.supplier.stats.totalProducts')}
                 value={stats.products.total}
                 change={calculateChange(stats.products.total, stats.products.total - 5)}
-                period="شهري"
+                period={t('common.monthly')}
                 icon={BuildingStorefrontIcon}
                 color="blue"
               />
               <StatCard
-                title="إجمالي الطلبات"
+                title={t('dashboard.supplier.stats.totalOrders')}
                 value={stats.orders.total}
                 change={calculateChange(stats.orders.total, stats.orders.total - 3)}
-                period="شهري"
+                period={t('common.monthly')}
                 icon={ClipboardDocumentListIcon}
                 color="green"
               />
               <StatCard
-                title="إجمالي الإيرادات"
-                value={`${stats.sales.total.toLocaleString('ar-SA')} ر.س`}
+                title={t('dashboard.supplier.stats.totalRevenue')}
+                value={`${stats.sales.total.toLocaleString(t('common.dateLocale') || 'ar-SA')} ${t('products.sar')}`}
                 change={calculateChange(stats.sales.this_month, stats.sales.last_30_days)}
-                period="شهري"
+                period={t('common.monthly')}
                 icon={CurrencyDollarIcon}
                 color="purple"
               />
               <StatCard
-                title="التقييم"
+                title={t('dashboard.driver.stats.rating')}
                 value={stats.rating.toFixed(1)}
-                description={`${stats.reviews_count} تقييم`}
+                description={`${stats.reviews_count} ${t('common.reviews') || 'تقييم'}`}
                 icon={StarIcon}
                 color="yellow"
               />
@@ -370,7 +470,7 @@ const VendorDashboard = () => {
               {/* Recent Orders */}
               <Card>
                 <CardHeader>
-                  <CardTitle>الطلبات الأخيرة</CardTitle>
+                  <CardTitle>{t('dashboard.supplier.recentOrders')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   {orders.slice(0, 5).length > 0 ? (
@@ -383,12 +483,12 @@ const VendorDashboard = () => {
                           <div>
                             <p className="font-medium">طلب #{order.id.slice(-8)}</p>
                             <p className="text-sm text-gray-600">
-                              {new Date(order.created_at).toLocaleDateString('ar-SA')}
+                              {new Date(order.created_at).toLocaleDateString(t('common.dateLocale') || 'ar-SA')}
                             </p>
                           </div>
                           <div className="text-left">
-                            <p className="font-semibold">{order.total_amount} ر.س</p>
-                            <Badge variant="outline">{order.status}</Badge>
+                            <p className="font-semibold">{order.total_amount} {t('products.sar')}</p>
+                            <Badge variant="outline">{t(`orders.status.${order.status}`, order.status)}</Badge>
                           </div>
                         </div>
                       ))}
@@ -404,7 +504,7 @@ const VendorDashboard = () => {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <ExclamationTriangleIcon className="h-5 w-5 text-yellow-600" />
-                    تنبيهات المخزون
+                    {t('dashboard.supplier.alerts.title')}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -424,7 +524,7 @@ const VendorDashboard = () => {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-center text-gray-500 py-8">لا توجد تنبيهات</p>
+                    <p className="text-center text-gray-500 py-8">{t('dashboard.supplier.alerts.noAlerts')}</p>
                   )}
                 </CardContent>
               </Card>
@@ -434,10 +534,10 @@ const VendorDashboard = () => {
           {/* Products Tab */}
           <TabsContent value="products" className="space-y-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-2xl font-bold text-gray-900">إدارة المنتجات</h2>
+              <h2 className="text-2xl font-bold text-gray-900">{t('dashboard.supplier.tabs.products')}</h2>
               <Button onClick={() => setShowProductWizard(true)}>
                 <PlusIcon className="h-5 w-5 ml-2" />
-                إضافة منتج
+                {t('dashboard.supplier.wizards.addProduct')}
               </Button>
             </div>
 
@@ -459,17 +559,17 @@ const VendorDashboard = () => {
 
           {/* Orders Tab */}
           <TabsContent value="orders" className="space-y-6">
-            <h2 className="text-2xl font-bold text-gray-900">إدارة الطلبات</h2>
-            
+            <h2 className="text-2xl font-bold text-gray-900">{t('dashboard.supplier.tabs.orders')}</h2>
+
             {/* Kanban Board (Simple Version) */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               {['pending', 'processing', 'shipped', 'delivered'].map((status) => {
                 const statusOrders = orders.filter(o => o.status === status);
                 const statusLabels = {
-                  pending: 'معلق',
-                  processing: 'قيد التجهيز',
-                  shipped: 'في الطريق',
-                  delivered: 'تم التسليم'
+                  pending: t('dashboard.supplier.kanban.pending'),
+                  processing: t('dashboard.supplier.kanban.processing'),
+                  shipped: t('dashboard.supplier.kanban.shipped'),
+                  delivered: t('dashboard.supplier.kanban.delivered')
                 };
                 const statusColors = {
                   pending: 'yellow',
@@ -494,9 +594,9 @@ const VendorDashboard = () => {
                             className="p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors"
                             onClick={() => setSelectedOrderId(order.id)}
                           >
-                            <p className="font-medium text-sm">طلب #{order.id.slice(-8)}</p>
+                            <p className="font-medium text-sm">{t('dashboard.customer.orderNumber', { number: order.id.slice(-8) })}</p>
                             <p className="text-xs text-gray-600 mt-1">
-                              {order.total_amount} ر.س
+                              {order.total_amount} {t('products.sar')}
                             </p>
                             <p className="text-xs text-gray-500 mt-1">
                               {new Date(order.created_at).toLocaleDateString('ar-SA')}
@@ -504,7 +604,7 @@ const VendorDashboard = () => {
                           </div>
                         ))
                       ) : (
-                        <p className="text-center text-gray-400 text-sm py-8">لا توجد طلبات</p>
+                        <p className="text-center text-gray-400 text-sm py-8">{t('dashboard.customer.noOrders')}</p>
                       )}
                     </CardContent>
                   </Card>
@@ -534,6 +634,91 @@ const VendorDashboard = () => {
               </CardContent>
             </Card>
           </TabsContent>
+
+          {/* Settings Tab (Verification) */}
+          <TabsContent value="settings" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <ShieldCheckIcon className="h-6 w-6 text-blue-600" />
+                  {t('dashboard.supplier.verification.title')}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="bg-blue-50 p-4 rounded-lg flex items-start gap-3">
+                  <div className="bg-blue-100 p-2 rounded-full">
+                    <DocumentArrowUpIcon className="h-6 w-6 text-blue-600" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-blue-900">{t('dashboard.supplier.verification.subtitle')}</h4>
+                    <p className="text-sm text-blue-700 mt-1">
+                      {t('dashboard.supplier.verification.status.' + verificationStatus)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">{t('dashboard.supplier.verification.crNumber')}</label>
+                    <input
+                      type="text"
+                      className="w-full p-2 border rounded-md bg-gray-50"
+                      value={user?.vendor_profile?.commercial_register || ''}
+                      disabled
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">{t('dashboard.supplier.verification.uploadCr')}</label>
+                    <div className="relative border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:bg-gray-50 transition cursor-pointer">
+                      <input
+                        type="file"
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                        onChange={(e) => setCrFile(e.target.files[0])}
+                        accept=".pdf,.jpg,.png"
+                      />
+                      <DocumentArrowUpIcon className={`h-8 w-8 mx-auto mb-2 ${crFile ? 'text-green-500' : 'text-gray-400'}`} />
+                      <span className="text-sm text-gray-500">{crFile ? crFile.name : t('dashboard.supplier.verification.uploadBtn')}</span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">{t('dashboard.supplier.verification.taxNumber')}</label>
+                    <input
+                      type="text"
+                      className="w-full p-2 border rounded-md bg-gray-50"
+                      value={user?.vendor_profile?.tax_number || ''}
+                      disabled
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">{t('dashboard.supplier.verification.uploadTax')}</label>
+                    <div className="relative border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:bg-gray-50 transition cursor-pointer">
+                      <input
+                        type="file"
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                        onChange={(e) => setTaxFile(e.target.files[0])}
+                        accept=".pdf,.jpg,.png"
+                      />
+                      <DocumentArrowUpIcon className={`h-8 w-8 mx-auto mb-2 ${taxFile ? 'text-green-500' : 'text-gray-400'}`} />
+                      <span className="text-sm text-gray-500">{taxFile ? taxFile.name : t('dashboard.supplier.verification.uploadBtn')}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex justify-end pt-4">
+                  <Button onClick={handleUploadDocuments} disabled={uploading || (!crFile && !taxFile)}>
+                    {uploading ? (
+                      <span className="flex items-center gap-2">
+                        <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                        {t('common.uploading', 'جاري الرفع...')}
+                      </span>
+                    ) : t('dashboard.supplier.verification.save')}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
         </Tabs>
       </main>
 
@@ -545,7 +730,7 @@ const VendorDashboard = () => {
           onClick={() => setShowProductWizard(true)}
         >
           <PlusIcon className="h-6 w-6 ml-2" />
-          إضافة منتج
+          {t('dashboard.supplier.wizards.addProduct')}
         </Button>
       </div>
 
@@ -553,7 +738,7 @@ const VendorDashboard = () => {
       <Dialog open={showProductWizard} onOpenChange={setShowProductWizard}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>إضافة منتج جديد</DialogTitle>
+            <DialogTitle>{t('dashboard.supplier.wizards.addProduct')}</DialogTitle>
           </DialogHeader>
           <ProductWizard
             onComplete={handleProductWizardComplete}

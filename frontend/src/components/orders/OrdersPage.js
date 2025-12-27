@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
 import axios from '../../config/axios/interceptors';
@@ -14,9 +15,10 @@ import {
 } from '@heroicons/react/24/outline';
 
 const OrdersPage = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
-  
+
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updatingStatus, setUpdatingStatus] = useState({});
@@ -33,7 +35,7 @@ const OrdersPage = () => {
       setOrders(response.data?.items || response.data || []);
     } catch (error) {
       console.error('Error fetching orders:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل الطلبات');
+      toast.error(t('toast.error'), t('orders.errorLoading'));
     } finally {
       setLoading(false);
     }
@@ -45,19 +47,19 @@ const OrdersPage = () => {
     try {
       // Use vendor endpoint to update order status
       await axios.post(`/orders/vendor/orders/${orderId}/status`, { status: newStatus });
-      
-      setOrders(prev => 
-        prev.map(order => 
-          order.id === orderId 
+
+      setOrders(prev =>
+        prev.map(order =>
+          order.id === orderId
             ? { ...order, status: newStatus, updated_at: new Date().toISOString() }
             : order
         )
       );
-      
-      toast.success('تم التحديث', 'تم تحديث حالة الطلب بنجاح');
+
+      toast.success(t('success.updated'), t('orders.statusUpdated'));
     } catch (error) {
       console.error('Error updating order status:', error);
-      toast.error('خطأ', 'حدث خطأ في تحديث حالة الطلب');
+      toast.error(t('toast.error'), t('orders.errorUpdating'));
     } finally {
       setUpdatingStatus(prev => ({ ...prev, [orderId]: false }));
     }
@@ -81,14 +83,7 @@ const OrdersPage = () => {
   };
 
   const getStatusText = (status) => {
-    switch (status) {
-      case 'pending': return 'معلق';
-      case 'confirmed': return 'مؤكد';
-      case 'shipped': return 'في الطريق';
-      case 'delivered': return 'تم التسليم';
-      case 'cancelled': return 'ملغي';
-      default: return status;
-    }
+    return t(`orders.status.${status}`, status);
   };
 
   const getStatusColor = (status) => {
@@ -117,9 +112,9 @@ const OrdersPage = () => {
 
   const getNextStatusText = (currentStatus) => {
     switch (currentStatus) {
-      case 'pending': return 'تأكيد الطلب';
-      case 'confirmed': return 'شحن الطلب';
-      case 'shipped': return 'تسليم الطلب';
+      case 'pending': return t('orders.confirmOrder');
+      case 'confirmed': return t('orders.shipOrder');
+      case 'shipped': return t('orders.deliverOrder');
       default: return null;
     }
   };
@@ -139,12 +134,12 @@ const OrdersPage = () => {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 flex items-center">
             <ClipboardDocumentListIcon className="h-8 w-8 ml-3" />
-            {user?.role === 'customer' ? 'طلباتي' : 'الطلبات الواردة'}
+            {user?.role === 'customer' ? t('orders.title') : t('orders.titleSupplier')}
           </h1>
           <p className="text-gray-600 mt-2">
-            {user?.role === 'customer' 
-              ? 'تتبع حالة طلباتك وإدارتها' 
-              : 'إدارة الطلبات الواردة من العملاء'
+            {user?.role === 'customer'
+              ? t('orders.subtitle')
+              : t('orders.subtitleSupplier')
             }
           </p>
         </div>
@@ -157,7 +152,7 @@ const OrdersPage = () => {
                   <div className="flex justify-between items-center">
                     <div className="flex items-center">
                       <h3 className="text-lg font-semibold text-gray-900">
-                        طلب #{order.id.slice(-8)}
+                        {t('orders.orderNumber')} #{order.id.slice(-8)}
                       </h3>
                       <span className={`mr-3 inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(order.status)}`}>
                         {getStatusIcon(order.status)}
@@ -176,22 +171,22 @@ const OrdersPage = () => {
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="card-body">
                   {/* Order Items */}
                   <div className="mb-4">
-                    <h4 className="font-medium text-gray-900 mb-3">المنتجات:</h4>
+                    <h4 className="font-medium text-gray-900 mb-3">{t('orders.items')}:</h4>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {order.items.map((item, index) => (
                         <div key={index} className="flex items-center p-3 bg-gray-50 rounded-lg">
                           <div className="flex-1">
                             <p className="font-medium text-gray-900">{item.name}</p>
                             <p className="text-sm text-gray-600">
-                              الكمية: {item.quantity} × {item.price} ر.س
+                              {t('orders.quantity')}: {item.quantity} × {item.price} {t('products.sar')}
                             </p>
                           </div>
                           <p className="font-semibold text-blue-600">
-                            {item.quantity * item.price} ر.س
+                            {item.quantity * item.price} {t('products.sar')}
                           </p>
                         </div>
                       ))}
@@ -200,13 +195,13 @@ const OrdersPage = () => {
 
                   {/* Delivery Address */}
                   <div className="mb-4">
-                    <h4 className="font-medium text-gray-900 mb-2">عنوان التوصيل:</h4>
+                    <h4 className="font-medium text-gray-900 mb-2">{t('orders.deliveryAddress')}:</h4>
                     <p className="text-gray-700 bg-gray-50 p-3 rounded-lg">
                       {order.delivery_address}
                     </p>
                     {order.delivery_notes && (
                       <div className="mt-2">
-                        <h5 className="font-medium text-gray-900 mb-1">ملاحظات:</h5>
+                        <h5 className="font-medium text-gray-900 mb-1">{t('orders.deliveryNotes')}:</h5>
                         <p className="text-gray-600 text-sm">{order.delivery_notes}</p>
                       </div>
                     )}
@@ -220,11 +215,11 @@ const OrdersPage = () => {
                         <>
                           <button className="btn-secondary text-sm flex items-center">
                             <EyeIcon className="h-4 w-4 ml-1" />
-                            تفاصيل
+                            {t('orders.details')}
                           </button>
                           <button className="btn-secondary text-sm flex items-center">
                             <ChatBubbleLeftRightIcon className="h-4 w-4 ml-1" />
-                            تواصل مع المورد
+                            {t('orders.contactSupplier')}
                           </button>
                         </>
                       )}
@@ -244,11 +239,11 @@ const OrdersPage = () => {
                                 getStatusIcon(getNextStatus(order.status))
                               )}
                               <span className="mr-1">
-                                {updatingStatus[order.id] ? 'جاري التحديث...' : getNextStatusText(order.status)}
+                                {updatingStatus[order.id] ? t('orders.updating') : getNextStatusText(order.status)}
                               </span>
                             </button>
                           )}
-                          
+
                           {order.status === 'pending' && (
                             <button
                               onClick={() => updateOrderStatus(order.id, 'cancelled')}
@@ -256,13 +251,13 @@ const OrdersPage = () => {
                               className="btn-danger text-sm flex items-center"
                             >
                               <XCircleIcon className="h-4 w-4 ml-1" />
-                              إلغاء الطلب
+                              {t('orders.cancelOrder')}
                             </button>
                           )}
-                          
+
                           <button className="btn-secondary text-sm flex items-center">
                             <ChatBubbleLeftRightIcon className="h-4 w-4 ml-1" />
-                            تواصل مع العميل
+                            {t('orders.contactCustomer')}
                           </button>
                         </>
                       )}
@@ -270,7 +265,7 @@ const OrdersPage = () => {
 
                     {/* Order Timeline */}
                     <div className="text-sm text-gray-500">
-                      آخر تحديث: {new Date(order.updated_at).toLocaleString('ar-SA')}
+                      {t('orders.lastUpdate')}: {new Date(order.updated_at).toLocaleString('ar-SA')}
                     </div>
                   </div>
                 </div>
@@ -282,17 +277,17 @@ const OrdersPage = () => {
           <div className="text-center py-16">
             <ClipboardDocumentListIcon className="h-24 w-24 text-gray-400 mx-auto mb-6" />
             <h2 className="text-2xl font-bold text-gray-900 mb-4">
-              {user?.role === 'customer' ? 'لا توجد طلبات' : 'لا توجد طلبات واردة'}
+              {user?.role === 'customer' ? t('orders.empty') : t('orders.empty')}
             </h2>
             <p className="text-gray-600 mb-8">
-              {user?.role === 'customer' 
-                ? 'لم تقم بأي طلبات حتى الآن' 
-                : 'لم تتلق أي طلبات من العملاء حتى الآن'
+              {user?.role === 'customer'
+                ? t('orders.emptyCustomer')
+                : t('orders.emptySupplier')
               }
             </p>
             {user?.role === 'customer' && (
               <Link to="/products" className="btn-primary">
-                ابدأ التسوق
+                {t('orders.startShopping')}
               </Link>
             )}
           </div>

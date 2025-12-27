@@ -32,7 +32,7 @@ if [ ! -f "backend/.env" ]; then
     cat > backend/.env << 'ENVEOF'
 DEBUG=False
 SECRET_KEY=CHANGE-THIS-SECRET-KEY-IN-PRODUCTION-MUST-BE-RANDOM-AND-SECURE
-ALLOWED_HOSTS=78.47.223.71
+ALLOWED_HOSTS=34.166.88.245
 POSTGRES_DB=diwani_db
 POSTGRES_USER=diwani_user
 POSTGRES_PASSWORD=CHANGE-THIS-DATABASE-PASSWORD
@@ -116,6 +116,7 @@ echo ""
 docker-compose -f docker-compose.prod.yml ps
 echo ""
 echo "🌐 الروابط:"
-echo "   - API: http://78.47.223.71/api/"
-echo "   - Health: http://78.47.223.71/api/health/"
+echo "   - API: http://34.166.88.245/api/"
+echo "   - Health: http://34.166.88.245/api/health/"
+
 

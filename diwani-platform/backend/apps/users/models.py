@@ -98,6 +98,13 @@ class AddressType(models.TextChoices):
     """أنواع العناوين"""
     HOME = 'home', 'المنزل'
     WORK = 'work', 'العمل'
+    OTHER = 'other', 'أخرى'
+
+
+class VehicleCategory(models.TextChoices):
+    """تصنيفات المركبات والسائقين"""
+    LOGISTICS = 'logistics', 'نقل بضائع'
+    EQUIPMENT = 'equipment', 'معدات ثقيلة (تأجير)'
     OTHER = 'other', 'آخر'
 
 
@@ -467,6 +474,32 @@ class VendorProfile(models.Model):
         verbose_name='ملاحظات التحقق'
     )
 
+    # ✅ [PREMIUM REALISM] حقول الثقة والاحترافية
+    trust_score = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=0,
+        verbose_name='درجة الثقة (0-100)'
+    )
+    
+    class VerificationLevel(models.TextChoices):
+        BRONZE = 'bronze', 'برونزي'
+        SILVER = 'silver', 'فضي'
+        GOLD = 'gold', 'ذهبي'
+        PLATINUM = 'platinum', 'بلاتيني'
+
+    verification_level = models.CharField(
+        max_length=20,
+        choices=VerificationLevel.choices,
+        default=VerificationLevel.BRONZE,
+        verbose_name='مستوى التوثيق'
+    )
+    
+    years_of_experience = models.PositiveIntegerField(
+        default=0,
+        verbose_name='سنوات الخبرة'
+    )
+
     # المستندات
     commercial_register_doc = models.FileField(
         upload_to='vendor_docs/cr/%Y/%m/',
@@ -584,6 +617,38 @@ class DriverProfile(models.Model):
         max_length=30,
         blank=True,
         verbose_name='لون المركبة'
+    )
+    
+    # ✅ [NEW] تصنيف السائق والأسعار
+    category = models.CharField(
+        max_length=20,
+        choices=VehicleCategory.choices,
+        default=VehicleCategory.LOGISTICS,
+        verbose_name='تصنيف السائق/المعدة'
+    )
+    equipment_name = models.CharField(
+        max_length=100,
+        blank=True,
+        verbose_name='اسم المعدة (للآليات)'
+    )
+    hourly_rate = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        verbose_name='السعر بالساعة'
+    )
+    daily_rate = models.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        verbose_name='السعر باليوم'
+    )
+    max_load_kg = models.PositiveIntegerField(
+        null=True,
+        blank=True,
+        verbose_name='الحمولة القصوى (كجم)'
     )
     vehicle_image = models.ImageField(
         upload_to='driver_docs/vehicle/%Y/%m/',

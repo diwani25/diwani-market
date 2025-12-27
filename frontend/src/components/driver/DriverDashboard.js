@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
+import { useTranslation } from 'react-i18next';
 import axios from '../../config/axios/interceptors';
 import {
   TruckIcon,
@@ -17,6 +18,7 @@ import {
 } from '@heroicons/react/24/outline';
 
 const DriverDashboard = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -49,7 +51,8 @@ const DriverDashboard = () => {
       setIsOnline(statsResponse.data?.is_online || false);
     } catch (error) {
       console.error('Error fetching driver data:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل البيانات');
+      console.error('Error fetching driver data:', error);
+      toast.error(t('toast.error'), t('common.errorLoading'));
     } finally {
       setLoading(false);
     }
@@ -84,9 +87,10 @@ const DriverDashboard = () => {
         is_online: !isOnline
       });
       setIsOnline(!isOnline);
+      setIsOnline(!isOnline);
       toast.success(
-        isOnline ? 'أنت الآن غير متصل' : 'أنت الآن متصل',
-        isOnline ? 'لن تستقبل طلبات توصيل جديدة' : 'يمكنك استقبال طلبات توصيل'
+        isOnline ? t('dashboard.driver.status.offlineToast') : t('dashboard.driver.status.onlineToast'),
+        isOnline ? t('dashboard.driver.status.offlineToastDesc') : t('dashboard.driver.status.onlineToastDesc')
       );
 
       // تحديث الموقع فوراً عند الاتصال
@@ -95,7 +99,8 @@ const DriverDashboard = () => {
       }
     } catch (error) {
       console.error('Error updating online status:', error);
-      toast.error('خطأ', 'حدث خطأ في تحديث الحالة');
+      console.error('Error updating online status:', error);
+      toast.error(t('toast.error'), t('common.errorUpdating'));
     } finally {
       setUpdatingStatus(false);
     }
@@ -113,24 +118,16 @@ const DriverDashboard = () => {
         )
       );
 
-      toast.success('تم التحديث', 'تم تحديث حالة التوصيل');
+      toast.success(t('success.updated'), t('success.statusUpdated'));
     } catch (error) {
       console.error('Error updating delivery status:', error);
-      toast.error('خطأ', 'حدث خطأ في تحديث الحالة');
+      console.error('Error updating delivery status:', error);
+      toast.error(t('toast.error'), t('common.errorUpdating'));
     }
   };
 
   const getStatusLabel = (status) => {
-    const labels = {
-      'assigned': 'تم التعيين',
-      'picked_up': 'تم الاستلام',
-      'in_transit': 'في الطريق',
-      'arrived': 'وصل الموقع',
-      'delivered': 'تم التوصيل',
-      'failed': 'فشل',
-      'cancelled': 'ملغي'
-    };
-    return labels[status] || status;
+    return t(`dashboard.driver.deliveryStatus.${status}`, status);
   };
 
   const getStatusColor = (status) => {
@@ -161,20 +158,19 @@ const DriverDashboard = () => {
         <div className="max-w-7xl mx-auto">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-2xl font-bold">مرحباً، {user?.full_name || 'سائق'}</h1>
+              <h1 className="text-2xl font-bold">{t('dashboard.driver.welcome', { name: user?.full_name || t('roles.driver') })}</h1>
               <p className="text-sm opacity-90">
-                {isOnline ? 'أنت متصل ويمكنك استقبال الطلبات' : 'أنت غير متصل'}
+                {isOnline ? t('dashboard.driver.status.onlineDesc') : t('dashboard.driver.status.offlineDesc')}
               </p>
             </div>
 
             <button
               onClick={toggleOnlineStatus}
               disabled={updatingStatus}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${
-                isOnline
+              className={`flex items-center gap-2 px-4 py-2 rounded-lg font-medium transition-colors ${isOnline
                   ? 'bg-white text-green-600 hover:bg-gray-100'
                   : 'bg-white text-gray-600 hover:bg-gray-100'
-              }`}
+                }`}
             >
               {updatingStatus ? (
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current"></div>
@@ -183,7 +179,7 @@ const DriverDashboard = () => {
               ) : (
                 <SignalSlashIcon className="h-5 w-5" />
               )}
-              {isOnline ? 'متصل' : 'غير متصل'}
+              {isOnline ? t('dashboard.driver.status.online') : t('dashboard.driver.status.offline')}
             </button>
           </div>
         </div>
@@ -195,7 +191,7 @@ const DriverDashboard = () => {
           <div className="bg-white rounded-xl shadow-sm p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">توصيلات اليوم</p>
+                <p className="text-sm text-gray-600">{t('dashboard.driver.stats.todayDeliveries')}</p>
                 <p className="text-2xl font-bold text-gray-900">
                   {stats?.today_deliveries || 0}
                 </p>
@@ -209,9 +205,9 @@ const DriverDashboard = () => {
           <div className="bg-white rounded-xl shadow-sm p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">أرباح اليوم</p>
+                <p className="text-sm text-gray-600">{t('dashboard.driver.stats.todayEarnings')}</p>
                 <p className="text-2xl font-bold text-green-600">
-                  {stats?.today_earnings || 0} ر.س
+                  {stats?.today_earnings || 0} {t('products.sar')}
                 </p>
               </div>
               <div className="bg-green-100 p-3 rounded-lg">
@@ -223,9 +219,9 @@ const DriverDashboard = () => {
           <div className="bg-white rounded-xl shadow-sm p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">المسافة</p>
+                <p className="text-sm text-gray-600">{t('dashboard.driver.stats.distance')}</p>
                 <p className="text-2xl font-bold text-gray-900">
-                  {stats?.today_distance || 0} كم
+                  {stats?.today_distance || 0} {t('common.km')}
                 </p>
               </div>
               <div className="bg-purple-100 p-3 rounded-lg">
@@ -237,7 +233,7 @@ const DriverDashboard = () => {
           <div className="bg-white rounded-xl shadow-sm p-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm text-gray-600">التقييم</p>
+                <p className="text-sm text-gray-600">{t('dashboard.driver.stats.rating')}</p>
                 <p className="text-2xl font-bold text-yellow-600">
                   {stats?.rating || '0.0'}
                 </p>
@@ -265,11 +261,11 @@ const DriverDashboard = () => {
                         {getStatusLabel(delivery.status)}
                       </span>
                       <h3 className="font-medium text-gray-900 mt-1">
-                        طلب #{delivery.order_number || delivery.id?.slice(0, 8)}
+                        {t('dashboard.customer.orderNumber', { number: delivery.order_number || delivery.id?.slice(0, 8) })}
                       </h3>
                     </div>
                     <p className="text-lg font-bold text-green-600">
-                      {delivery.driver_fee || 0} ر.س
+                      {delivery.driver_fee || 0} {t('products.sar')}
                     </p>
                   </div>
 
@@ -279,9 +275,9 @@ const DriverDashboard = () => {
                       <MapPinIcon className="h-4 w-4 text-blue-600" />
                     </div>
                     <div>
-                      <p className="text-xs text-gray-500">نقطة الاستلام</p>
+                      <p className="text-xs text-gray-500">{t('dashboard.driver.pickupPoint')}</p>
                       <p className="text-sm text-gray-900">
-                        {delivery.pickup_address || 'موقع المتجر'}
+                        {delivery.pickup_address}
                       </p>
                     </div>
                   </div>
@@ -292,9 +288,9 @@ const DriverDashboard = () => {
                       <MapPinIcon className="h-4 w-4 text-green-600" />
                     </div>
                     <div>
-                      <p className="text-xs text-gray-500">نقطة التسليم</p>
+                      <p className="text-xs text-gray-500">{t('dashboard.driver.deliveryPoint')}</p>
                       <p className="text-sm text-gray-900">
-                        {delivery.delivery_address || 'عنوان العميل'}
+                        {delivery.delivery_address}
                       </p>
                     </div>
                   </div>
@@ -306,7 +302,7 @@ const DriverDashboard = () => {
                         onClick={() => updateDeliveryStatus(delivery.id, 'picked_up')}
                         className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-blue-700 transition-colors"
                       >
-                        تم الاستلام
+                        {t('dashboard.driver.actions.pickedUp')}
                       </button>
                     )}
 
@@ -315,7 +311,7 @@ const DriverDashboard = () => {
                         onClick={() => updateDeliveryStatus(delivery.id, 'in_transit')}
                         className="flex-1 bg-purple-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-purple-700 transition-colors"
                       >
-                        بدء التوصيل
+                        {t('dashboard.driver.actions.startDelivery')}
                       </button>
                     )}
 
@@ -324,7 +320,7 @@ const DriverDashboard = () => {
                         onClick={() => updateDeliveryStatus(delivery.id, 'arrived')}
                         className="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-green-700 transition-colors"
                       >
-                        وصلت للموقع
+                        {t('dashboard.driver.actions.arrived')}
                       </button>
                     )}
 
@@ -333,7 +329,7 @@ const DriverDashboard = () => {
                         to={`/driver/delivery/${delivery.id}/complete`}
                         className="flex-1 bg-green-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-green-700 transition-colors text-center"
                       >
-                        إتمام التوصيل
+                        {t('dashboard.driver.actions.completeDelivery')}
                       </Link>
                     )}
 
@@ -363,11 +359,11 @@ const DriverDashboard = () => {
           ) : (
             <div className="p-8 text-center">
               <TruckIcon className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-500 mb-2">لا توجد توصيلات نشطة</p>
+              <p className="text-gray-500 mb-2">{t('dashboard.driver.noActiveDeliveries')}</p>
               <p className="text-sm text-gray-400">
                 {isOnline
-                  ? 'ستصلك إشعارات عند توفر طلبات جديدة'
-                  : 'قم بتفعيل الاتصال لاستقبال الطلبات'}
+                  ? t('dashboard.driver.waitingForOrders')
+                  : t('dashboard.driver.enableOnline')}
               </p>
             </div>
           )}
@@ -380,8 +376,8 @@ const DriverDashboard = () => {
             className="bg-white rounded-xl shadow-sm p-4 flex items-center justify-between hover:shadow-md transition-shadow"
           >
             <div>
-              <p className="font-medium text-gray-900">سجل التوصيلات</p>
-              <p className="text-sm text-gray-500">عرض التوصيلات السابقة</p>
+              <p className="font-medium text-gray-900">{t('dashboard.driver.actions.history')}</p>
+              <p className="text-sm text-gray-500">{t('dashboard.driver.actions.historyDesc')}</p>
             </div>
             <ChevronLeftIcon className="h-5 w-5 text-gray-400" />
           </Link>
@@ -391,8 +387,8 @@ const DriverDashboard = () => {
             className="bg-white rounded-xl shadow-sm p-4 flex items-center justify-between hover:shadow-md transition-shadow"
           >
             <div>
-              <p className="font-medium text-gray-900">الأرباح</p>
-              <p className="text-sm text-gray-500">تفاصيل الأرباح والتحويلات</p>
+              <p className="font-medium text-gray-900">{t('dashboard.driver.actions.earnings')}</p>
+              <p className="text-sm text-gray-500">{t('dashboard.driver.actions.earningsDesc')}</p>
             </div>
             <ChevronLeftIcon className="h-5 w-5 text-gray-400" />
           </Link>

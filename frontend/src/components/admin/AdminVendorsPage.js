@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
+import { useTranslation } from 'react-i18next';
 import axios from '../../config/axios/interceptors';
 import {
   BuildingStorefrontIcon,
@@ -16,6 +17,7 @@ import {
 } from '@heroicons/react/24/outline';
 
 const AdminVendorsPage = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -59,7 +61,8 @@ const AdminVendorsPage = () => {
       }));
     } catch (error) {
       console.error('Error fetching vendors:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل البائعين');
+      console.error('Error fetching vendors:', error);
+      toast.error(t('toast.error'), t('common.errorLoading'));
     } finally {
       setLoading(false);
     }
@@ -74,24 +77,24 @@ const AdminVendorsPage = () => {
   const verifyVendor = async (vendorId, isVerified) => {
     try {
       await axios.post(`/users/admin/vendors/${vendorId}/verify?is_verified=${isVerified}`);
-      toast.success('تم بنجاح', isVerified ? 'تم توثيق البائع' : 'تم رفض توثيق البائع');
+      toast.success(t('success.success'), isVerified ? t('success.verified') : t('success.unverified'));
       fetchVendors();
       setShowModal(false);
     } catch (error) {
       console.error('Error verifying vendor:', error);
-      toast.error('خطأ', 'حدث خطأ في عملية التوثيق');
+      toast.error(t('toast.error'), t('error.verificationError'));
     }
   };
 
   const updateVendorStatus = async (vendorId, newStatus) => {
     try {
       await axios.put(`/users/admin/vendors/${vendorId}/status?status=${newStatus}`);
-      toast.success('تم بنجاح', 'تم تحديث حالة البائع');
+      toast.success(t('success.success'), t('success.statusUpdated'));
       fetchVendors();
       setShowModal(false);
     } catch (error) {
       console.error('Error updating vendor status:', error);
-      toast.error('خطأ', 'حدث خطأ في تحديث الحالة');
+      toast.error(t('toast.error'), t('error.statusUpdateError'));
     }
   };
 
@@ -102,18 +105,12 @@ const AdminVendorsPage = () => {
       setShowModal(true);
     } catch (error) {
       console.error('Error fetching vendor details:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل بيانات البائع');
+      toast.error(t('toast.error'), t('common.errorLoading'));
     }
   };
 
   const getStatusLabel = (status) => {
-    const labels = {
-      'active': 'نشط',
-      'pending': 'قيد الانتظار',
-      'suspended': 'موقوف',
-      'banned': 'محظور'
-    };
-    return labels[status] || status;
+    return t(`common.accountStatus.${status}`, status);
   };
 
   const getStatusColor = (status) => {
@@ -136,14 +133,17 @@ const AdminVendorsPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-8">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-green-600 to-teal-600 px-4 py-6 text-white">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-2xl font-bold flex items-center">
-            <BuildingStorefrontIcon className="h-7 w-7 ml-2" />
-            إدارة البائعين
-          </h1>
-          <p className="text-sm opacity-90 mt-1">عرض وإدارة جميع البائعين والموردين</p>
+      {/* Header - Premium Design */}
+      <div className="relative bg-[#0f172a] overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-emerald-600/20 to-teal-600/20 z-0"></div>
+        <div className="relative z-10 max-w-7xl mx-auto px-6 py-12">
+          <div className="flex items-center gap-4 mb-2">
+            <div className="h-12 w-12 rounded-2xl bg-emerald-500/20 flex items-center justify-center">
+              <BuildingStorefrontIcon className="h-7 w-7 text-emerald-400" />
+            </div>
+            <h1 className="text-4xl font-black text-white tracking-tight">{t('dashboard.admin.vendors.title')}</h1>
+          </div>
+          <p className="text-emerald-200/70 font-medium">{t('dashboard.admin.vendors.subtitle')}</p>
         </div>
       </div>
 
@@ -155,7 +155,7 @@ const AdminVendorsPage = () => {
               <MagnifyingGlassIcon className="h-5 w-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="البحث باسم الشركة أو الهاتف..."
+                placeholder={t('dashboard.admin.vendors.filters.searchPlaceholder')}
                 value={filters.search}
                 onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
                 className="input-field pr-10"
@@ -167,11 +167,11 @@ const AdminVendorsPage = () => {
               onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
               className="input-field"
             >
-              <option value="">جميع الحالات</option>
-              <option value="active">نشط</option>
-              <option value="pending">قيد الانتظار</option>
-              <option value="suspended">موقوف</option>
-              <option value="banned">محظور</option>
+              <option value="">{t('dashboard.admin.vendors.filters.allStatuses')}</option>
+              <option value="active">{t('common.accountStatus.active')}</option>
+              <option value="pending">{t('common.accountStatus.pending')}</option>
+              <option value="suspended">{t('common.accountStatus.suspended')}</option>
+              <option value="banned">{t('common.accountStatus.banned')}</option>
             </select>
 
             <select
@@ -179,41 +179,41 @@ const AdminVendorsPage = () => {
               onChange={(e) => setFilters(prev => ({ ...prev, is_verified: e.target.value }))}
               className="input-field"
             >
-              <option value="">جميع حالات التوثيق</option>
-              <option value="true">موثق</option>
-              <option value="false">غير موثق</option>
+              <option value="">{t('dashboard.admin.vendors.filters.allVerification')}</option>
+              <option value="true">{t('dashboard.admin.vendors.filters.verified')}</option>
+              <option value="false">{t('dashboard.admin.vendors.filters.unverified')}</option>
             </select>
 
             <button type="submit" className="btn-primary flex items-center justify-center">
               <FunnelIcon className="h-5 w-5 ml-2" />
-              تصفية
+              {t('dashboard.admin.vendors.filters.filter')}
             </button>
           </form>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white rounded-xl shadow-sm p-4 text-center">
-            <p className="text-2xl font-bold text-gray-900">{pagination.total}</p>
-            <p className="text-sm text-gray-600">إجمالي البائعين</p>
+        {/* Stats - Redesigned */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8 -mt-8 relative z-20">
+          <div className="bg-white rounded-2xl shadow-sm p-6 border border-gray-100">
+            <p className="text-3xl font-black text-slate-900 mb-1">{pagination.total}</p>
+            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">{t('dashboard.admin.vendors.stats.totalVendors')}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm p-4 text-center">
-            <p className="text-2xl font-bold text-green-600">
+          <div className="bg-white rounded-2xl shadow-sm p-6 border border-gray-100">
+            <p className="text-3xl font-black text-emerald-600 mb-1">
               {vendors.filter(v => v.is_verified).length}
             </p>
-            <p className="text-sm text-gray-600">موثق</p>
+            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">{t('dashboard.admin.vendors.stats.verifiedAccounts')}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm p-4 text-center">
-            <p className="text-2xl font-bold text-yellow-600">
+          <div className="bg-white rounded-2xl shadow-sm p-6 border border-gray-100">
+            <p className="text-3xl font-black text-amber-500 mb-1">
               {vendors.filter(v => !v.is_verified && v.status === 'pending').length}
             </p>
-            <p className="text-sm text-gray-600">بانتظار التوثيق</p>
+            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">{t('dashboard.admin.vendors.stats.pendingVerification')}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm p-4 text-center">
-            <p className="text-2xl font-bold text-blue-600">
+          <div className="bg-white rounded-2xl shadow-sm p-6 border border-gray-100">
+            <p className="text-3xl font-black text-blue-600 mb-1">
               {vendors.filter(v => v.status === 'active').length}
             </p>
-            <p className="text-sm text-gray-600">نشط</p>
+            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">{t('dashboard.admin.vendors.stats.activeStores')}</p>
           </div>
         </div>
 
@@ -224,22 +224,22 @@ const AdminVendorsPage = () => {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    الشركة
+                    {t('dashboard.admin.vendors.table.company')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    المالك
+                    {t('dashboard.admin.vendors.table.owner')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    السجل التجاري
+                    {t('dashboard.admin.vendors.table.cr')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    التوثيق
+                    {t('dashboard.admin.vendors.table.verification')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    الحالة
+                    {t('dashboard.admin.vendors.table.status')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    الإجراءات
+                    {t('dashboard.admin.vendors.table.actions')}
                   </th>
                 </tr>
               </thead>
@@ -268,12 +268,12 @@ const AdminVendorsPage = () => {
                       {vendor.is_verified ? (
                         <span className="flex items-center text-green-600">
                           <ShieldCheckIcon className="h-5 w-5 ml-1" />
-                          موثق
+                          {t('dashboard.admin.vendors.modal.verified')}
                         </span>
                       ) : (
                         <span className="flex items-center text-yellow-600">
                           <ClockIcon className="h-5 w-5 ml-1" />
-                          غير موثق
+                          {t('dashboard.admin.vendors.modal.unverified')}
                         </span>
                       )}
                     </td>
@@ -287,7 +287,7 @@ const AdminVendorsPage = () => {
                         <button
                           onClick={() => viewVendorDetails(vendor.id)}
                           className="text-blue-600 hover:text-blue-900"
-                          title="عرض التفاصيل"
+                          title={t('dashboard.admin.vendors.actions.details')}
                         >
                           <EyeIcon className="h-5 w-5" />
                         </button>
@@ -295,7 +295,7 @@ const AdminVendorsPage = () => {
                           <button
                             onClick={() => verifyVendor(vendor.id, true)}
                             className="text-green-600 hover:text-green-900"
-                            title="توثيق"
+                            title={t('dashboard.admin.vendors.actions.verify')}
                           >
                             <CheckCircleIcon className="h-5 w-5" />
                           </button>
@@ -304,7 +304,7 @@ const AdminVendorsPage = () => {
                           <button
                             onClick={() => updateVendorStatus(vendor.id, 'suspended')}
                             className="text-orange-600 hover:text-orange-900"
-                            title="إيقاف"
+                            title={t('dashboard.admin.vendors.actions.suspend')}
                           >
                             <XCircleIcon className="h-5 w-5" />
                           </button>
@@ -312,7 +312,7 @@ const AdminVendorsPage = () => {
                           <button
                             onClick={() => updateVendorStatus(vendor.id, 'active')}
                             className="text-green-600 hover:text-green-900"
-                            title="تفعيل"
+                            title={t('dashboard.admin.vendors.actions.activate')}
                           >
                             <CheckCircleIcon className="h-5 w-5" />
                           </button>
@@ -329,7 +329,8 @@ const AdminVendorsPage = () => {
           {vendors.length === 0 && !loading && (
             <div className="text-center py-12">
               <BuildingStorefrontIcon className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-500">لا يوجد بائعين</p>
+              <BuildingStorefrontIcon className="h-16 w-16 text-gray-400 mx-auto mb-4" />
+              <p className="text-gray-500">{t('dashboard.supplier.products.noProducts')}</p>
             </div>
           )}
 
@@ -338,12 +339,12 @@ const AdminVendorsPage = () => {
             <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200">
               <div className="flex-1 flex justify-between items-center">
                 <p className="text-sm text-gray-700">
-                  عرض <span className="font-medium">{((pagination.page - 1) * pagination.per_page) + 1}</span>
-                  {' '}-{' '}
+                  {t('common.pagination.showing')} <span className="font-medium">{((pagination.page - 1) * pagination.per_page) + 1}</span>
+                  {' '}-{t('common.pagination.to')}{' '}
                   <span className="font-medium">
                     {Math.min(pagination.page * pagination.per_page, pagination.total)}
                   </span>
-                  {' '}من{' '}
+                  {' '}{t('common.pagination.of')}{' '}
                   <span className="font-medium">{pagination.total}</span>
                 </p>
                 <div className="flex gap-2">
@@ -366,104 +367,104 @@ const AdminVendorsPage = () => {
             </div>
           )}
         </div>
-      </div>
 
-      {/* Vendor Details Modal */}
-      {showModal && selectedVendor && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-xl max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
-            <div className="p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">تفاصيل البائع</h2>
+        {/* Vendor Details Modal */}
+        {showModal && selectedVendor && (
+          <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div className="bg-white rounded-xl max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
+              <div className="p-6">
+                <h2 className="text-xl font-bold text-gray-900 mb-4">{t('dashboard.admin.vendors.modal.title')}</h2>
 
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-sm text-gray-500">اسم الشركة</label>
-                    <p className="font-medium">{selectedVendor.company_name}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm text-gray-500">اسم الشركة (إنجليزي)</label>
-                    <p className="font-medium">{selectedVendor.company_name_en || '-'}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm text-gray-500">السجل التجاري</label>
-                    <p className="font-medium">{selectedVendor.commercial_register || '-'}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm text-gray-500">الرقم الضريبي</label>
-                    <p className="font-medium">{selectedVendor.tax_number || '-'}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm text-gray-500">نوع النشاط</label>
-                    <p className="font-medium">{selectedVendor.business_type || '-'}</p>
-                  </div>
-                  <div>
-                    <label className="text-sm text-gray-500">حالة التوثيق</label>
-                    {selectedVendor.is_verified ? (
-                      <p className="text-green-600 font-medium flex items-center">
-                        <ShieldCheckIcon className="h-5 w-5 ml-1" />
-                        موثق
-                      </p>
-                    ) : (
-                      <p className="text-yellow-600 font-medium">غير موثق</p>
-                    )}
-                  </div>
-                </div>
-
-                <div className="border-t pt-4">
-                  <h3 className="font-semibold mb-2">معلومات المالك</h3>
+                <div className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="text-sm text-gray-500">الاسم</label>
-                      <p className="font-medium">{selectedVendor.user?.full_name}</p>
+                      <label className="text-sm text-gray-500">{t('dashboard.admin.vendors.modal.companyName')}</label>
+                      <p className="font-medium">{selectedVendor.company_name}</p>
                     </div>
                     <div>
-                      <label className="text-sm text-gray-500">الهاتف</label>
-                      <p className="font-medium">{selectedVendor.user?.phone_number}</p>
+                      <label className="text-sm text-gray-500">{t('dashboard.admin.vendors.modal.companyNameEn')}</label>
+                      <p className="font-medium">{selectedVendor.company_name_en || '-'}</p>
                     </div>
                     <div>
-                      <label className="text-sm text-gray-500">البريد</label>
-                      <p className="font-medium">{selectedVendor.user?.email || '-'}</p>
+                      <label className="text-sm text-gray-500">{t('dashboard.admin.vendors.modal.cr')}</label>
+                      <p className="font-medium">{selectedVendor.commercial_register || '-'}</p>
                     </div>
                     <div>
-                      <label className="text-sm text-gray-500">تاريخ التسجيل</label>
-                      <p className="font-medium">
-                        {new Date(selectedVendor.user?.created_at).toLocaleDateString('ar-SA')}
-                      </p>
+                      <label className="text-sm text-gray-500">{t('dashboard.admin.vendors.modal.taxNumber')}</label>
+                      <p className="font-medium">{selectedVendor.tax_number || '-'}</p>
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-500">{t('dashboard.admin.vendors.modal.businessType')}</label>
+                      <p className="font-medium">{selectedVendor.business_type || '-'}</p>
+                    </div>
+                    <div>
+                      <label className="text-sm text-gray-500">{t('dashboard.admin.vendors.modal.verificationStatus')}</label>
+                      {selectedVendor.is_verified ? (
+                        <p className="text-green-600 font-medium flex items-center">
+                          <ShieldCheckIcon className="h-5 w-5 ml-1" />
+                          {t('dashboard.admin.vendors.modal.verified')}
+                        </p>
+                      ) : (
+                        <p className="text-yellow-600 font-medium">{t('dashboard.admin.vendors.modal.unverified')}</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="border-t pt-4">
+                    <h3 className="font-semibold mb-2">{t('dashboard.admin.vendors.modal.ownerInfo')}</h3>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-sm text-gray-500">{t('dashboard.admin.vendors.modal.name')}</label>
+                        <p className="font-medium">{selectedVendor.user?.full_name}</p>
+                      </div>
+                      <div>
+                        <label className="text-sm text-gray-500">{t('dashboard.admin.vendors.modal.phone')}</label>
+                        <p className="font-medium">{selectedVendor.user?.phone_number}</p>
+                      </div>
+                      <div>
+                        <label className="text-sm text-gray-500">{t('dashboard.admin.vendors.modal.email')}</label>
+                        <p className="font-medium">{selectedVendor.user?.email || '-'}</p>
+                      </div>
+                      <div>
+                        <label className="text-sm text-gray-500">{t('dashboard.admin.vendors.modal.registeredDate')}</label>
+                        <p className="font-medium">
+                          {new Date(selectedVendor.user?.created_at).toLocaleDateString(t('common.dateLocale') || 'ar-SA')}
+                        </p>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="flex gap-3 mt-6">
-                {!selectedVendor.is_verified && (
+                <div className="flex gap-3 mt-6">
+                  {!selectedVendor.is_verified && (
+                    <button
+                      onClick={() => verifyVendor(selectedVendor.id, true)}
+                      className="btn-primary flex-1 bg-green-600 hover:bg-green-700"
+                    >
+                      <ShieldCheckIcon className="h-5 w-5 ml-2 inline" />
+                      {t('dashboard.admin.vendors.actions.verifyVendor')}
+                    </button>
+                  )}
+                  {selectedVendor.is_verified && (
+                    <button
+                      onClick={() => verifyVendor(selectedVendor.id, false)}
+                      className="btn-secondary flex-1 text-orange-600"
+                    >
+                      {t('dashboard.admin.vendors.actions.unverify')}
+                    </button>
+                  )}
                   <button
-                    onClick={() => verifyVendor(selectedVendor.id, true)}
-                    className="btn-primary flex-1 bg-green-600 hover:bg-green-700"
+                    onClick={() => setShowModal(false)}
+                    className="btn-secondary flex-1"
                   >
-                    <ShieldCheckIcon className="h-5 w-5 ml-2 inline" />
-                    توثيق البائع
+                    {t('dashboard.admin.vendors.actions.close')}
                   </button>
-                )}
-                {selectedVendor.is_verified && (
-                  <button
-                    onClick={() => verifyVendor(selectedVendor.id, false)}
-                    className="btn-secondary flex-1 text-orange-600"
-                  >
-                    إلغاء التوثيق
-                  </button>
-                )}
-                <button
-                  onClick={() => setShowModal(false)}
-                  className="btn-secondary flex-1"
-                >
-                  إغلاق
-                </button>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 };

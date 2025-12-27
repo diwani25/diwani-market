@@ -61,6 +61,7 @@ class DeliveryChannel(models.TextChoices):
     PUSH = 'push', 'Push Notification'
     SMS = 'sms', 'رسالة نصية'
     EMAIL = 'email', 'بريد إلكتروني'
+    WHATSAPP = 'whatsapp', 'واتساب'
     IN_APP = 'in_app', 'داخل التطبيق'
 
 

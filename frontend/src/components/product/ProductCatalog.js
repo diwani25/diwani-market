@@ -1,28 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
 import axios from '../../config/axios/interceptors';
 import {
   MagnifyingGlassIcon,
   FunnelIcon,
-  BuildingStorefrontIcon,
   StarIcon,
-  ShoppingCartIcon,
-  AdjustmentsHorizontalIcon
+  ShoppingCartIcon
 } from '@heroicons/react/24/outline';
+import { getLocalizedName, getLocalizedShortDescription } from '../../utils/i18nContent';
+import DiwaniSmartImage from '../ui/DiwaniSmartImage';
 
 const ProductCatalog = () => {
+  const { t, i18n } = useTranslation();
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
-  
+
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  
+
   // Filter states
   const [filters, setFilters] = useState({
     search: searchParams.get('search') || '',
@@ -33,7 +35,7 @@ const ProductCatalog = () => {
     skip: 0,
     limit: 20
   });
-  
+
   const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
@@ -90,7 +92,7 @@ const ProductCatalog = () => {
       setHasMore(productsList.length === filters.limit);
     } catch (error) {
       console.error('Error fetching products:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل المنتجات');
+      toast.error(t('toast.error'), t('products.errorLoadingProducts'));
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -116,12 +118,12 @@ const ProductCatalog = () => {
 
   const addToCart = async (productId) => {
     if (!isAuthenticated) {
-      toast.error('تسجيل الدخول مطلوب', 'يجب تسجيل الدخول لإضافة المنتجات للسلة');
+      toast.error(t('products.loginRequired'), t('products.loginToAddCart'));
       return;
     }
 
     if (user?.role !== 'customer') {
-      toast.error('غير مسموح', 'يمكن للعملاء فقط إضافة المنتجات للسلة');
+      toast.error(t('products.customersOnly'), t('products.customersOnlyDesc'));
       return;
     }
 
@@ -132,10 +134,10 @@ const ProductCatalog = () => {
           quantity: 1
         }
       });
-      toast.success('تم بنجاح', 'تم إضافة المنتج للسلة');
+      toast.success(t('toast.success'), t('products.addedToCart'));
     } catch (error) {
       console.error('Error adding to cart:', error);
-      toast.error('خطأ', 'حدث خطأ في إضافة المنتج للسلة');
+      toast.error(t('toast.error'), t('products.errorLoadingProducts'));
     }
   };
 
@@ -157,22 +159,22 @@ const ProductCatalog = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">كتالوج المنتجات</h1>
-          
+          <h1 className="text-3xl font-bold text-gray-900 mb-4">{t('products.catalog')}</h1>
+
           {/* Search Bar */}
           <form onSubmit={handleSearch} className="flex gap-4 mb-6">
             <div className="flex-1 relative">
               <MagnifyingGlassIcon className="h-5 w-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="ابحث عن المنتجات..."
+                placeholder={t('products.search')}
                 value={filters.search}
                 onChange={(e) => handleFilterChange('search', e.target.value)}
                 className="input-field pr-10"
               />
             </div>
             <button type="submit" className="btn-primary">
-              بحث
+              {t('common.search')}
             </button>
             <button
               type="button"
@@ -180,7 +182,7 @@ const ProductCatalog = () => {
               className="btn-secondary flex items-center"
             >
               <FunnelIcon className="h-5 w-5 ml-2" />
-              فلترة
+              {t('products.filter')}
             </button>
           </form>
 
@@ -192,14 +194,14 @@ const ProductCatalog = () => {
                   {/* Category Filter */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      الفئة
+                      {t('products.category')}
                     </label>
                     <select
                       value={filters.category}
                       onChange={(e) => handleFilterChange('category', e.target.value)}
                       className="input-field"
                     >
-                      <option value="">جميع الفئات</option>
+                      <option value="">{t('products.allCategories')}</option>
                       {categories.map((category) => (
                         <option key={category.id} value={category.id}>
                           {category.name}
@@ -211,7 +213,7 @@ const ProductCatalog = () => {
                   {/* Price Range */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      السعر الأدنى
+                      {t('products.minPrice')}
                     </label>
                     <input
                       type="number"
@@ -224,7 +226,7 @@ const ProductCatalog = () => {
 
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      السعر الأعلى
+                      {t('products.maxPrice')}
                     </label>
                     <input
                       type="number"
@@ -238,14 +240,14 @@ const ProductCatalog = () => {
                   {/* City Filter */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      المدينة
+                      {t('products.city')}
                     </label>
                     <select
                       value={filters.city}
                       onChange={(e) => handleFilterChange('city', e.target.value)}
                       className="input-field"
                     >
-                      <option value="">جميع المدن</option>
+                      <option value="">{t('products.allCities')}</option>
                       {saudiCities.map((city) => (
                         <option key={city} value={city}>
                           {city}
@@ -271,13 +273,13 @@ const ProductCatalog = () => {
                     }}
                     className="btn-secondary"
                   >
-                    مسح الفلاتر
+                    {t('products.resetFilters')}
                   </button>
                   <button
                     onClick={() => fetchProducts(true)}
                     className="btn-primary"
                   >
-                    تطبيق الفلاتر
+                    {t('products.applyFilters')}
                   </button>
                 </div>
               </div>
@@ -293,41 +295,34 @@ const ProductCatalog = () => {
                 <div key={product.id} className="product-card bg-white rounded-2xl shadow-lg overflow-hidden">
                   <Link to={`/products/${product.id}`}>
                     <div className="aspect-w-1 aspect-h-1 bg-gray-200">
-                      {product.images && product.images.length > 0 ? (
-                        <img
-                          src={product.images[0]}
-                          alt={product.name}
-                          className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      ) : (
-                        <div className="w-full h-48 bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
-                          <BuildingStorefrontIcon className="h-16 w-16 text-gray-400" />
-                        </div>
-                      )}
+                      <DiwaniSmartImage
+                        src={product.image}
+                        alt={getLocalizedName(product, i18n.language)}
+                        category={product.category}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
                     </div>
                   </Link>
-                  
+
                   <div className="p-6">
-                    <Link to={`/products/${product.id}`}>
-                      <h3 className="font-semibold text-gray-900 mb-2 hover:text-blue-600 transition-colors">
-                        {product.name}
+                    <Link to={`/products/${product.id}`} className="block">
+                      <h3 className="text-lg font-semibold text-gray-900 mb-1 hover:text-blue-600">
+                        {getLocalizedName(product, i18n.language)}
                       </h3>
                     </Link>
-                    
-                    <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-                      {product.description}
+                    <p className="text-gray-500 text-sm mb-3">
+                      {getLocalizedShortDescription(product, i18n.language) || product.category}
                     </p>
-                    
+
                     <div className="flex items-center mb-4">
                       <div className="flex items-center">
                         {[...Array(5)].map((_, i) => (
                           <StarIcon
                             key={i}
-                            className={`h-4 w-4 ${
-                              i < Math.floor(product.rating)
-                                ? 'text-yellow-400 fill-current'
-                                : 'text-gray-300'
-                            }`}
+                            className={`h-4 w-4 ${i < Math.floor(product.rating)
+                              ? 'text-yellow-400 fill-current'
+                              : 'text-gray-300'
+                              }`}
                           />
                         ))}
                       </div>
@@ -335,28 +330,28 @@ const ProductCatalog = () => {
                         ({product.total_reviews})
                       </span>
                     </div>
-                    
+
                     <div className="flex justify-between items-center mb-4">
                       <div>
                         <span className="text-2xl font-bold text-blue-600">
-                          {product.price} ر.س
+                          {product.price} {t('products.sar')}
                         </span>
                         <span className="text-sm text-gray-500">
                           /{product.unit}
                         </span>
                       </div>
                       <span className="text-sm text-gray-500">
-                        متوفر: {product.available_quantity}
+                        {t('products.available')}: {product.available_quantity}
                       </span>
                     </div>
-                    
+
                     {isAuthenticated && user?.role === 'customer' && (
                       <button
                         onClick={() => addToCart(product.id)}
                         className="w-full btn-primary flex items-center justify-center"
                       >
                         <ShoppingCartIcon className="h-5 w-5 ml-2" />
-                        إضافة للسلة
+                        {t('products.addToCart')}
                       </button>
                     )}
                   </div>
@@ -375,10 +370,10 @@ const ProductCatalog = () => {
                   {loadingMore ? (
                     <div className="flex items-center">
                       <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-600 ml-2"></div>
-                      جاري التحميل...
+                      {t('common.loading')}
                     </div>
                   ) : (
-                    'تحميل المزيد'
+                    t('products.loadMore')
                   )}
                 </button>
               </div>
@@ -387,8 +382,8 @@ const ProductCatalog = () => {
         ) : (
           <div className="text-center py-16">
             <BuildingStorefrontIcon className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">لا توجد منتجات</h3>
-            <p className="text-gray-600 mb-6">لم يتم العثور على منتجات تطابق معايير البحث</p>
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('products.noProducts')}</h3>
+            <p className="text-gray-600 mb-6">{t('products.noProductsDesc')}</p>
             <button
               onClick={() => {
                 setFilters({
@@ -404,7 +399,7 @@ const ProductCatalog = () => {
               }}
               className="btn-primary"
             >
-              مسح الفلاتر
+              {t('products.resetFilters')}
             </button>
           </div>
         )}

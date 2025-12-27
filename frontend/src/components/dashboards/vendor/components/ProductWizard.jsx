@@ -11,6 +11,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useToast } from '../../../ui/toast';
+import { useTranslation } from 'react-i18next';
 import axios from '../../../../config/axios/interceptors';
 import {
   MagnifyingGlassIcon,
@@ -24,84 +25,87 @@ import {
 } from '@heroicons/react/24/outline';
 
 const ProductWizard = ({ onComplete, onCancel }) => {
+  const { t } = useTranslation();
   const { toast } = useToast();
-  
+
   // حالة المعالج
   const [step, setStep] = useState(1); // 1: الطريقة, 2: الكتالوج, 3: القوالب, 4: التفاصيل
   const [method, setMethod] = useState(null); // 'catalog', 'template', 'ocr', 'clone'
-  
+
   // بيانات المنتج
   const [productData, setProductData] = useState({
     name: '',
+    name_en: '',
     price: '',
     stock_quantity: '',
     description: '',
+    description_en: '',
     category_id: '',
     attributes: {},
   });
-  
+
   // بيانات الكتالوج
   const [masterProducts, setMasterProducts] = useState([]);
   const [selectedMasterProduct, setSelectedMasterProduct] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(false);
-  
+
   // بيانات القوالب
   const [categories, setCategories] = useState([]);
   const [categoryAttributes, setCategoryAttributes] = useState([]);
-  
+
   // =============================================
   // الخطوة 1: اختيار الطريقة
   // =============================================
-  
+
   const methods = [
     {
       id: 'catalog',
-      title: 'من الكتالوج الموحد',
-      description: 'اختر منتج قياسي من الكتالوج (أسرع طريقة)',
+      title: t('dashboard.supplier.wizards.methods.catalog'),
+      description: t('dashboard.supplier.wizards.methods.catalogDesc'),
       icon: SparklesIcon,
       color: 'blue',
     },
     {
       id: 'template',
-      title: 'باستخدام القوالب',
-      description: 'استخدم القوالب الديناميكية للفئة',
+      title: t('dashboard.supplier.wizards.methods.template'),
+      description: t('dashboard.supplier.wizards.methods.templateDesc'),
       icon: DocumentDuplicateIcon,
       color: 'purple',
     },
     {
       id: 'ocr',
-      title: 'تصوير المنتج',
-      description: 'صور المنتج واستخرج المواصفات تلقائياً (قريباً)',
+      title: t('dashboard.supplier.wizards.methods.ocr'),
+      description: t('dashboard.supplier.wizards.methods.ocrDesc'),
       icon: PhotoIcon,
       color: 'green',
       disabled: true,
     },
     {
       id: 'clone',
-      title: 'نسخ منتج موجود',
-      description: 'انسخ منتج موجود وعدّل المقاسات',
+      title: t('dashboard.supplier.wizards.methods.clone'),
+      description: t('dashboard.supplier.wizards.methods.cloneDesc'),
       icon: DocumentDuplicateIcon,
       color: 'yellow',
     },
   ];
-  
+
   // =============================================
   // الخطوة 2: البحث في الكتالوج
   // =============================================
-  
+
   useEffect(() => {
     if (method === 'catalog' && step === 2) {
       searchMasterProducts();
     }
   }, [method, step, searchQuery]);
-  
+
   const searchMasterProducts = async () => {
     if (!searchQuery.trim()) {
       setMasterProducts([]);
       return;
     }
-    
+
     setLoading(true);
     try {
       const response = await axios.get('/products/master-products/search', {
@@ -118,39 +122,39 @@ const ProductWizard = ({ onComplete, onCancel }) => {
       setLoading(false);
     }
   };
-  
+
   const handleSelectMasterProduct = async (masterProduct) => {
     setSelectedMasterProduct(masterProduct);
-    
+
     // جلب تفاصيل المنتج القياسي
     try {
       const response = await axios.get(`/products/master-products/${masterProduct.id}`);
       const details = response.data;
-      
+
       setProductData(prev => ({
         ...prev,
         name: details.name,
         description: details.description || '',
         category_id: details.category.id,
       }));
-      
+
       setStep(3); // الانتقال لخطوة التفاصيل
     } catch (error) {
       console.error('Error fetching master product details:', error);
       toast.error('خطأ', 'حدث خطأ في جلب تفاصيل المنتج');
     }
   };
-  
+
   // =============================================
   // الخطوة 2: القوالب الديناميكية
   // =============================================
-  
+
   useEffect(() => {
     if (method === 'template') {
       fetchCategories();
     }
   }, [method]);
-  
+
   const fetchCategories = async () => {
     try {
       const response = await axios.get('/products/categories');
@@ -159,10 +163,10 @@ const ProductWizard = ({ onComplete, onCancel }) => {
       console.error('Error fetching categories:', error);
     }
   };
-  
+
   const handleCategorySelect = async (categoryId) => {
     setProductData(prev => ({ ...prev, category_id: categoryId }));
-    
+
     // جلب السمات الديناميكية للفئة
     try {
       const response = await axios.get(`/products/categories/${categoryId}/attributes`);
@@ -173,7 +177,7 @@ const ProductWizard = ({ onComplete, onCancel }) => {
       toast.error('خطأ', 'حدث خطأ في جلب السمات');
     }
   };
-  
+
   const handleAttributeChange = (attributeId, value) => {
     setProductData(prev => ({
       ...prev,
@@ -183,50 +187,54 @@ const ProductWizard = ({ onComplete, onCancel }) => {
       },
     }));
   };
-  
+
   // =============================================
   // الخطوة 3: التفاصيل النهائية
   // =============================================
-  
+
   const handleSubmit = async () => {
     if (!productData.name || !productData.price) {
       toast.error('خطأ', 'يرجى إدخال الاسم والسعر');
       return;
     }
-    
+
     setLoading(true);
     try {
       let response;
-      
+
       if (method === 'catalog' && selectedMasterProduct) {
         // إنشاء المنتج ثم ربطه بالمنتج القياسي
         const createResponse = await axios.post('/products/vendor/products', {
           name: productData.name,
+          name_en: productData.name_en,
           price: parseFloat(productData.price),
           stock_quantity: parseFloat(productData.stock_quantity) || 0,
           description: productData.description,
+          description_en: productData.description_en,
           category_id: productData.category_id,
         });
-        
+
         // ربط المنتج بالمنتج القياسي
         await axios.post(`/products/vendor/products/${createResponse.data.id}/link-master`, {
           master_product_id: selectedMasterProduct.id,
           auto_sync: true,
         });
-        
+
         response = createResponse;
       } else if (method === 'template') {
         // إنشاء المنتج من السمات
         response = await axios.post('/products/vendor/products/create-from-attributes', {
           category_id: productData.category_id,
           name: productData.name,
+          name_en: productData.name_en,
+          description: productData.description,
+          description_en: productData.description_en,
           price: parseFloat(productData.price),
           attributes: productData.attributes,
           stock_quantity: parseFloat(productData.stock_quantity) || 0,
-          description: productData.description,
         });
       }
-      
+
       toast.success('تم بنجاح', 'تم إنشاء المنتج بنجاح');
       onComplete?.(response.data);
     } catch (error) {
@@ -236,19 +244,19 @@ const ProductWizard = ({ onComplete, onCancel }) => {
       setLoading(false);
     }
   };
-  
+
   // =============================================
   // Render
   // =============================================
-  
+
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center">
           <div>
-            <h2 className="text-2xl font-bold text-gray-900">إضافة منتج جديد</h2>
-            <p className="text-sm text-gray-600 mt-1">اختر الطريقة المناسبة لك</p>
+            <h2 className="text-2xl font-bold text-gray-900">{t('dashboard.supplier.wizards.addProduct')}</h2>
+            <p className="text-sm text-gray-600 mt-1">{t('dashboard.supplier.wizards.subtitle')}</p>
           </div>
           <button
             onClick={onCancel}
@@ -257,7 +265,7 @@ const ProductWizard = ({ onComplete, onCancel }) => {
             <XMarkIcon className="h-6 w-6 text-gray-500" />
           </button>
         </div>
-        
+
         {/* Content */}
         <div className="p-6">
           {/* Progress Steps */}
@@ -265,25 +273,23 @@ const ProductWizard = ({ onComplete, onCancel }) => {
             {[1, 2, 3, 4].map((s) => (
               <React.Fragment key={s}>
                 <div
-                  className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold ${
-                    s <= step
+                  className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold ${s <= step
                       ? 'bg-blue-600 text-white'
                       : 'bg-gray-200 text-gray-500'
-                  }`}
+                    }`}
                 >
                   {s < step ? <CheckCircleIcon className="h-6 w-6" /> : s}
                 </div>
                 {s < 4 && (
                   <div
-                    className={`h-1 w-20 ${
-                      s < step ? 'bg-blue-600' : 'bg-gray-200'
-                    }`}
+                    className={`h-1 w-20 ${s < step ? 'bg-blue-600' : 'bg-gray-200'
+                      }`}
                   />
                 )}
               </React.Fragment>
             ))}
           </div>
-          
+
           {/* Step 1: Choose Method */}
           {step === 1 && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -301,11 +307,10 @@ const ProductWizard = ({ onComplete, onCancel }) => {
                       setStep(2);
                     }}
                     disabled={m.disabled}
-                    className={`p-6 rounded-xl border-2 transition-all text-right ${
-                      m.disabled
+                    className={`p-6 rounded-xl border-2 transition-all text-right ${m.disabled
                         ? 'border-gray-200 bg-gray-50 opacity-50 cursor-not-allowed'
                         : `border-${m.color}-200 hover:border-${m.color}-400 hover:shadow-lg`
-                    }`}
+                      }`}
                   >
                     <div className="flex items-start gap-4">
                       <div className={`bg-${m.color}-100 p-3 rounded-lg`}>
@@ -321,7 +326,7 @@ const ProductWizard = ({ onComplete, onCancel }) => {
               })}
             </div>
           )}
-          
+
           {/* Step 2: Master Catalog Search */}
           {step === 2 && method === 'catalog' && (
             <div>
@@ -331,16 +336,16 @@ const ProductWizard = ({ onComplete, onCancel }) => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="ابحث عن منتج (مثال: بلك، أسمنت، حديد...)"
+                  placeholder={t('dashboard.supplier.wizards.search.placeholder')}
                   className="w-full pr-10 pl-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   autoFocus
                 />
               </div>
-              
+
               {loading ? (
                 <div className="text-center py-12">
                   <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-                  <p className="mt-4 text-gray-600">جاري البحث...</p>
+                  <p className="mt-4 text-gray-600">{t('dashboard.supplier.wizards.search.loading')}</p>
                 </div>
               ) : masterProducts.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-96 overflow-y-auto">
@@ -385,7 +390,7 @@ const ProductWizard = ({ onComplete, onCancel }) => {
               )}
             </div>
           )}
-          
+
           {/* Step 2: Template - Category Selection */}
           {step === 2 && method === 'template' && (
             <div>
@@ -403,11 +408,11 @@ const ProductWizard = ({ onComplete, onCancel }) => {
               </div>
             </div>
           )}
-          
+
           {/* Step 3: Attributes (Template Method) */}
           {step === 3 && method === 'template' && categoryAttributes.length > 0 && (
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-6">املأ المواصفات</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-6">{t('dashboard.supplier.wizards.fields.attributes')}</h3>
               <div className="space-y-6">
                 {categoryAttributes.map((attr) => (
                   <div key={attr.id}>
@@ -415,18 +420,17 @@ const ProductWizard = ({ onComplete, onCancel }) => {
                       {attr.name}
                       {attr.is_required && <span className="text-red-500 mr-1">*</span>}
                     </label>
-                    
+
                     {attr.type === 'select' && attr.templates.length > 0 ? (
                       <div className="flex flex-wrap gap-2">
                         {attr.templates.map((template) => (
                           <button
                             key={template.id}
                             onClick={() => handleAttributeChange(attr.id, template.value)}
-                            className={`px-4 py-2 rounded-lg border-2 transition-all ${
-                              productData.attributes[attr.id] === template.value
+                            className={`px-4 py-2 rounded-lg border-2 transition-all ${productData.attributes[attr.id] === template.value
                                 ? 'border-purple-500 bg-purple-50 text-purple-700'
                                 : 'border-gray-200 hover:border-purple-300'
-                            }`}
+                              }`}
                           >
                             {template.value}
                           </button>
@@ -454,27 +458,43 @@ const ProductWizard = ({ onComplete, onCancel }) => {
               </div>
             </div>
           )}
-          
+
           {/* Step 3: Final Details */}
           {step === 3 && (
             <div className="space-y-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  اسم المنتج <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  value={productData.name}
-                  onChange={(e) => setProductData(prev => ({ ...prev, name: e.target.value }))}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                  required
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {t('dashboard.supplier.wizards.fields.nameAr')} <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={productData.name}
+                    onChange={(e) => setProductData(prev => ({ ...prev, name: e.target.value }))}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    dir="rtl"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {t('dashboard.supplier.wizards.fields.nameEn')}
+                  </label>
+                  <input
+                    type="text"
+                    value={productData.name_en}
+                    onChange={(e) => setProductData(prev => ({ ...prev, name_en: e.target.value }))}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    dir="ltr"
+                    placeholder="Product Name (English)"
+                  />
+                </div>
               </div>
-              
+
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    السعر (ر.س) <span className="text-red-500">*</span>
+                    {t('dashboard.supplier.wizards.fields.price')} ({t('products.sar')}) <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="number"
@@ -485,10 +505,10 @@ const ProductWizard = ({ onComplete, onCancel }) => {
                     required
                   />
                 </div>
-                
+
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    الكمية المتوفرة
+                    {t('dashboard.supplier.wizards.fields.stock')}
                   </label>
                   <input
                     type="number"
@@ -498,22 +518,38 @@ const ProductWizard = ({ onComplete, onCancel }) => {
                   />
                 </div>
               </div>
-              
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  الوصف
-                </label>
-                <textarea
-                  value={productData.description}
-                  onChange={(e) => setProductData(prev => ({ ...prev, description: e.target.value }))}
-                  rows={4}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-                />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {t('dashboard.supplier.wizards.fields.descriptionAr')}
+                  </label>
+                  <textarea
+                    value={productData.description}
+                    onChange={(e) => setProductData(prev => ({ ...prev, description: e.target.value }))}
+                    rows={4}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    dir="rtl"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    {t('dashboard.supplier.wizards.fields.descriptionEn')}
+                  </label>
+                  <textarea
+                    value={productData.description_en}
+                    onChange={(e) => setProductData(prev => ({ ...prev, description_en: e.target.value }))}
+                    rows={4}
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    dir="ltr"
+                    placeholder="Product Description (English)"
+                  />
+                </div>
               </div>
             </div>
           )}
         </div>
-        
+
         {/* Footer */}
         <div className="sticky bottom-0 bg-white border-t border-gray-200 px-6 py-4 flex justify-between">
           <div className="flex gap-3">
@@ -523,17 +559,17 @@ const ProductWizard = ({ onComplete, onCancel }) => {
                 className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
               >
                 <ArrowRightIcon className="h-5 w-5" />
-                السابق
+                {t('dashboard.supplier.wizards.buttons.back')}
               </button>
             )}
           </div>
-          
+
           <div className="flex gap-3">
             <button
               onClick={onCancel}
               className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
             >
-              إلغاء
+              {t('dashboard.supplier.wizards.buttons.cancel')}
             </button>
             {step === 3 && (
               <button
@@ -544,11 +580,11 @@ const ProductWizard = ({ onComplete, onCancel }) => {
                 {loading ? (
                   <>
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                    جاري الحفظ...
+                    {t('dashboard.supplier.wizards.buttons.saving')}
                   </>
                 ) : (
                   <>
-                    حفظ المنتج
+                    {t('dashboard.supplier.wizards.buttons.save')}
                     <ArrowLeftIcon className="h-5 w-5" />
                   </>
                 )}

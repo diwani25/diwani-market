@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
 import axios from '../../config/axios/interceptors';
@@ -12,10 +13,11 @@ import {
 } from '@heroicons/react/24/outline';
 
 const CartPage = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
-  
+
   const [cartItems, setCartItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState({});
@@ -30,7 +32,7 @@ const CartPage = () => {
       setCartItems(response.data.items || []);
     } catch (error) {
       console.error('Error fetching cart:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل السلة');
+      toast.error(t('toast.error'), t('cart.errorLoading'));
     } finally {
       setLoading(false);
     }
@@ -43,7 +45,7 @@ const CartPage = () => {
     }
 
     setUpdating(prev => ({ ...prev, [itemId]: true }));
-    
+
     try {
       // Note: This would require an update cart endpoint in the backend
       // For now, we'll remove and re-add
@@ -51,12 +53,12 @@ const CartPage = () => {
       await axios.put(`/orders/cart/${itemId}`, null, {
         params: { quantity: newQuantity }
       });
-      
+
       await fetchCart();
-      toast.success('تم التحديث', 'تم تحديث كمية المنتج');
+      toast.success(t('success.updated'), t('cart.updated'));
     } catch (error) {
       console.error('Error updating quantity:', error);
-      toast.error('خطأ', 'حدث خطأ في تحديث الكمية');
+      toast.error(t('toast.error'), t('cart.errorUpdating'));
     } finally {
       setUpdating(prev => ({ ...prev, [itemId]: false }));
     }
@@ -66,10 +68,10 @@ const CartPage = () => {
     try {
       await axios.delete(`/orders/cart/${itemId}`);
       setCartItems(prev => prev.filter(item => item.cart_item.id !== itemId));
-      toast.success('تم الحذف', 'تم حذف المنتج من السلة');
+      toast.success(t('success.deleted'), t('cart.removed'));
     } catch (error) {
       console.error('Error removing item:', error);
-      toast.error('خطأ', 'حدث خطأ في حذف المنتج');
+      toast.error(t('toast.error'), t('cart.errorRemoving'));
     }
   };
 
@@ -79,7 +81,7 @@ const CartPage = () => {
 
   const proceedToCheckout = () => {
     if (cartItems.length === 0) {
-      toast.error('السلة فارغة', 'أضف منتجات للسلة أولاً');
+      toast.error(t('cart.emptyError'), t('cart.emptyErrorDesc'));
       return;
     }
     navigate('/checkout');
@@ -100,9 +102,9 @@ const CartPage = () => {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 flex items-center">
             <ShoppingCartIcon className="h-8 w-8 ml-3" />
-            سلة التسوق
+            {t('cart.title')}
           </h1>
-          <p className="text-gray-600 mt-2">راجع المنتجات قبل إكمال الطلب</p>
+          <p className="text-gray-600 mt-2">{t('cart.subtitle')}</p>
         </div>
 
         {cartItems.length > 0 ? (
@@ -112,7 +114,7 @@ const CartPage = () => {
               <div className="card">
                 <div className="card-header">
                   <h2 className="text-lg font-semibold text-gray-900">
-                    المنتجات ({cartItems.length})
+                    {t('cart.items')} ({cartItems.length})
                   </h2>
                 </div>
                 <div className="card-body">
@@ -154,7 +156,7 @@ const CartPage = () => {
                         <div className="flex items-center space-x-3 space-x-reverse mx-4">
                           <button
                             onClick={() => updateQuantity(
-                              item.cart_item.id, 
+                              item.cart_item.id,
                               item.cart_item.quantity - 1
                             )}
                             disabled={updating[item.cart_item.id]}
@@ -162,18 +164,18 @@ const CartPage = () => {
                           >
                             <MinusIcon className="h-4 w-4" />
                           </button>
-                          
+
                           <span className="w-12 text-center font-medium">
                             {item.cart_item.quantity}
                           </span>
-                          
+
                           <button
                             onClick={() => updateQuantity(
-                              item.cart_item.id, 
+                              item.cart_item.id,
                               item.cart_item.quantity + 1
                             )}
                             disabled={
-                              updating[item.cart_item.id] || 
+                              updating[item.cart_item.id] ||
                               item.cart_item.quantity >= item.product.available_quantity
                             }
                             className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center hover:bg-gray-100 transition-colors disabled:opacity-50"
@@ -206,30 +208,30 @@ const CartPage = () => {
             <div className="lg:col-span-1">
               <div className="card">
                 <div className="card-header">
-                  <h2 className="text-lg font-semibold text-gray-900">ملخص الطلب</h2>
+                  <h2 className="text-lg font-semibold text-gray-900">{t('cart.summary')}</h2>
                 </div>
                 <div className="card-body">
                   <div className="space-y-4">
                     <div className="flex justify-between">
-                      <span className="text-gray-600">المجموع الفرعي:</span>
-                      <span className="font-semibold">{getTotalPrice()} ر.س</span>
+                      <span className="text-gray-600">{t('cart.subtotal')}:</span>
+                      <span className="font-semibold">{getTotalPrice()} {t('products.sar')}</span>
                     </div>
-                    
+
                     <div className="flex justify-between">
-                      <span className="text-gray-600">الشحن:</span>
-                      <span className="font-semibold">يحدد لاحقاً</span>
+                      <span className="text-gray-600">{t('cart.shipping')}:</span>
+                      <span className="font-semibold">{t('cart.shippingTBD')}</span>
                     </div>
-                    
+
                     <div className="flex justify-between">
-                      <span className="text-gray-600">الضريبة:</span>
-                      <span className="font-semibold">يحدد لاحقاً</span>
+                      <span className="text-gray-600">{t('cart.tax')}:</span>
+                      <span className="font-semibold">{t('cart.taxTBD')}</span>
                     </div>
-                    
+
                     <hr className="border-gray-200" />
-                    
+
                     <div className="flex justify-between text-lg">
-                      <span className="font-bold">المجموع:</span>
-                      <span className="font-bold text-blue-600">{getTotalPrice()} ر.س</span>
+                      <span className="font-bold">{t('cart.total')}:</span>
+                      <span className="font-bold text-blue-600">{getTotalPrice()} {t('products.sar')}</span>
                     </div>
                   </div>
 
@@ -237,7 +239,7 @@ const CartPage = () => {
                     onClick={proceedToCheckout}
                     className="w-full btn-primary mt-6 flex items-center justify-center"
                   >
-                    متابعة للدفع
+                    {t('cart.proceedToCheckout')}
                     <ArrowRightIcon className="h-5 w-5 mr-2" />
                   </button>
 
@@ -245,7 +247,7 @@ const CartPage = () => {
                     to="/products"
                     className="w-full btn-secondary mt-3 text-center block"
                   >
-                    متابعة التسوق
+                    {t('cart.continueShopping')}
                   </Link>
                 </div>
               </div>
@@ -255,11 +257,11 @@ const CartPage = () => {
                 <div className="grid grid-cols-2 gap-4 text-sm text-gray-600">
                   <div className="flex items-center justify-center">
                     <ShoppingCartIcon className="h-5 w-5 ml-1 text-green-500" />
-                    دفع آمن
+                    {t('cart.securePayment')}
                   </div>
                   <div className="flex items-center justify-center">
                     <ArrowRightIcon className="h-5 w-5 ml-1 text-blue-500" />
-                    توصيل سريع
+                    {t('cart.fastDelivery')}
                   </div>
                 </div>
               </div>
@@ -269,10 +271,10 @@ const CartPage = () => {
           /* Empty Cart */
           <div className="text-center py-16">
             <ShoppingCartIcon className="h-24 w-24 text-gray-400 mx-auto mb-6" />
-            <h2 className="text-2xl font-bold text-gray-900 mb-4">سلة التسوق فارغة</h2>
-            <p className="text-gray-600 mb-8">ابدأ بإضافة منتجات إلى سلة التسوق</p>
+            <h2 className="text-2xl font-bold text-gray-900 mb-4">{t('cart.empty')}</h2>
+            <p className="text-gray-600 mb-8">{t('cart.emptyDesc')}</p>
             <Link to="/products" className="btn-primary">
-              تصفح المنتجات
+              {t('cart.browseProducts')}
             </Link>
           </div>
         )}

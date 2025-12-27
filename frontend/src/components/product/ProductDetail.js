@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
 import axios from '../../config/axios/interceptors';
@@ -13,12 +14,15 @@ import {
   ShieldCheckIcon
 } from '@heroicons/react/24/outline';
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
+import { getLocalizedName, getLocalizedDescription } from '../../utils/i18nContent';
+import DiwaniSmartImage from '../ui/DiwaniSmartImage';
 
 const ProductDetail = () => {
+  const { t, i18n } = useTranslation();
   const { id } = useParams();
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
-  
+
   const [product, setProduct] = useState(null);
   const [supplier, setSupplier] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -55,7 +59,7 @@ const ProductDetail = () => {
       }
     } catch (error) {
       console.error('Error fetching product detail:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل تفاصيل المنتج');
+      toast.error(t('toast.error'), t('products.errorLoadingProduct'));
     } finally {
       setLoading(false);
     }
@@ -63,22 +67,22 @@ const ProductDetail = () => {
 
   const addToCart = async () => {
     if (!isAuthenticated) {
-      toast.error('تسجيل الدخول مطلوب', 'يجب تسجيل الدخول لإضافة المنتجات للسلة');
+      toast.error(t('products.loginRequired'), t('products.loginToAddCart'));
       return;
     }
 
     if (user?.role !== 'customer') {
-      toast.error('غير مسموح', 'يمكن للعملاء فقط إضافة المنتجات للسلة');
+      toast.error(t('products.customersOnly'), t('products.customersOnlyDesc'));
       return;
     }
 
     if (quantity < product.minimum_order) {
-      toast.error('كمية غير صحيحة', `الحد الأدنى للطلب هو ${product.minimum_order}`);
+      toast.error(t('products.invalidQuantity'), `${t('products.minQuantityError')} ${product.minimum_order}`);
       return;
     }
 
     if (quantity > product.available_quantity) {
-      toast.error('كمية غير متوفرة', 'الكمية المطلوبة تتجاوز المتوفر في المخزون');
+      toast.error(t('products.invalidQuantity'), t('products.maxQuantityError'));
       return;
     }
 
@@ -89,16 +93,16 @@ const ProductDetail = () => {
           quantity: quantity
         }
       });
-      toast.success('تم بنجاح', 'تم إضافة المنتج للسلة');
+      toast.success(t('toast.success'), t('products.addedToCart'));
     } catch (error) {
       console.error('Error adding to cart:', error);
-      toast.error('خطأ', 'حدث خطأ في إضافة المنتج للسلة');
+      toast.error(t('toast.error'), t('products.errorLoadingProducts'));
     }
   };
 
   const startChat = async () => {
     if (!isAuthenticated) {
-      toast.error('تسجيل الدخول مطلوب', 'يجب تسجيل الدخول للتواصل مع الموردين');
+      toast.error(t('products.loginRequired'), t('products.loginToContact'));
       return;
     }
 
@@ -118,9 +122,9 @@ const ProductDetail = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">المنتج غير موجود</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">{t('products.productNotFound')}</h1>
           <Link to="/products" className="btn-primary">
-            العودة للمنتجات
+            {t('products.backToProducts')}
           </Link>
         </div>
       </div>
@@ -135,37 +139,32 @@ const ProductDetail = () => {
           <ol className="flex items-center space-x-2 space-x-reverse">
             <li>
               <Link to="/" className="text-gray-500 hover:text-gray-700">
-                الرئيسية
+                {t('products.home')}
               </Link>
             </li>
             <li className="text-gray-300">/</li>
             <li>
               <Link to="/products" className="text-gray-500 hover:text-gray-700">
-                المنتجات
+                {t('products.breadcrumbProducts')}
               </Link>
             </li>
             <li className="text-gray-300">/</li>
-            <li className="text-gray-900 font-medium">{product.name}</li>
+            <li className="text-gray-900 font-medium">{getLocalizedName(product, i18n.language)}</li>
           </ol>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12">
           {/* Product Images */}
           <div>
-            <div className="aspect-w-1 aspect-h-1 bg-gray-200 rounded-2xl overflow-hidden mb-4">
-              {product.images && product.images.length > 0 ? (
-                <img
-                  src={product.images[selectedImage]}
-                  alt={product.name}
-                  className="w-full h-96 object-cover"
-                />
-              ) : (
-                <div className="w-full h-96 bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
-                  <BuildingStorefrontIcon className="h-24 w-24 text-gray-400" />
-                </div>
-              )}
+            <div className="aspect-w-1 aspect-h-1 bg-gray-200 rounded-2xl overflow-hidden mb-4 h-96">
+              <DiwaniSmartImage
+                src={product.images && product.images[selectedImage]}
+                alt={getLocalizedName(product, i18n.language)}
+                category={product.category}
+                className="w-full h-full object-cover"
+              />
             </div>
-            
+
             {/* Image Thumbnails */}
             {product.images && product.images.length > 1 && (
               <div className="grid grid-cols-4 gap-4">
@@ -173,13 +172,13 @@ const ProductDetail = () => {
                   <button
                     key={index}
                     onClick={() => setSelectedImage(index)}
-                    className={`aspect-w-1 aspect-h-1 rounded-lg overflow-hidden border-2 ${
-                      selectedImage === index ? 'border-blue-500' : 'border-gray-200'
-                    }`}
+                    className={`aspect-w-1 aspect-h-1 rounded-lg overflow-hidden border-2 ${selectedImage === index ? 'border-blue-500' : 'border-gray-200'
+                      }`}
                   >
-                    <img
+                    <DiwaniSmartImage
                       src={image}
-                      alt={`${product.name} ${index + 1}`}
+                      alt={`${getLocalizedName(product, i18n.language)} ${index + 1}`}
+                      category={product.category}
                       className="w-full h-20 object-cover"
                     />
                   </button>
@@ -190,8 +189,8 @@ const ProductDetail = () => {
 
           {/* Product Info */}
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-4">{product.name}</h1>
-            
+            <h1 className="text-3xl font-bold text-gray-900 mb-4">{getLocalizedName(product, i18n.language)}</h1>
+
             {/* Rating */}
             <div className="flex items-center mb-6">
               <div className="flex items-center">
@@ -204,52 +203,60 @@ const ProductDetail = () => {
                 ))}
               </div>
               <span className="text-sm text-gray-600 mr-2">
-                ({product.total_reviews} تقييم)
+                ({product.total_reviews} {t('products.reviewsCount')})
               </span>
             </div>
 
             {/* Price */}
             <div className="mb-6">
-              <span className="text-4xl font-bold text-blue-600">{product.price} ر.س</span>
+              <span className="text-4xl font-bold text-blue-600">{product.price} {t('products.sar')}</span>
               <span className="text-lg text-gray-600 mr-2">/{product.unit}</span>
             </div>
 
             {/* Description */}
-            <div className="mb-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-3">الوصف</h3>
-              <p className="text-gray-700 leading-relaxed">{product.description}</p>
+            <div className="mb-8">
+              <h2 className="text-lg font-bold text-gray-900 mb-4">{t('products.description')}</h2>
+              <div className="prose prose-blue text-gray-600">
+                <p>{getLocalizedDescription(product, i18n.language)}</p>
+              </div>
             </div>
+            {/* Specifications Section - Prepared for AI Generated Data */}
+            <div className="mb-8 border-t border-gray-100 pt-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                <ShieldCheckIcon className="h-5 w-5 ml-2 text-blue-500" />
+                {t('products.technicalSpecs')}
+              </h3>
 
-            {/* Specifications */}
-            {product.specifications && Object.keys(product.specifications).length > 0 && (
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold text-gray-900 mb-3">المواصفات</h3>
-                <div className="space-y-2">
+              {product.specifications && Object.keys(product.specifications).length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-4">
                   {Object.entries(product.specifications).map(([key, value]) => (
-                    <div key={key} className="flex justify-between">
-                      <span className="text-gray-600">{key}:</span>
-                      <span className="text-gray-900 font-medium">{value}</span>
+                    <div key={key} className="flex justify-between items-center p-2 bg-gray-50 rounded">
+                      <span className="text-gray-600 text-sm">{key}</span>
+                      <span className="text-gray-900 font-medium text-sm">{value}</span>
                     </div>
                   ))}
                 </div>
-              </div>
-            )}
+              ) : (
+                <div className="bg-gray-50 rounded-lg p-4 text-center">
+                  <p className="text-sm text-gray-500">{t('products.noSpecsAvailable')}</p>
+                </div>
+              )}
+            </div>
 
             {/* Availability */}
             <div className="mb-6">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-600">المتوفر:</span>
-                <span className={`font-medium ${
-                  product.available_quantity > 0 ? 'text-green-600' : 'text-red-600'
-                }`}>
-                  {product.available_quantity > 0 
-                    ? `${product.available_quantity} ${product.unit}` 
-                    : 'غير متوفر'
+                <span className="text-gray-600">{t('products.available')}:</span>
+                <span className={`font-medium ${product.available_quantity > 0 ? 'text-green-600' : 'text-red-600'
+                  }`}>
+                  {product.available_quantity > 0
+                    ? `${product.available_quantity} ${product.unit}`
+                    : t('products.unavailable')
                   }
                 </span>
               </div>
               <div className="flex items-center justify-between text-sm mt-2">
-                <span className="text-gray-600">الحد الأدنى للطلب:</span>
+                <span className="text-gray-600">{t('products.minOrderFor')}:</span>
                 <span className="text-gray-900 font-medium">
                   {product.minimum_order} {product.unit}
                 </span>
@@ -260,7 +267,7 @@ const ProductDetail = () => {
             {isAuthenticated && user?.role === 'customer' && (
               <div className="mb-6">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  الكمية
+                  {t('products.quantity')}
                 </label>
                 <div className="flex items-center space-x-4 space-x-reverse mb-4">
                   <button
@@ -293,14 +300,14 @@ const ProductDetail = () => {
                     className="flex-1 btn-primary flex items-center justify-center"
                   >
                     <ShoppingCartIcon className="h-5 w-5 ml-2" />
-                    إضافة للسلة
+                    {t('products.addToCart')}
                   </button>
                   <button
                     onClick={startChat}
                     className="btn-secondary flex items-center justify-center"
                   >
                     <ChatBubbleLeftRightIcon className="h-5 w-5 ml-2" />
-                    تواصل
+                    {t('products.contact')}
                   </button>
                 </div>
               </div>
@@ -310,15 +317,15 @@ const ProductDetail = () => {
             <div className="grid grid-cols-3 gap-4 pt-6 border-t border-gray-200">
               <div className="text-center">
                 <ShieldCheckIcon className="h-8 w-8 text-green-500 mx-auto mb-2" />
-                <p className="text-xs text-gray-600">جودة مضمونة</p>
+                <p className="text-xs text-gray-600">{t('products.guaranteedQuality')}</p>
               </div>
               <div className="text-center">
                 <TruckIcon className="h-8 w-8 text-blue-500 mx-auto mb-2" />
-                <p className="text-xs text-gray-600">توصيل سريع</p>
+                <p className="text-xs text-gray-600">{t('products.fastDelivery')}</p>
               </div>
               <div className="text-center">
                 <ChatBubbleLeftRightIcon className="h-8 w-8 text-purple-500 mx-auto mb-2" />
-                <p className="text-xs text-gray-600">دعم فني</p>
+                <p className="text-xs text-gray-600">{t('products.technicalSupport')}</p>
               </div>
             </div>
           </div>
@@ -328,7 +335,7 @@ const ProductDetail = () => {
         {supplier && (
           <div className="card mb-12">
             <div className="card-header">
-              <h2 className="text-xl font-semibold text-gray-900">معلومات المورد</h2>
+              <h2 className="text-xl font-semibold text-gray-900">{t('products.supplierInfo')}</h2>
             </div>
             <div className="card-body">
               <div className="flex items-center justify-between">
@@ -349,7 +356,7 @@ const ProductDetail = () => {
                           )
                         ))}
                       </div>
-                      <span className="text-sm text-gray-600">({supplier.total_reviews} تقييم)</span>
+                      <span className="text-sm text-gray-600">({supplier.total_reviews} {t('products.reviewsCount')})</span>
                     </div>
                   </div>
                 </div>
@@ -358,7 +365,7 @@ const ProductDetail = () => {
                     to={`/suppliers/${supplier.id}`}
                     className="btn-secondary mb-2 block"
                   >
-                    عرض المتجر
+                    {t('products.viewStore')}
                   </Link>
                   {isAuthenticated && (
                     <button
@@ -366,7 +373,7 @@ const ProductDetail = () => {
                       className="btn-primary flex items-center"
                     >
                       <ChatBubbleLeftRightIcon className="h-4 w-4 ml-1" />
-                      تواصل
+                      {t('products.contact')}
                     </button>
                   )}
                 </div>
@@ -378,7 +385,7 @@ const ProductDetail = () => {
         {/* Reviews Section */}
         <div className="card">
           <div className="card-header">
-            <h2 className="text-xl font-semibold text-gray-900">التقييمات والمراجعات</h2>
+            <h2 className="text-xl font-semibold text-gray-900">{t('products.reviewsTitle')}</h2>
           </div>
           <div className="card-body">
             {reviews.length > 0 ? (
@@ -406,8 +413,8 @@ const ProductDetail = () => {
             ) : (
               <div className="text-center py-8">
                 <StarIcon className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                <p className="text-gray-500">لا توجد تقييمات حتى الآن</p>
-                <p className="text-sm text-gray-400">كن أول من يقيم هذا المنتج</p>
+                <p className="text-gray-500">{t('products.noReviews')}</p>
+                <p className="text-sm text-gray-400">{t('products.beFirstToReview')}</p>
               </div>
             )}
           </div>

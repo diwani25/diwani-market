@@ -570,6 +570,69 @@ def financial_summary(
     }
 
 
+@router.get('/vendor/revenue-chart', tags=['التقارير'])
+def vendor_revenue_chart(
+    request,
+    days: int = Query(7, ge=1, le=30),
+):
+    """بيانات الإيرادات للرسم البياني"""
+    from apps.stores.models import Store
+    from apps.orders.models import Order
+    from datetime import timedelta
+    from django.db.models.functions import TruncDate
+    
+    store = Store.objects.filter(owner=request.user).first()
+    if not store:
+        return {'items': [], 'total_revenue': 0, 'total_orders': 0}
+    
+    today = timezone.now().date()
+    start_date = today - timedelta(days=days - 1)
+    
+    # جلب الطلبات المكتملة مجمعة حسب اليوم
+    daily_data = Order.objects.filter(
+        vendor=store,
+        status__in=['completed', 'delivered'],
+        created_at__date__gte=start_date,
+    ).annotate(
+        day=TruncDate('created_at')
+    ).values('day').annotate(
+        revenue=Sum('total_price'),
+        orders=Count('id'),
+    ).order_by('day')
+    
+    # تحويل إلى dict للوصول السريع
+    data_dict = {item['day']: item for item in daily_data}
+    
+    # إنشاء قائمة بكل الأيام (حتى الأيام بدون مبيعات)
+    items = []
+    total_revenue = 0
+    total_orders = 0
+    
+    for i in range(days):
+        day = start_date + timedelta(days=i)
+        day_data = data_dict.get(day, {'revenue': 0, 'orders': 0})
+        
+        revenue = float(day_data.get('revenue') or 0)
+        orders = day_data.get('orders') or 0
+        
+        total_revenue += revenue
+        total_orders += orders
+        
+        items.append({
+            'date': day.strftime('%b %d'),
+            'label': day.strftime('%b %d'),
+            'revenue': revenue,
+            'orders': orders,
+            'products': 0,  # يمكن إضافتها لاحقاً
+        })
+    
+    return {
+        'items': items,
+        'total_revenue': total_revenue,
+        'total_orders': total_orders,
+    }
+
+
 @router.get('/reports/reconciliation', response=ReconciliationSummarySchema, tags=['التقارير'])
 def reconciliation_report(
     request,

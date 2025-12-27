@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../App';
-import { 
-  HomeIcon, 
-  BuildingStorefrontIcon, 
-  UserGroupIcon, 
-  ShoppingCartIcon, 
+import {
+  HomeIcon,
+  BuildingStorefrontIcon,
+  UserGroupIcon,
+  ShoppingCartIcon,
   ChatBubbleLeftRightIcon,
   Cog6ToothIcon,
   UserCircleIcon,
@@ -13,10 +13,14 @@ import {
   Bars3Icon,
   XMarkIcon,
   ClipboardDocumentListIcon,
-  DocumentTextIcon
+  DocumentTextIcon,
+  SparklesIcon
 } from '@heroicons/react/24/outline';
 
+import { useTranslation } from 'react-i18next';
+
 const Navigation = () => {
+  const { t, i18n } = useTranslation();
   const { isAuthenticated, user, logout } = useAuth();
   const navigate = useNavigate();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -27,36 +31,39 @@ const Navigation = () => {
     setIsMobileMenuOpen(false);
   };
 
-  const navItems = [
-    { name: 'الرئيسية', href: '/', icon: HomeIcon, public: true },
-    { name: 'المنتجات', href: '/products', icon: BuildingStorefrontIcon, public: true },
-    { name: 'الموردين', href: '/suppliers', icon: UserGroupIcon, public: true },
-  ];
+  const toggleLanguage = () => {
+    const newLang = i18n.language === 'ar' ? 'en' : 'ar';
+    i18n.changeLanguage(newLang);
+    document.dir = newLang === 'ar' ? 'rtl' : 'ltr';
+  };
 
-  const customerItems = [
-    { name: 'لوحة التحكم', href: '/customer/dashboard', icon: Cog6ToothIcon },
-    { name: 'السلة', href: '/cart', icon: ShoppingCartIcon },
-    { name: 'الطلبات', href: '/orders', icon: ClipboardDocumentListIcon },
-    { name: 'المناقصات', href: '/tenders/my', icon: DocumentTextIcon },
-    { name: 'المحادثات', href: '/chat', icon: ChatBubbleLeftRightIcon },
-  ];
+  const navItems = React.useMemo(() => [
+    { name: t('nav.home'), href: '/', icon: HomeIcon, public: true },
+    { name: t('nav.products'), href: '/products', icon: BuildingStorefrontIcon, public: true },
+    { name: t('nav.suppliers'), href: '/suppliers', icon: UserGroupIcon, public: true },
+  ], [t]);
 
-  const supplierItems = [
-    { name: 'لوحة التحكم', href: '/supplier/dashboard', icon: Cog6ToothIcon },
-    { name: 'الفرص التجارية', href: '/tenders/opportunities', icon: DocumentTextIcon },
-    { name: 'عروضي', href: '/tenders/my-proposals', icon: DocumentTextIcon },
-    { name: 'الطلبات', href: '/orders', icon: ClipboardDocumentListIcon },
-    { name: 'المحادثات', href: '/chat', icon: ChatBubbleLeftRightIcon },
-  ];
+  const customerItems = React.useMemo(() => [
+    { name: t('nav.dashboard'), href: '/customer/dashboard', icon: Cog6ToothIcon },
+    { name: t('nav.cart'), href: '/cart', icon: ShoppingCartIcon },
+    { name: t('nav.orders'), href: '/orders', icon: ClipboardDocumentListIcon },
+    { name: t('tenders.myTenders.title'), href: '/tenders/my', icon: DocumentTextIcon },
+  ], [t]);
+
+  const supplierItems = React.useMemo(() => [
+    { name: t('nav.dashboard'), href: '/supplier/dashboard', icon: Cog6ToothIcon },
+    { name: t('tenders.opportunities.title'), href: '/tenders/opportunities', icon: DocumentTextIcon },
+    { name: t('tenders.myProposals.title'), href: '/tenders/my-proposals', icon: DocumentTextIcon },
+    { name: t('nav.orders'), href: '/orders', icon: ClipboardDocumentListIcon },
+  ], [t]);
 
   const driverItems = [
-    { name: 'لوحة التحكم', href: '/driver/dashboard', icon: Cog6ToothIcon },
+    { name: t('nav.dashboard'), href: '/driver/dashboard', icon: Cog6ToothIcon },
     { name: 'سجل التوصيلات', href: '/driver/history', icon: ClipboardDocumentListIcon },
-    { name: 'المحادثات', href: '/chat', icon: ChatBubbleLeftRightIcon },
   ];
 
   const adminItems = [
-    { name: 'لوحة التحكم', href: '/admin/dashboard', icon: Cog6ToothIcon },
+    { name: t('nav.dashboard'), href: '/admin/dashboard', icon: Cog6ToothIcon },
     { name: 'المستخدمين', href: '/admin/users', icon: UserGroupIcon },
     { name: 'البائعين', href: '/admin/vendors', icon: BuildingStorefrontIcon },
     { name: 'الطلبات', href: '/admin/orders', icon: ClipboardDocumentListIcon },
@@ -72,31 +79,86 @@ const Navigation = () => {
   };
 
   return (
-    <nav className="bg-white shadow-lg border-b-2 border-blue-100">
+    <nav className="fixed top-0 w-full z-50 premium-glass-dark border-b border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          {/* Logo */}
-          <Link to="/" className="flex items-center space-x-2 space-x-reverse">
-            <div className="h-10 w-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
-              <BuildingStorefrontIcon className="h-6 w-6 text-white" />
+        <div className="flex justify-between items-center h-24">
+          {/* Logo with BETA badge */}
+          <Link to="/" className="flex items-center group relative gap-4">
+            <div className="relative">
+              <img
+                alt="ديواني"
+                className="h-12 sm:h-16 w-auto transform transition-all duration-700 group-hover:scale-110 drop-shadow-2xl"
+                src="/logo-vector.svg"
+              />
+              <span className="absolute -top-2 -left-3 bg-amber-500 text-[#0f172a] text-[10px] font-black px-2 py-0.5 rounded-full rotate-[-12deg] shadow-lg animate-pulse z-20">
+                BETA
+              </span>
             </div>
-            <div className="text-right">
-              <h1 className="text-xl font-bold text-gray-900">منصة البناء</h1>
-              <p className="text-xs text-gray-500">مواد البناء السعودية</p>
+            <div className="hidden sm:block px-3 py-1.5 border border-white/10 rounded-lg premium-glass-dark">
+              <span className="text-[10px] text-amber-400 font-bold uppercase tracking-widest whitespace-nowrap">
+                {t('nav.launch')}
+              </span>
             </div>
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8 space-x-reverse">
+          <div className="hidden md:flex items-center gap-2">
+            {/* Home Link */}
+            <Link to="/" className="nav-link-premium">
+              {t('nav.home')}
+            </Link>
+
+            {/* Solutions Dropdown */}
+            <div className="relative group px-4 py-6">
+              <button className="flex items-center gap-1 text-white/80 group-hover:text-[#E8C55A] transition-all font-bold text-sm uppercase tracking-wider">
+                الحلول
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-4 h-4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </button>
+              <div className="absolute top-full right-0 w-64 pt-2 scale-95 opacity-0 pointer-events-none group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300">
+                <div className="bg-[#0f172ae6] backdrop-blur-3xl border border-white/10 rounded-2xl p-3 shadow-2xl">
+                  <Link to="/tenders/opportunities" className="dropdown-item">{t('footer.solutions.tenders')}</Link>
+                  <Link to="/supplier/dashboard" className="dropdown-item">{t('footer.solutions.logistics')}</Link>
+                  <Link to="/cart" className="dropdown-item">{t('footer.solutions.payments')}</Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Industries Dropdown */}
+            <div className="relative group px-4 py-6">
+              <button className="flex items-center gap-1 text-white/80 group-hover:text-[#E8C55A] transition-all font-bold text-sm uppercase tracking-wider">
+                {t('nav.industries')}
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-4 h-4">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </button>
+              <div className="absolute top-full right-0 w-[480px] pt-2 scale-95 opacity-0 pointer-events-none group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300">
+                <div className="bg-[#0f172ae6] backdrop-blur-3xl border border-white/10 rounded-3xl p-6 shadow-2xl grid grid-cols-2 gap-4">
+                  <div>
+                    <h5 className="text-[10px] text-white/30 uppercase tracking-[0.2em] mb-3">{t('nav.industriesMain')}</h5>
+                    <Link to="/products?category=steel" className="dropdown-item">{t('footer.sectors.structural')}</Link>
+                    <Link to="/products?category=concrete" className="dropdown-item">{t('nav.products')}</Link>
+                  </div>
+                  <div>
+                    <h5 className="text-[10px] text-white/30 uppercase tracking-[0.2em] mb-3">{t('nav.finishing')}</h5>
+                    <Link to="/products?category=tiles" className="dropdown-item">{t('footer.sectors.finishing')}</Link>
+                    <Link to="/products?category=paint" className="dropdown-item">{t('footer.sectors.plumbing')}</Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+
             {/* Public Navigation Items */}
-            {navItems.filter(item => item.public || isAuthenticated).map((item) => (
+            {navItems.filter(item => item.public || isAuthenticated).slice(1).map((item) => (
               <Link
                 key={item.name}
                 to={item.href}
-                className="flex items-center space-x-2 space-x-reverse text-gray-700 hover:text-blue-600 transition-colors duration-200 px-3 py-2 rounded-lg hover:bg-blue-50"
+                className="nav-link-premium"
               >
-                <item.icon className="h-5 w-5" />
-                <span className="font-medium">{item.name}</span>
+                {item.name}
               </Link>
             ))}
 
@@ -112,21 +174,44 @@ const Navigation = () => {
               </Link>
             ))}
 
+            {/* AI Advisor - The Joker Position */}
+            <Link
+              to="/chat"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-[#0f172a] font-bold shadow-lg shadow-amber-500/20 hover:shadow-amber-500/40 transition-all duration-300 transform hover:-translate-y-0.5"
+            >
+              <SparklesIcon className="h-5 w-5 animate-pulse" />
+              <span>{t('nav.aiAdvisor')}</span>
+            </Link>
+
+            {/* Language Switcher & Divider */}
+            <div className="h-6 w-[1px] bg-white/20 mx-4"></div>
+
+            <button
+              onClick={toggleLanguage}
+              className="flex items-center gap-2 px-4 py-2 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-white transition-all duration-300 shadow-lg backdrop-blur-md group"
+              title={t('common.language', 'اللغة')}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="h-5 w-5 text-amber-500 group-hover:rotate-180 transition-transform duration-700">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1 1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" />
+              </svg>
+              <span className="text-sm font-bold tracking-wider">{i18n.language === 'ar' ? 'English' : 'العربية'}</span>
+            </button>
+
             {/* Auth Section */}
             {isAuthenticated ? (
               <div className="flex items-center space-x-4 space-x-reverse">
-                <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
+                <div className="flex items-center space-x-2 space-x-reverse text-white/90">
                   <UserCircleIcon className="h-6 w-6" />
                   <span className="font-medium">{user?.full_name}</span>
-                  <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
-                    {user?.role === 'customer' ? 'عميل' :
-                     user?.role === 'supplier' || user?.role === 'vendor' ? 'مورد' :
-                     user?.role === 'driver' ? 'سائق' : 'إدارة'}
+                  <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-1 rounded-full border border-amber-500/30">
+                    {user?.role === 'customer' ? t('nav.customer') :
+                      user?.role === 'supplier' || user?.role === 'vendor' ? t('nav.supplier') :
+                        user?.role === 'driver' ? 'Driver' : 'Admin'}
                   </span>
                 </div>
                 <button
                   onClick={handleLogout}
-                  className="flex items-center space-x-2 space-x-reverse text-red-600 hover:text-red-700 transition-colors duration-200 px-3 py-2 rounded-lg hover:bg-red-50"
+                  className="flex items-center space-x-2 space-x-reverse text-red-400 hover:text-red-300 transition-colors duration-200 px-3 py-2 rounded-lg hover:bg-red-500/10"
                 >
                   <ArrowRightOnRectangleIcon className="h-5 w-5" />
                   <span className="font-medium">تسجيل الخروج</span>
@@ -136,15 +221,15 @@ const Navigation = () => {
               <div className="flex items-center space-x-4 space-x-reverse">
                 <Link
                   to="/login"
-                  className="text-gray-700 hover:text-blue-600 font-medium transition-colors duration-200"
+                  className="text-white/80 hover:text-white font-medium transition-colors duration-200"
                 >
-                  تسجيل الدخول
+                  {t('nav.login')}
                 </Link>
                 <Link
                   to="/register"
-                  className="btn-primary text-sm"
+                  className="btn-accent text-sm px-6 py-3"
                 >
-                  إنشاء حساب
+                  {t('nav.register')}
                 </Link>
               </div>
             )}
@@ -168,14 +253,31 @@ const Navigation = () => {
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
           <div className="md:hidden">
-            <div className="px-2 pt-2 pb-3 space-y-1 bg-gray-50 rounded-lg mt-2">
+            <div className="px-4 pt-4 pb-6 space-y-2 premium-glass-dark border border-white/10 rounded-2xl mt-4 shadow-2xl backdrop-blur-3xl">
+              {/* Language Toggle Mobile */}
+              <button
+                onClick={() => {
+                  toggleLanguage();
+                  setIsMobileMenuOpen(false);
+                }}
+                className="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white mb-4 hover:bg-white/10 transition-all"
+              >
+                <span className="font-bold flex items-center gap-2">
+                  <GlobeAltIcon className="h-5 w-5 text-amber-500" />
+                  {t('common.language', 'اللغة')}
+                </span>
+                <span className="text-sm font-bold tracking-wider bg-white/10 px-2 py-1 rounded-lg">
+                  {i18n.language === 'ar' ? 'English' : 'العربية'}
+                </span>
+              </button>
+
               {/* Public Navigation Items */}
               {navItems.filter(item => item.public || isAuthenticated).map((item) => (
                 <Link
                   key={item.name}
                   to={item.href}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center space-x-3 space-x-reverse text-gray-700 hover:text-blue-600 hover:bg-white px-3 py-2 rounded-lg transition-colors duration-200"
+                  className="flex items-center space-x-3 space-x-reverse text-white/90 hover:text-amber-400 hover:bg-white/5 px-4 py-3 rounded-xl transition-all duration-200"
                 >
                   <item.icon className="h-5 w-5" />
                   <span className="font-medium">{item.name}</span>
@@ -188,7 +290,7 @@ const Navigation = () => {
                   key={item.name}
                   to={item.href}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center space-x-3 space-x-reverse text-gray-700 hover:text-blue-600 hover:bg-white px-3 py-2 rounded-lg transition-colors duration-200"
+                  className="flex items-center space-x-3 space-x-reverse text-white/90 hover:text-amber-400 hover:bg-white/5 px-4 py-3 rounded-xl transition-all duration-200"
                 >
                   <item.icon className="h-5 w-5" />
                   <span className="font-medium">{item.name}</span>
@@ -197,41 +299,41 @@ const Navigation = () => {
 
               {/* Auth Section */}
               {isAuthenticated ? (
-                <div className="border-t pt-4 mt-4">
-                  <div className="flex items-center space-x-3 space-x-reverse text-gray-700 px-3 py-2">
-                    <UserCircleIcon className="h-6 w-6" />
+                <div className="border-t border-white/10 pt-4 mt-4">
+                  <div className="flex items-center space-x-3 space-x-reverse text-white px-4 py-2">
+                    <UserCircleIcon className="h-8 w-8 text-amber-500" />
                     <div>
-                      <span className="font-medium block">{user?.full_name}</span>
-                      <span className="text-xs text-gray-500">
-                        {user?.role === 'customer' ? 'عميل' :
-                         user?.role === 'supplier' || user?.role === 'vendor' ? 'مورد' :
-                         user?.role === 'driver' ? 'سائق' : 'إدارة'}
+                      <span className="font-bold block text-lg">{user?.full_name}</span>
+                      <span className="text-xs text-white/60 uppercase tracking-wider font-bold">
+                        {user?.role === 'customer' ? t('roles.customer', 'عميل') :
+                          user?.role === 'supplier' || user?.role === 'vendor' ? t('roles.supplier', 'مورد') :
+                            user?.role === 'driver' ? t('roles.driver', 'سائق') : t('roles.admin', 'إدارة')}
                       </span>
                     </div>
                   </div>
                   <button
                     onClick={handleLogout}
-                    className="w-full flex items-center space-x-3 space-x-reverse text-red-600 hover:text-red-700 hover:bg-red-50 px-3 py-2 rounded-lg transition-colors duration-200 mt-2"
+                    className="w-full flex items-center space-x-3 space-x-reverse text-red-400 hover:text-red-300 hover:bg-red-500/10 px-4 py-3 rounded-xl transition-colors duration-200 mt-2"
                   >
                     <ArrowRightOnRectangleIcon className="h-5 w-5" />
-                    <span className="font-medium">تسجيل الخروج</span>
+                    <span className="font-medium">{t('nav.logout', 'تسجيل الخروج')}</span>
                   </button>
                 </div>
               ) : (
-                <div className="border-t pt-4 mt-4 space-y-2">
+                <div className="border-t border-white/10 pt-4 mt-4 space-y-3">
                   <Link
                     to="/login"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="block w-full text-center py-2 px-4 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors duration-200"
+                    className="block w-full text-center py-3 px-4 border border-white/20 rounded-xl text-white hover:bg-white/10 transition-all duration-200 font-bold"
                   >
-                    تسجيل الدخول
+                    {t('nav.login', 'تسجيل الدخول')}
                   </Link>
                   <Link
                     to="/register"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="block w-full text-center btn-primary"
+                    className="block w-full text-center btn-primary py-3 rounded-xl font-bold shadow-lg shadow-amber-500/20"
                   >
-                    إنشاء حساب
+                    {t('nav.register', 'إنشاء حساب')}
                   </Link>
                 </div>
               )}

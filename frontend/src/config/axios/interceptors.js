@@ -10,13 +10,23 @@
  */
 
 import axios from 'axios';
+import { toast } from '../../hooks/use-toast';
 
 // =============================================
 // Configuration
 // =============================================
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8000';
-const API = `${BACKEND_URL}/api/v1`;
+
+// Ensure we don't double-append /api/v1 if it's already in the ENV variable
+// Also remove trailing/leading slashes for safety
+const normalizeUrl = (url) => url.replace(/\/$/, '');
+const baseUrl = normalizeUrl(BACKEND_URL);
+const endpoint = '/api/v1';
+
+const API = baseUrl.endsWith(endpoint)
+  ? baseUrl
+  : `${baseUrl}${endpoint}`;
 
 // Configure axios defaults
 axios.defaults.baseURL = API;
@@ -121,7 +131,7 @@ axios.interceptors.response.use(
     if (error.response?.status === 429) {
       const retryAfter = error.response.headers['retry-after'] || 1;
       await delay(retryAfter * 1000);
-      
+
       if (!originalRequest._retry) {
         originalRequest._retry = true;
         return axios(originalRequest);
@@ -137,7 +147,7 @@ axios.interceptors.response.use(
       !originalRequest._retry
     ) {
       const retryCount = originalRequest._retryCount || 0;
-      
+
       if (retryCount < MAX_RETRY_ATTEMPTS) {
         originalRequest._retry = true;
         originalRequest._retryCount = retryCount + 1;
@@ -156,7 +166,7 @@ axios.interceptors.response.use(
     // =============================================
     if (!error.response && !originalRequest._retry) {
       const retryCount = originalRequest._retryCount || 0;
-      
+
       if (retryCount < MAX_RETRY_ATTEMPTS) {
         originalRequest._retry = true;
         originalRequest._retryCount = retryCount + 1;
@@ -179,6 +189,28 @@ axios.interceptors.response.use(
       status: error.response?.status,
       message: error.response?.data?.detail || error.message,
     });
+
+    // Toast notifications للمستخدم
+    const status = error.response?.status;
+    if (status === 404) {
+      toast({
+        title: 'غير موجود',
+        description: 'الصفحة أو البيانات المطلوبة غير موجودة',
+        variant: 'destructive',
+      });
+    } else if (status >= 500) {
+      toast({
+        title: 'خطأ في الخادم',
+        description: 'حدث خطأ فني، يرجى المحاولة لاحقاً',
+        variant: 'destructive',
+      });
+    } else if (!error.response) {
+      toast({
+        title: 'فشل الاتصال',
+        description: 'تحقق من اتصالك بالإنترنت',
+        variant: 'destructive',
+      });
+    }
 
     return Promise.reject(error);
   }

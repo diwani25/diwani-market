@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /driver/
+Disallow: /supplier/
+
+Sitemap: https://www.diwanico.com/sitemap.xml

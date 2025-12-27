@@ -33,13 +33,22 @@ from .analyzers import ARABIC_INDEX_SETTINGS
 def setup_elasticsearch_connection():
     """إعداد الاتصال بـ Elasticsearch"""
     es_config = getattr(settings, 'ELASTICSEARCH_DSL', {})
-    connections.create_connection(
+    hosts = es_config.get('hosts', ['http://localhost:9200'])
+    if isinstance(hosts, str):
+        hosts = [h.strip() for h in hosts.split(',') if h.strip()]
+
+    connection_kwargs = dict(
         alias='default',
-        hosts=es_config.get('hosts', ['http://localhost:9200']),
+        hosts=hosts,
         timeout=es_config.get('timeout', 30),
         retry_on_timeout=True,
         max_retries=3,
     )
+    http_auth = es_config.get('http_auth')
+    if http_auth:
+        connection_kwargs['http_auth'] = http_auth
+
+    connections.create_connection(**connection_kwargs)
 
 
 # ===================================

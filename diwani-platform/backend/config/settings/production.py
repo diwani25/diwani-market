@@ -76,7 +76,20 @@ def filter_sentry_transactions(event, hint):
 # Production Security Settings
 # ===================================
 DEBUG = False
-ALLOWED_HOSTS = env.list('ALLOWED_HOSTS', default=['78.47.223.71', 'www.diwani-ai.com', 'diwani-ai.com', 'localhost', '127.0.0.1', 'backend'])
+_default_hosts = [
+    '78.47.223.71',
+    '34.166.88.245',
+    'www.diwani-ai.com',
+    'diwani-ai.com',
+    'www.diwanico.com',
+    'diwanico.com',
+    'localhost',
+    '127.0.0.1',
+    'backend',
+    'nginx',
+]
+_env_hosts = env.list('ALLOWED_HOSTS', default=[])
+ALLOWED_HOSTS = sorted(set(_env_hosts + _default_hosts))
 
 # Security Headers
 SECURE_SSL_REDIRECT = True
@@ -86,6 +99,11 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_BROWSER_XSS_FILTER = True
+SECURE_REDIRECT_EXEMPT = [
+    r'^health/$',
+    r'^api/health/$',
+    r'^metrics$',
+]
 
 # Session Security
 SESSION_COOKIE_SECURE = True
@@ -99,14 +117,26 @@ CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = 'Lax'
 # CSRF_TRUSTED_ORIGINS: Build from ALLOWED_HOSTS
 # Handle both string (comma-separated) and list formats
-if isinstance(ALLOWED_HOSTS, str):
-    hosts_list = [h.strip() for h in ALLOWED_HOSTS.split(',') if h.strip()]
-else:
-    hosts_list = [h.strip() for h in ALLOWED_HOSTS if h.strip()]
+hosts_list = [h.strip() for h in ALLOWED_HOSTS if h.strip()]
 
 CSRF_TRUSTED_ORIGINS = [
-    f"https://{host}" for host in hosts_list
+    f"https://{host}" for host in hosts_list if not host.startswith(('127.0.0.1', 'localhost', 'backend', 'nginx'))
+] + [
+    f"http://{host}" for host in hosts_list if host.startswith(('127.0.0.1', 'localhost'))
+] + env.list('CSRF_TRUSTED_ORIGINS', default=[])
+
+# ===================================
+# CORS Settings (Production Override)
+# ===================================
+# Ensure production domains are included
+_production_cors_origins = [
+    'https://www.diwanico.com',
+    'https://diwanico.com',
+    'https://www.diwani-ai.com',
+    'https://diwani-ai.com',
 ]
+_env_cors_origins = env.list('CORS_ALLOWED_ORIGINS', default=[])
+CORS_ALLOWED_ORIGINS = sorted(set(_production_cors_origins + _env_cors_origins))
 
 # ===================================
 # Sentry Initialization
@@ -248,13 +278,19 @@ ELASTICSEARCH_DSL = {
 ELASTICSEARCH_DSL_AUTOSYNC = True
 ELASTICSEARCH_ENABLED = True
 
-# ===================================
 # Static & Media Files
-# ===================================
-# Use S3 in production
-USE_S3 = env.bool('USE_S3', default=False)
+USE_STORAGE = env('USE_STORAGE', default=None)
 
-if USE_S3:
+# Critical guard: ensure cloud storage is configured for production
+if not USE_STORAGE or USE_STORAGE not in ['s3', 'gcs']:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured(
+        "CRITICAL SECURITY ERROR: Production must use Cloud Storage (s3 or gcs). "
+        "Local filesystem storage is NOT permitted in production safe mode. "
+        "Please set USE_STORAGE='s3' or 'gcs' in your environment variables."
+    )
+
+if USE_STORAGE == 's3':
     # AWS S3 Settings
     AWS_ACCESS_KEY_ID = env('AWS_ACCESS_KEY_ID')
     AWS_SECRET_ACCESS_KEY = env('AWS_SECRET_ACCESS_KEY')
@@ -274,6 +310,23 @@ if USE_S3:
     # Media files
     DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
     MEDIA_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/media/' if AWS_S3_CUSTOM_DOMAIN else f'https://{AWS_STORAGE_BUCKET_NAME}.s3.amazonaws.com/media/'
+
+elif USE_STORAGE == 'gcs':
+    # Google Cloud Storage Settings
+    GS_BUCKET_NAME = env('GS_BUCKET_NAME')
+    GS_PROJECT_ID = env('GS_PROJECT_ID', default=None)
+    GS_CREDENTIALS = env('GOOGLE_APPLICATION_CREDENTIALS', default=None)
+    GS_DEFAULT_ACL = 'publicRead'
+    GS_FILE_OVERWRITE = False
+    
+    # Static files (usually keep local for performance unless CDN is needed)
+    STATIC_URL = '/static/'
+    STATIC_ROOT = BASE_DIR / 'static'
+    STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+    
+    # Media files
+    DEFAULT_FILE_STORAGE = 'storages.backends.gcloud.GoogleCloudStorage'
+    MEDIA_URL = f'https://storage.googleapis.com/{GS_BUCKET_NAME}/'
 else:
     STATIC_URL = '/static/'
     STATIC_ROOT = BASE_DIR / 'static'
@@ -290,7 +343,7 @@ EMAIL_PORT = env.int('EMAIL_PORT', default=587)
 EMAIL_USE_TLS = True
 EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='apikey')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
-DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='noreply@diwani.sa')
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='contact@diwanico.com')
 SERVER_EMAIL = DEFAULT_FROM_EMAIL
 
 # ===================================
@@ -406,9 +459,9 @@ RATE_LIMIT_CONFIG = {
 # ===================================
 # Admin Security
 # ===================================
-ADMINS = [
-    ('Diwani Admin', env('ADMIN_EMAIL', default='admin@diwani.sa')),
-]
+ADMIN_EMAILS = env.list('ADMIN_EMAILS', default=[env('ADMIN_EMAIL', default='contact@diwanico.com')])
+ADMINS = [('Diwani Admin', email) for email in ADMIN_EMAILS]
+MANAGERS = ADMINS
 
 # 2FA for Admin
 OTP_TOTP_ISSUER = 'Diwani Platform'

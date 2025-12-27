@@ -81,36 +81,21 @@ def handle_charge_captured(data: Dict[str, Any]) -> Dict[str, Any]:
     try:
         order = Order.objects.get(id=reference_id)
 
-        # ⚠️ CRITICAL: إذا كان الطلب من مناقصة (source='tender')
-        # يجب تحويل Proposal من AWAITING_PAYMENT إلى ACCEPTED
-        if order.source == 'tender' and order.is_parent:
-            # البحث عن Proposal المرتبط بهذا الطلب
-            from apps.tenders.models import TenderProposal, ProposalStatus
-            from apps.tenders.services import tender_service
-            
-            # البحث عن Proposal في حالة AWAITING_PAYMENT مرتبط بهذا الطلب
-            # (يمكن ربط Proposal بـ Order عبر metadata أو customer_notes)
+        # ✅ [FIX] تحديث المناقصة مباشرة عبر العلاقة (بدون تخمين)
+        # هذا يضمن تنفيذ "Award" للمناقصة الصحيحة فور تأكيد الدفع
+        if order.related_proposal:
             try:
-                # البحث عن Proposal من خلال customer و vendor
-                if order.child_orders.exists():
-                    child_order = order.child_orders.first()
-                    vendor = child_order.vendor
-                    
-                    # البحث عن Proposal في حالة AWAITING_PAYMENT لهذا المورد
-                    # (نفترض أن Proposal مرتبط بـ Order عبر customer_notes أو metadata)
-                    proposals = TenderProposal.objects.filter(
-                        vendor=vendor,
-                        status=ProposalStatus.AWAITING_PAYMENT,
-                        tender__customer=order.customer
-                    ).order_by('-created_at')
-                    
-                    if proposals.exists():
-                        proposal = proposals.first()
-                        # ⚠️ CRITICAL: تحويل Proposal إلى ACCEPTED بعد الدفع الناجح
-                        proposal.accept()
-                        logger.info(f"Proposal {proposal.id} converted to ACCEPTED after payment")
+                proposal = order.related_proposal
+                proposal.accept()
+                logger.info(f"Proposal {proposal.id} accepted via direct linkage from Order {order.id}")
+                
+                # إغلاق طلب المناقصة الأصلي
+                tender = proposal.tender
+                if tender.status != 'closed':
+                    tender.status = 'closed'
+                    tender.save(update_fields=['status'])
             except Exception as e:
-                logger.error(f"Error updating proposal status: {e}")
+                logger.error(f"Error updating proposal/tender status: {e}")
 
         # إرسال إشارة الدفع المكتمل
         payment_completed.send(

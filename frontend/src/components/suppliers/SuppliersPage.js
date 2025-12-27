@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
+import { getLocalizedField } from '../../utils/i18nContent';
 import axios from '../../config/axios/interceptors';
 import {
   BuildingOfficeIcon,
@@ -15,16 +17,17 @@ import {
 import { StarIcon as StarIconSolid } from '@heroicons/react/24/solid';
 
 const SuppliersPage = () => {
+  const { t, i18n } = useTranslation();
   const { user, isAuthenticated } = useAuth();
   const { toast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
-  
+
   const [suppliers, setSuppliers] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
-  
+
   // Filter states
   const [filters, setFilters] = useState({
     search: searchParams.get('search') || '',
@@ -33,7 +36,7 @@ const SuppliersPage = () => {
     skip: 0,
     limit: 20
   });
-  
+
   const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
@@ -90,7 +93,7 @@ const SuppliersPage = () => {
       setHasMore(storesList.length === filters.limit);
     } catch (error) {
       console.error('Error fetching suppliers:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل الموردين');
+      toast.error(t('toast.error'), t('toast.errorLoading'));
     } finally {
       setLoading(false);
       setLoadingMore(false);
@@ -116,7 +119,7 @@ const SuppliersPage = () => {
 
   const startChat = (supplierId) => {
     if (!isAuthenticated) {
-      toast.error('تسجيل الدخول مطلوب', 'يجب تسجيل الدخول للتواصل مع الموردين');
+      toast.error(t('auth.loginRequired'), t('auth.loginToChat'));
       return;
     }
     window.location.href = `/chat?with=${supplierId}`;
@@ -142,23 +145,23 @@ const SuppliersPage = () => {
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-4 flex items-center">
             <UserGroupIcon className="h-8 w-8 ml-3" />
-            دليل الموردين
+            {t('suppliers.title')}
           </h1>
-          
+
           {/* Search Bar */}
           <form onSubmit={handleSearch} className="flex gap-4 mb-6">
             <div className="flex-1 relative">
               <MagnifyingGlassIcon className="h-5 w-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="ابحث عن الموردين..."
+                placeholder={t('suppliers.searchPlaceholder')}
                 value={filters.search}
                 onChange={(e) => handleFilterChange('search', e.target.value)}
                 className="input-field pr-10"
               />
             </div>
             <button type="submit" className="btn-primary">
-              بحث
+              {t('suppliers.search')}
             </button>
             <button
               type="button"
@@ -166,7 +169,7 @@ const SuppliersPage = () => {
               className="btn-secondary flex items-center"
             >
               <FunnelIcon className="h-5 w-5 ml-2" />
-              فلترة
+              {t('suppliers.filter')}
             </button>
           </form>
 
@@ -178,17 +181,17 @@ const SuppliersPage = () => {
                   {/* Category Filter */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      التخصص
+                      {t('suppliers.filters.specialty')}
                     </label>
                     <select
                       value={filters.category}
                       onChange={(e) => handleFilterChange('category', e.target.value)}
                       className="input-field"
                     >
-                      <option value="">جميع التخصصات</option>
+                      <option value="">{t('suppliers.filters.allSpecialties')}</option>
                       {categories.map((category) => (
                         <option key={category.id} value={category.id}>
-                          {category.name}
+                          {getLocalizedField(category, 'name', i18n.language)}
                         </option>
                       ))}
                     </select>
@@ -197,14 +200,14 @@ const SuppliersPage = () => {
                   {/* City Filter */}
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
-                      المدينة
+                      {t('suppliers.filters.city')}
                     </label>
                     <select
                       value={filters.city}
                       onChange={(e) => handleFilterChange('city', e.target.value)}
                       className="input-field"
                     >
-                      <option value="">جميع المدن</option>
+                      <option value="">{t('suppliers.filters.allCities')}</option>
                       {saudiCities.map((city) => (
                         <option key={city} value={city}>
                           {city}
@@ -228,13 +231,13 @@ const SuppliersPage = () => {
                       }}
                       className="btn-secondary"
                     >
-                      مسح
+                      {t('suppliers.filters.clear')}
                     </button>
                     <button
                       onClick={() => fetchSuppliers(true)}
                       className="btn-primary"
                     >
-                      تطبيق
+                      {t('suppliers.filters.apply')}
                     </button>
                   </div>
                 </div>
@@ -261,9 +264,9 @@ const SuppliersPage = () => {
                       )}
                       <div className="flex-1">
                         <h3 className="text-lg font-semibold text-gray-900 mb-1">
-                          {supplier.name}
+                          {getLocalizedField(supplier, 'name', i18n.language)}
                         </h3>
-                        <p className="text-sm text-gray-600">{supplier.name_en || supplier.store_type}</p>
+                        <p className="text-sm text-gray-600">{supplier.store_type}</p>
                       </div>
                     </div>
 
@@ -279,13 +282,13 @@ const SuppliersPage = () => {
                         ))}
                       </div>
                       <span className="text-sm text-gray-600 mr-2">
-                        ({supplier.reviews_count || 0} تقييم)
+                        ({supplier.reviews_count || 0} {t('suppliers.reviews')})
                       </span>
                     </div>
 
                     {/* Description */}
                     <p className="text-gray-700 text-sm mb-4 line-clamp-3">
-                      {supplier.short_description || supplier.description || 'لا يوجد وصف'}
+                      {getLocalizedField(supplier, 'description', i18n.language) || t('suppliers.noDesc')}
                     </p>
 
                     {/* Location */}
@@ -302,7 +305,7 @@ const SuppliersPage = () => {
                         to={`/products?vendor_id=${supplier.id}`}
                         className="flex-1 btn-primary text-center text-sm"
                       >
-                        عرض المنتجات
+                        {t('suppliers.viewProducts')}
                       </Link>
                       {isAuthenticated && (
                         <button
@@ -329,10 +332,10 @@ const SuppliersPage = () => {
                   {loadingMore ? (
                     <div className="flex items-center">
                       <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-gray-600 ml-2"></div>
-                      جاري التحميل...
+                      {t('suppliers.loading')}
                     </div>
                   ) : (
-                    'تحميل المزيد'
+                    t('suppliers.loadMore')
                   )}
                 </button>
               </div>
@@ -341,8 +344,8 @@ const SuppliersPage = () => {
         ) : (
           <div className="text-center py-16">
             <UserGroupIcon className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">لا توجد موردين</h3>
-            <p className="text-gray-600 mb-6">لم يتم العثور على موردين يطابقون معايير البحث</p>
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">{t('suppliers.noSuppliers')}</h3>
+            <p className="text-gray-600 mb-6">{t('suppliers.noSuppliersDesc')}</p>
             <button
               onClick={() => {
                 setFilters({
@@ -356,7 +359,7 @@ const SuppliersPage = () => {
               }}
               className="btn-primary"
             >
-              مسح الفلاتر
+              {t('suppliers.resetFilters')}
             </button>
           </div>
         )}

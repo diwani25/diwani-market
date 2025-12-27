@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
 import axios from '../../config/axios/interceptors';
@@ -11,6 +12,7 @@ import {
 } from '@heroicons/react/24/outline';
 
 const ChatPage = () => {
+  const { t } = useTranslation();
   const { conversationId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -75,7 +77,7 @@ const ChatPage = () => {
       }
     } catch (error) {
       console.error('Error starting conversation:', error);
-      toast.error('خطأ', 'حدث خطأ في بدء المحادثة');
+      toast.error(t('toast.error'), t('chat.errorStarting'));
     }
   };
 
@@ -85,7 +87,7 @@ const ChatPage = () => {
       setConversations(response.data.conversations || []);
     } catch (error) {
       console.error('Error fetching conversations:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل المحادثات');
+      toast.error(t('toast.error'), t('chat.errorLoading'));
     } finally {
       setLoading(false);
     }
@@ -97,43 +99,43 @@ const ChatPage = () => {
       setMessages(response.data.messages || []);
     } catch (error) {
       console.error('Error fetching messages:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل الرسائل');
+      toast.error(t('toast.error'), t('chat.errorMessages'));
     }
   };
 
   const sendMessage = async (e) => {
     e.preventDefault();
-    
+
     if (!newMessage.trim() || !selectedConversation) {
       return;
     }
 
     setSending(true);
-    
+
     try {
       const messageData = {
         receiver_id: selectedConversation.other_user.id,
         content: newMessage.trim(),
         message_type: 'text'
       };
-      
+
       const response = await axios.post('/chat/send', messageData);
-      
+
       setMessages(prev => [...prev, response.data]);
       setNewMessage('');
-      
+
       // Update conversation list
-      setConversations(prev => 
-        prev.map(conv => 
+      setConversations(prev =>
+        prev.map(conv =>
           conv.conversation_id === selectedConversation.conversation_id
             ? { ...conv, last_message: response.data }
             : conv
         )
       );
-      
+
     } catch (error) {
       console.error('Error sending message:', error);
-      toast.error('خطأ', 'حدث خطأ في إرسال الرسالة');
+      toast.error(t('toast.error'), t('chat.errorSending'));
     } finally {
       setSending(false);
     }
@@ -142,7 +144,7 @@ const ChatPage = () => {
   const selectConversation = (conversation) => {
     setSelectedConversation(conversation);
     fetchMessages(conversation.conversation_id);
-    
+
     // Mark as read
     setConversations(prev =>
       prev.map(conv =>
@@ -166,21 +168,21 @@ const ChatPage = () => {
       <div className="max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-4 h-screen">
           {/* Conversations Sidebar */}
-          <div className="lg:col-span-1 bg-white border-l border-gray-200">
+          <div className={`lg:col-span-1 bg-white border-l border-gray-200 ${selectedConversation ? 'hidden lg:block' : 'block'}`}>
             <div className="p-4 border-b border-gray-200">
               <h1 className="text-xl font-bold text-gray-900 flex items-center">
                 <ChatBubbleLeftRightIcon className="h-6 w-6 ml-2" />
-                المحادثات
+                {t('chat.conversations')}
               </h1>
             </div>
-            
+
             {/* Search */}
             <div className="p-4 border-b border-gray-200">
               <div className="relative">
                 <MagnifyingGlassIcon className="h-5 w-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2" />
                 <input
                   type="text"
-                  placeholder="البحث في المحادثات..."
+                  placeholder={t('chat.searchPlaceholder')}
                   className="input-field pr-10 text-sm"
                 />
               </div>
@@ -194,11 +196,10 @@ const ChatPage = () => {
                     <button
                       key={conversation.conversation_id}
                       onClick={() => selectConversation(conversation)}
-                      className={`w-full text-right p-3 rounded-lg transition-colors duration-200 ${
-                        selectedConversation?.conversation_id === conversation.conversation_id
-                          ? 'bg-blue-50 border border-blue-200'
-                          : 'hover:bg-gray-50'
-                      }`}
+                      className={`w-full text-right p-3 rounded-lg transition-colors duration-200 ${selectedConversation?.conversation_id === conversation.conversation_id
+                        ? 'bg-blue-50 border border-blue-200'
+                        : 'hover:bg-gray-50'
+                        }`}
                     >
                       <div className="flex items-center">
                         <div className="bg-gray-300 w-10 h-10 rounded-full flex items-center justify-center ml-3">
@@ -207,7 +208,7 @@ const ChatPage = () => {
                         <div className="flex-1 min-w-0">
                           <div className="flex justify-between items-center mb-1">
                             <h3 className="font-medium text-gray-900 truncate">
-                              {conversation.other_user?.full_name || 'مستخدم'}
+                              {conversation.other_user?.full_name || t('chat.user')}
                             </h3>
                             {conversation.unread_count > 0 && (
                               <span className="bg-blue-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
@@ -216,7 +217,7 @@ const ChatPage = () => {
                             )}
                           </div>
                           <p className="text-sm text-gray-600 truncate">
-                            {conversation.other_user?.role === 'supplier' ? conversation.other_user?.company_name : 'عميل'}
+                            {conversation.other_user?.role === 'supplier' ? conversation.other_user?.company_name : t('chat.customer')}
                           </p>
                           {conversation.last_message && (
                             <p className="text-xs text-gray-500 truncate mt-1">
@@ -231,15 +232,15 @@ const ChatPage = () => {
               ) : (
                 <div className="text-center py-12">
                   <ChatBubbleLeftRightIcon className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-500">لا توجد محادثات</p>
-                  <p className="text-sm text-gray-400 mt-1">ابدأ محادثة جديدة من صفحة المنتجات</p>
+                  <p className="text-gray-500">{t('chat.noConversations')}</p>
+                  <p className="text-sm text-gray-400 mt-1">{t('chat.startNewConversation')}</p>
                 </div>
               )}
             </div>
           </div>
 
           {/* Chat Area */}
-          <div className="lg:col-span-3 flex flex-col bg-white">
+          <div className={`lg:col-span-3 flex flex-col bg-white ${!selectedConversation ? 'hidden lg:flex' : 'flex'}`}>
             {selectedConversation ? (
               <>
                 {/* Chat Header */}
@@ -250,12 +251,12 @@ const ChatPage = () => {
                     </div>
                     <div>
                       <h2 className="font-semibold text-gray-900">
-                        {selectedConversation.other_user?.full_name || 'مستخدم'}
+                        {selectedConversation.other_user?.full_name || t('chat.user')}
                       </h2>
                       <p className="text-sm text-gray-600">
-                        {selectedConversation.other_user?.role === 'supplier' 
-                          ? selectedConversation.other_user?.company_name 
-                          : 'عميل'
+                        {selectedConversation.other_user?.role === 'supplier'
+                          ? selectedConversation.other_user?.company_name
+                          : t('chat.customer')
                         }
                       </p>
                     </div>
@@ -271,16 +272,14 @@ const ChatPage = () => {
                         className={`flex ${message.sender_id === user.id ? 'justify-start' : 'justify-end'}`}
                       >
                         <div
-                          className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                            message.sender_id === user.id
-                              ? 'bg-blue-500 text-white'
-                              : 'bg-gray-200 text-gray-900'
-                          }`}
+                          className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${message.sender_id === user.id
+                            ? 'bg-blue-500 text-white'
+                            : 'bg-gray-200 text-gray-900'
+                            }`}
                         >
                           <p className="text-sm">{message.content}</p>
-                          <p className={`text-xs mt-1 ${
-                            message.sender_id === user.id ? 'text-blue-100' : 'text-gray-500'
-                          }`}>
+                          <p className={`text-xs mt-1 ${message.sender_id === user.id ? 'text-blue-100' : 'text-gray-500'
+                            }`}>
                             {new Date(message.created_at).toLocaleTimeString('ar-SA', {
                               hour: '2-digit',
                               minute: '2-digit'
@@ -292,8 +291,8 @@ const ChatPage = () => {
                   ) : (
                     <div className="text-center py-12">
                       <ChatBubbleLeftRightIcon className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                      <p className="text-gray-500">لا توجد رسائل</p>
-                      <p className="text-sm text-gray-400 mt-1">ابدأ المحادثة بإرسال رسالة</p>
+                      <p className="text-gray-500">{t('chat.noMessages')}</p>
+                      <p className="text-sm text-gray-400 mt-1">{t('chat.startChatting')}</p>
                     </div>
                   )}
                 </div>
@@ -305,7 +304,7 @@ const ChatPage = () => {
                       type="text"
                       value={newMessage}
                       onChange={(e) => setNewMessage(e.target.value)}
-                      placeholder="اكتب رسالتك..."
+                      placeholder={t('chat.typeMessage')}
                       className="flex-1 input-field"
                       disabled={sending}
                     />
@@ -328,8 +327,8 @@ const ChatPage = () => {
               <div className="flex-1 flex items-center justify-center">
                 <div className="text-center">
                   <ChatBubbleLeftRightIcon className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                  <h2 className="text-xl font-semibold text-gray-900 mb-2">اختر محادثة</h2>
-                  <p className="text-gray-600">اختر محادثة من القائمة لبدء التواصل</p>
+                  <h2 className="text-xl font-semibold text-gray-900 mb-2">{t('chat.selectConversation')}</h2>
+                  <p className="text-gray-600">{t('chat.selectConversationDesc')}</p>
                 </div>
               </div>
             )}

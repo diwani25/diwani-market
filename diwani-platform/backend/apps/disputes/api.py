@@ -253,6 +253,21 @@ def upload_dispute_evidence(request: HttpRequest, dispute_id: UUID, file: Upload
     """رفع دليل للنزاع"""
     user = request.auth
     
+    # التحقق من نوع الملف
+    allowed_types = [
+        'image/jpeg', 'image/png', 'image/webp', 'image/gif',
+        'application/pdf',
+        'video/mp4', 'video/webm', 'video/quicktime',
+    ]
+    if file.content_type not in allowed_types:
+        return 400, {'error': 'نوع الملف غير مدعوم. الأنواع المسموحة: صور، PDF، فيديو'}
+    
+    # التحقق من حجم الملف (50MB للفيديو، 10MB للباقي)
+    max_size = 50 * 1024 * 1024 if file.content_type.startswith('video/') else 10 * 1024 * 1024
+    if file.size > max_size:
+        max_mb = 50 if file.content_type.startswith('video/') else 10
+        return 400, {'error': f'حجم الملف أكبر من {max_mb}MB'}
+    
     dispute = get_object_or_404(Dispute, id=dispute_id)
     
     # التحقق من الصلاحية

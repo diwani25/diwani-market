@@ -136,6 +136,7 @@ class Category(TimeStampedModel):
     name_en = models.CharField(_('الاسم بالإنجليزية'), max_length=100, blank=True)
     slug = models.SlugField(_('الرابط'), max_length=120, unique=True)
     description = models.TextField(_('الوصف'), blank=True)
+    description_en = models.TextField(_('الوصف بالإنجليزية'), blank=True)
 
     # المظهر
     icon = models.CharField(_('الأيقونة'), max_length=50, blank=True)
@@ -266,7 +267,9 @@ class Product(TimeStampedModel):
 
     # الوصف
     short_description = models.CharField(_('وصف قصير'), max_length=300, blank=True)
+    short_description_en = models.CharField(_('وصف قصير بالإنجليزية'), max_length=300, blank=True)
     description = models.TextField(_('الوصف الكامل'), blank=True)
+    description_en = models.TextField(_('الوصف بالإنجليزية'), blank=True)
 
     # التسعير
     pricing_type = models.CharField(
@@ -430,6 +433,29 @@ class Product(TimeStampedModel):
     )
     is_featured = models.BooleanField(_('منتج مميز'), default=False)
     is_new = models.BooleanField(_('منتج جديد'), default=True)
+
+    # ✅ [PREMIUM REALISM] حقول التوثيق والاعتماد
+    is_verified = models.BooleanField(
+        _('منتج معتمد'),
+        default=False,
+        help_text=_('يظهر كمنتج موثوق في المنصة')
+    )
+    certifications = models.JSONField(
+        _('الشهادات والاعتمادات'),
+        default=list,
+        blank=True,
+        help_text=_('قائمة بالشهادات مثل SASO, ISO, UL')
+    )
+    warranty_details = models.TextField(
+        _('تفاصيل الضمان'),
+        blank=True,
+        help_text=_('مدة ونوع الضمان المقدم')
+    )
+    quality_standards = models.TextField(
+        _('معايير الجودة'),
+        blank=True,
+        help_text=_('المعايير الفنية التي يطابقها المنتج')
+    )
 
     # الإحصائيات
     views_count = models.PositiveIntegerField(_('عدد المشاهدات'), default=0)

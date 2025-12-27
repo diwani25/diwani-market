@@ -19,6 +19,8 @@ env = environ.Env(
     DEBUG=(bool, False),
     ALLOWED_HOSTS=(list, ['localhost', '127.0.0.1']),
     FIELD_ENCRYPTION_KEY=(str, ''),
+    GEMINI_API_KEY=(str, ''),
+    GOOGLE_MAPS_API_KEY=(str, ''),
 )
 
 # Read .env file if exists
@@ -241,8 +243,12 @@ STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Source directories for static files (before collection)
-# Note: STATIC_ROOT (staticfiles) != static directory, so no conflict
-STATICFILES_DIRS = [BASE_DIR / 'static'] if (BASE_DIR / 'static').exists() else []
+if DEBUG:
+    # في بيئة التطوير نحمّل ملفات static مباشرة من المجلد المحلي
+    STATICFILES_DIRS = [BASE_DIR / 'static'] if (BASE_DIR / 'static').exists() else []
+else:
+    # في بيئة الإنتاج نعتمد فقط على STATIC_ROOT الذي تجمع إليه collectstatic
+    STATICFILES_DIRS = []
 
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
@@ -261,8 +267,23 @@ CORS_ALLOW_ALL_ORIGINS = False
 CORS_ALLOWED_ORIGINS = env.list('CORS_ALLOWED_ORIGINS', default=[
     'http://localhost:3000',
     'http://127.0.0.1:3000',
+    'https://www.diwanico.com',
+    'https://diwanico.com',
+    'https://www.diwani-ai.com',
+    'https://diwani-ai.com',
 ])
 CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOW_HEADERS = [
+    'accept',
+    'accept-encoding',
+    'authorization',
+    'content-type',
+    'dnt',
+    'origin',
+    'user-agent',
+    'x-csrftoken',
+    'x-requested-with',
+]
 
 # ===================================
 # JWT Settings (Django Ninja JWT)
@@ -671,3 +692,10 @@ FINANCE_SETTINGS = {
     'VERIFY_LEDGER_INTEGRITY': True,
     'LEDGER_RETENTION_YEARS': 7,  # ZATCA requirement
 }
+
+# ===================================
+# AI & Intelligence Settings
+# ===================================
+GEMINI_API_KEY = env('GEMINI_API_KEY', default='')
+GOOGLE_MAPS_API_KEY = env('GOOGLE_MAPS_API_KEY', default='')
+AI_USE_MOCK = env.bool('AI_USE_MOCK', default=False)

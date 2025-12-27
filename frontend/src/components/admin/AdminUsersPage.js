@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
+import { useTranslation } from 'react-i18next';
 import axios from '../../config/axios/interceptors';
 import {
   UsersIcon,
@@ -17,6 +18,7 @@ import {
 } from '@heroicons/react/24/outline';
 
 const AdminUsersPage = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
 
@@ -60,7 +62,8 @@ const AdminUsersPage = () => {
       }));
     } catch (error) {
       console.error('Error fetching users:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل المستخدمين');
+
+      toast.error(t('toast.error'), t('common.errorLoading'));
     } finally {
       setLoading(false);
     }
@@ -75,25 +78,26 @@ const AdminUsersPage = () => {
   const updateUserStatus = async (userId, newStatus) => {
     try {
       await axios.put(`/users/admin/users/${userId}/status?status=${newStatus}`);
-      toast.success('تم بنجاح', 'تم تحديث حالة المستخدم');
+      toast.success(t('success.success'), t('success.statusUpdated'));
       fetchUsers();
       setShowModal(false);
     } catch (error) {
       console.error('Error updating user status:', error);
-      toast.error('خطأ', 'حدث خطأ في تحديث الحالة');
+
+      toast.error(t('toast.error'), t('error.statusUpdateError'));
     }
   };
 
   const deleteUser = async (userId) => {
-    if (!window.confirm('هل أنت متأكد من حذف هذا المستخدم؟')) return;
+    if (!window.confirm(t('dashboard.admin.users.actions.deleteConfirm'))) return;
 
     try {
       await axios.delete(`/users/admin/users/${userId}`);
-      toast.success('تم بنجاح', 'تم حذف المستخدم');
+      toast.success(t('success.success'), t('success.userDeleted'));
       fetchUsers();
     } catch (error) {
       console.error('Error deleting user:', error);
-      toast.error('خطأ', 'حدث خطأ في حذف المستخدم');
+      toast.error(t('toast.error'), t('error.deleteError'));
     }
   };
 
@@ -104,28 +108,17 @@ const AdminUsersPage = () => {
       setShowModal(true);
     } catch (error) {
       console.error('Error fetching user details:', error);
-      toast.error('خطأ', 'حدث خطأ في تحميل بيانات المستخدم');
+      console.error('Error fetching user details:', error);
+      toast.error(t('toast.error'), t('common.errorLoading'));
     }
   };
 
   const getUserTypeLabel = (type) => {
-    const labels = {
-      'customer': 'عميل',
-      'vendor': 'بائع',
-      'driver': 'سائق',
-      'admin': 'مدير'
-    };
-    return labels[type] || type;
+    return t(`roles.${type}`, type);
   };
 
   const getStatusLabel = (status) => {
-    const labels = {
-      'active': 'نشط',
-      'pending': 'قيد الانتظار',
-      'suspended': 'موقوف',
-      'banned': 'محظور'
-    };
-    return labels[status] || status;
+    return t(`common.accountStatus.${status}`, status);
   };
 
   const getStatusColor = (status) => {
@@ -148,14 +141,17 @@ const AdminUsersPage = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 pb-8">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-purple-600 px-4 py-6 text-white">
-        <div className="max-w-7xl mx-auto">
-          <h1 className="text-2xl font-bold flex items-center">
-            <UsersIcon className="h-7 w-7 ml-2" />
-            إدارة المستخدمين
-          </h1>
-          <p className="text-sm opacity-90 mt-1">عرض وإدارة جميع مستخدمي المنصة</p>
+      {/* Header - Premium Design */}
+      <div className="relative bg-[#0f172a] overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20 z-0"></div>
+        <div className="relative z-10 max-w-7xl mx-auto px-6 py-12">
+          <div className="flex items-center gap-4 mb-2">
+            <div className="h-12 w-12 rounded-2xl bg-blue-500/20 flex items-center justify-center">
+              <UsersIcon className="h-7 w-7 text-blue-400" />
+            </div>
+            <h1 className="text-4xl font-black text-white tracking-tight">{t('dashboard.admin.users.title')}</h1>
+          </div>
+          <p className="text-blue-200/70 font-medium">{t('dashboard.admin.users.subtitle')}</p>
         </div>
       </div>
 
@@ -167,7 +163,7 @@ const AdminUsersPage = () => {
               <MagnifyingGlassIcon className="h-5 w-5 text-gray-400 absolute right-3 top-1/2 transform -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="البحث بالاسم أو الهاتف..."
+                placeholder={t('dashboard.admin.users.filters.searchPlaceholder')}
                 value={filters.search}
                 onChange={(e) => setFilters(prev => ({ ...prev, search: e.target.value }))}
                 className="input-field pr-10"
@@ -175,15 +171,14 @@ const AdminUsersPage = () => {
             </div>
 
             <select
-              value={filters.user_type}
               onChange={(e) => setFilters(prev => ({ ...prev, user_type: e.target.value }))}
               className="input-field"
             >
-              <option value="">جميع الأنواع</option>
-              <option value="customer">عميل</option>
-              <option value="vendor">بائع</option>
-              <option value="driver">سائق</option>
-              <option value="admin">مدير</option>
+              <option value="">{t('dashboard.admin.users.filters.allTypes')}</option>
+              <option value="customer">{t('roles.customer')}</option>
+              <option value="vendor">{t('roles.vendor')}</option>
+              <option value="driver">{t('roles.driver')}</option>
+              <option value="admin">{t('roles.admin')}</option>
             </select>
 
             <select
@@ -191,43 +186,43 @@ const AdminUsersPage = () => {
               onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
               className="input-field"
             >
-              <option value="">جميع الحالات</option>
-              <option value="active">نشط</option>
-              <option value="pending">قيد الانتظار</option>
-              <option value="suspended">موقوف</option>
-              <option value="banned">محظور</option>
+              <option value="">{t('dashboard.admin.users.filters.allStatuses')}</option>
+              <option value="active">{t('common.accountStatus.active')}</option>
+              <option value="pending">{t('common.accountStatus.pending')}</option>
+              <option value="suspended">{t('common.accountStatus.suspended')}</option>
+              <option value="banned">{t('common.accountStatus.banned')}</option>
             </select>
 
             <button type="submit" className="btn-primary flex items-center justify-center">
               <FunnelIcon className="h-5 w-5 ml-2" />
-              تصفية
+              {t('dashboard.admin.users.filters.filter')}
             </button>
           </form>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <div className="bg-white rounded-xl shadow-sm p-4 text-center">
-            <p className="text-2xl font-bold text-gray-900">{pagination.total}</p>
-            <p className="text-sm text-gray-600">إجمالي المستخدمين</p>
+        {/* Stats - Redesigned */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 mb-8 -mt-8 relative z-20">
+          <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 p-6 border border-slate-100">
+            <p className="text-3xl font-black text-slate-900 mb-1">{pagination.total}</p>
+            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">{t('dashboard.admin.users.stats.totalMembers')}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm p-4 text-center">
-            <p className="text-2xl font-bold text-green-600">
+          <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 p-6 border border-slate-100">
+            <p className="text-3xl font-black text-emerald-600 mb-1">
               {users.filter(u => u.status === 'active').length}
             </p>
-            <p className="text-sm text-gray-600">نشط</p>
+            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">{t('dashboard.admin.users.stats.activeAccounts')}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm p-4 text-center">
-            <p className="text-2xl font-bold text-yellow-600">
+          <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 p-6 border border-slate-100">
+            <p className="text-3xl font-black text-amber-500 mb-1">
               {users.filter(u => u.status === 'pending').length}
             </p>
-            <p className="text-sm text-gray-600">قيد الانتظار</p>
+            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">{t('dashboard.admin.users.stats.pendingReview')}</p>
           </div>
-          <div className="bg-white rounded-xl shadow-sm p-4 text-center">
-            <p className="text-2xl font-bold text-red-600">
+          <div className="bg-white rounded-3xl shadow-xl shadow-slate-200/50 p-6 border border-slate-100">
+            <p className="text-3xl font-black text-rose-500 mb-1">
               {users.filter(u => u.status === 'suspended' || u.status === 'banned').length}
             </p>
-            <p className="text-sm text-gray-600">موقوف/محظور</p>
+            <p className="text-xs font-black text-slate-400 uppercase tracking-widest">{t('dashboard.admin.users.stats.suspendedBanned')}</p>
           </div>
         </div>
 
@@ -238,22 +233,22 @@ const AdminUsersPage = () => {
               <thead className="bg-gray-50">
                 <tr>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    المستخدم
+                    {t('dashboard.admin.users.table.user')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    الهاتف
+                    {t('dashboard.admin.users.table.phone')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    النوع
+                    {t('dashboard.admin.users.table.type')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    الحالة
+                    {t('dashboard.admin.users.table.status')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    تاريخ التسجيل
+                    {t('dashboard.admin.users.table.registeredDate')}
                   </th>
                   <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                    الإجراءات
+                    {t('dashboard.admin.users.table.actions')}
                   </th>
                 </tr>
               </thead>
@@ -287,14 +282,14 @@ const AdminUsersPage = () => {
                       </span>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {new Date(u.created_at).toLocaleDateString('ar-SA')}
+                      {new Date(u.created_at).toLocaleDateString(t('common.dateLocale') || 'ar-SA')}
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => viewUserDetails(u.id)}
                           className="text-blue-600 hover:text-blue-900"
-                          title="عرض التفاصيل"
+                          title={t('dashboard.admin.users.actions.view')}
                         >
                           <EyeIcon className="h-5 w-5" />
                         </button>
@@ -302,7 +297,7 @@ const AdminUsersPage = () => {
                           <button
                             onClick={() => updateUserStatus(u.id, 'suspended')}
                             className="text-orange-600 hover:text-orange-900"
-                            title="إيقاف"
+                            title={t('dashboard.admin.users.actions.suspend')}
                           >
                             <XCircleIcon className="h-5 w-5" />
                           </button>
@@ -310,7 +305,7 @@ const AdminUsersPage = () => {
                           <button
                             onClick={() => updateUserStatus(u.id, 'active')}
                             className="text-green-600 hover:text-green-900"
-                            title="تفعيل"
+                            title={t('dashboard.admin.users.actions.activate')}
                           >
                             <CheckCircleIcon className="h-5 w-5" />
                           </button>
@@ -335,12 +330,12 @@ const AdminUsersPage = () => {
             <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200">
               <div className="flex-1 flex justify-between items-center">
                 <p className="text-sm text-gray-700">
-                  عرض <span className="font-medium">{((pagination.page - 1) * pagination.per_page) + 1}</span>
-                  {' '}-{' '}
+                  {t('common.pagination.showing')} <span className="font-medium">{((pagination.page - 1) * pagination.per_page) + 1}</span>
+                  {' '}-{t('common.pagination.to')}{' '}
                   <span className="font-medium">
                     {Math.min(pagination.page * pagination.per_page, pagination.total)}
                   </span>
-                  {' '}من{' '}
+                  {' '}{t('common.pagination.of')}{' '}
                   <span className="font-medium">{pagination.total}</span>
                 </p>
                 <div className="flex gap-2">
@@ -370,56 +365,56 @@ const AdminUsersPage = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white rounded-xl max-w-lg w-full mx-4 max-h-[90vh] overflow-y-auto">
             <div className="p-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-4">تفاصيل المستخدم</h2>
+              <h2 className="text-xl font-bold text-gray-900 mb-4">{t('dashboard.admin.users.modal.title')}</h2>
 
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <label className="text-sm text-gray-500">الاسم</label>
+                    <label className="text-sm text-gray-500">{t('dashboard.admin.users.modal.name')}</label>
                     <p className="font-medium">{selectedUser.full_name}</p>
                   </div>
                   <div>
-                    <label className="text-sm text-gray-500">الهاتف</label>
+                    <label className="text-sm text-gray-500">{t('dashboard.admin.users.modal.phone')}</label>
                     <p className="font-medium">{selectedUser.phone_number}</p>
                   </div>
                   <div>
-                    <label className="text-sm text-gray-500">البريد</label>
+                    <label className="text-sm text-gray-500">{t('dashboard.admin.users.modal.email')}</label>
                     <p className="font-medium">{selectedUser.email || '-'}</p>
                   </div>
                   <div>
-                    <label className="text-sm text-gray-500">النوع</label>
+                    <label className="text-sm text-gray-500">{t('dashboard.admin.users.modal.type')}</label>
                     <p className="font-medium">{getUserTypeLabel(selectedUser.user_type)}</p>
                   </div>
                   <div>
-                    <label className="text-sm text-gray-500">الحالة</label>
+                    <label className="text-sm text-gray-500">{t('dashboard.admin.users.modal.status')}</label>
                     <p className={`inline-block px-2 py-1 text-xs rounded-full ${getStatusColor(selectedUser.status)}`}>
                       {getStatusLabel(selectedUser.status)}
                     </p>
                   </div>
                   <div>
-                    <label className="text-sm text-gray-500">عدد الطلبات</label>
+                    <label className="text-sm text-gray-500">{t('dashboard.admin.users.modal.ordersCount')}</label>
                     <p className="font-medium">{selectedUser.orders_count || 0}</p>
                   </div>
                   <div>
-                    <label className="text-sm text-gray-500">إجمالي الإنفاق</label>
-                    <p className="font-medium">{selectedUser.total_spent || 0} ر.س</p>
+                    <label className="text-sm text-gray-500">{t('dashboard.admin.users.modal.totalSpent')}</label>
+                    <p className="font-medium">{selectedUser.total_spent || 0} {t('products.sar')}</p>
                   </div>
                   <div>
-                    <label className="text-sm text-gray-500">نقاط الولاء</label>
+                    <label className="text-sm text-gray-500">{t('dashboard.admin.users.modal.loyaltyPoints')}</label>
                     <p className="font-medium">{selectedUser.loyalty_points || 0}</p>
                   </div>
                 </div>
 
                 {selectedUser.vendor_profile && (
                   <div className="border-t pt-4">
-                    <h3 className="font-semibold mb-2">معلومات البائع</h3>
+                    <h3 className="font-semibold mb-2">{t('dashboard.admin.users.modal.vendorInfo')}</h3>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="text-sm text-gray-500">اسم الشركة</label>
+                        <label className="text-sm text-gray-500">{t('dashboard.admin.users.modal.companyName')}</label>
                         <p className="font-medium">{selectedUser.vendor_profile.company_name}</p>
                       </div>
                       <div>
-                        <label className="text-sm text-gray-500">السجل التجاري</label>
+                        <label className="text-sm text-gray-500">{t('dashboard.admin.users.modal.commercialRegister')}</label>
                         <p className="font-medium">{selectedUser.vendor_profile.commercial_register || '-'}</p>
                       </div>
                     </div>
@@ -428,18 +423,18 @@ const AdminUsersPage = () => {
 
                 {selectedUser.driver_profile && (
                   <div className="border-t pt-4">
-                    <h3 className="font-semibold mb-2">معلومات السائق</h3>
+                    <h3 className="font-semibold mb-2">{t('dashboard.admin.users.modal.driverInfo')}</h3>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="text-sm text-gray-500">رقم الرخصة</label>
+                        <label className="text-sm text-gray-500">{t('dashboard.admin.users.modal.licenseNumber')}</label>
                         <p className="font-medium">{selectedUser.driver_profile.license_number}</p>
                       </div>
                       <div>
-                        <label className="text-sm text-gray-500">نوع المركبة</label>
+                        <label className="text-sm text-gray-500">{t('dashboard.admin.users.modal.vehicleType')}</label>
                         <p className="font-medium">{selectedUser.driver_profile.vehicle_type}</p>
                       </div>
                       <div>
-                        <label className="text-sm text-gray-500">لوحة المركبة</label>
+                        <label className="text-sm text-gray-500">{t('dashboard.admin.users.modal.vehiclePlate')}</label>
                         <p className="font-medium">{selectedUser.driver_profile.vehicle_plate}</p>
                       </div>
                     </div>
@@ -453,7 +448,7 @@ const AdminUsersPage = () => {
                     onClick={() => updateUserStatus(selectedUser.id, 'active')}
                     className="btn-primary flex-1"
                   >
-                    تفعيل
+                    {t('dashboard.admin.users.actions.activate')}
                   </button>
                 )}
                 {selectedUser.status === 'active' && (
@@ -461,14 +456,14 @@ const AdminUsersPage = () => {
                     onClick={() => updateUserStatus(selectedUser.id, 'suspended')}
                     className="btn-secondary flex-1 text-orange-600"
                   >
-                    إيقاف
+                    {t('dashboard.admin.users.actions.suspend')}
                   </button>
                 )}
                 <button
                   onClick={() => setShowModal(false)}
                   className="btn-secondary flex-1"
                 >
-                  إغلاق
+                  {t('dashboard.admin.users.actions.close')}
                 </button>
               </div>
             </div>

@@ -82,6 +82,29 @@ class JWTAuthMiddleware:
                 pass
 
         scope['user'] = user
+        # #region agent log
+        import json
+        import time
+        try:
+            with open('c:\\boot diwani\\market\\.cursor\\debug.log', 'a', encoding='utf-8') as f:
+                f.write(json.dumps({
+                    'id': f'log_{int(time.time() * 1000)}',
+                    'timestamp': int(time.time() * 1000),
+                    'location': 'asgi.py:JWTAuthMiddleware.__call__',
+                    'message': 'WebSocket connection attempt',
+                    'data': {
+                        'has_token': token is not None,
+                        'user_id': str(user.id) if hasattr(user, 'id') and not user.is_anonymous else None,
+                        'is_anonymous': user.is_anonymous if hasattr(user, 'is_anonymous') else True,
+                        'path': scope.get('path', ''),
+                        'query_string': query_string
+                    },
+                    'sessionId': 'debug-session',
+                    'runId': 'run1',
+                    'hypothesisId': 'WEBSOCKET'
+                }, ensure_ascii=False) + '\n')
+        except: pass
+        # #endregion
         return await self.app(scope, receive, send)
 
 

@@ -7,7 +7,8 @@
 
 import logging
 from decimal import Decimal
-from typing import Any, Dict, Optional
+from typing import Any, Dict
+from typing import Optional  # Explicit import to avoid issues
 
 from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver, Signal

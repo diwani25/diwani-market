@@ -231,6 +231,12 @@ class Order(models.Model):
         default=Decimal('0'),
         verbose_name='الضريبة'
     )
+    tax_percentage = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal('15.00'),
+        verbose_name='نسبة الضريبة'
+    )
     total_amount = models.DecimalField(
         max_digits=12,
         decimal_places=2,
@@ -290,7 +296,32 @@ class Order(models.Model):
         null=True,
         blank=True,
         related_name='orders',
-        verbose_name='عنوان التوصيل'
+        verbose_name='عنوان التوصيل المحفوظ'
+    )
+    # دعم العنوان النصي وإحداثيات الخريطة (مثل منصات التوصيل)
+    delivery_address_text = models.TextField(
+        blank=True,
+        verbose_name='العنوان النصي'
+    )
+    delivery_lat = models.DecimalField(
+        max_digits=10,
+        decimal_places=8,
+        null=True,
+        blank=True,
+        verbose_name='خط العرض'
+    )
+    delivery_lng = models.DecimalField(
+        max_digits=11,
+        decimal_places=8,
+        null=True,
+        blank=True,
+        verbose_name='خط الطول'
+    )
+    delivery_address_type = models.CharField(
+        max_length=10,
+        choices=[('text', 'نص'), ('map', 'خريطة'), ('saved', 'محفوظ')],
+        default='text',
+        verbose_name='نوع العنوان'
     )
     delivery_notes = models.TextField(
         blank=True,
@@ -465,6 +496,17 @@ class Order(models.Model):
         verbose_name='هل هو طلب رئيسي'
     )
 
+    # ✅ [FIX] ربط مباشر بالمناقصة (يمنع التخمين والخطأ)
+    related_proposal = models.OneToOneField(
+        'tenders.TenderProposal',
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name='converted_order',
+        verbose_name='العرض المرتبط',
+        help_text='العرض المقبول الذي تم تحويله لهذا الطلب'
+    )
+
     class Meta:
         db_table = 'orders'
         verbose_name = 'طلب'
@@ -531,7 +573,7 @@ class Order(models.Model):
             ) if self.pk else Decimal('0')
 
             self.subtotal = items_total
-            self.tax_amount = (self.subtotal * Decimal('0.15')).quantize(Decimal('0.01'))
+            self.tax_amount = (self.subtotal * (self.tax_percentage / Decimal('100'))).quantize(Decimal('0.01'))
 
             self.total_amount = (
                 self.subtotal
@@ -672,9 +714,22 @@ class OrderItem(models.Model):
     )
     product = models.ForeignKey(
         'products.Product',
-        on_delete=models.PROTECT,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name='order_items',
         verbose_name='المنتج'
+    )
+    
+    # ✅ [FIX] دعم البنود المخصصة (للمناقصات أو الخدمات الخاصة)
+    is_custom_item = models.BooleanField(
+        default=False,
+        verbose_name='بند مخصص'
+    )
+    custom_description = models.CharField(
+        max_length=500,
+        blank=True,
+        verbose_name='وصف مخصص'
     )
     variant = models.ForeignKey(
         'products.ProductVariant',

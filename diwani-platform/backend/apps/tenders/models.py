@@ -326,6 +326,18 @@ class TenderProposal(models.Model):
         blank=True,
         help_text=_('تفاصيل الكميات المحجوزة (product_id: quantity)')
     )
+
+    # ✅ [FIX] حقول ضريبية صريحة بدلاً من التخمين
+    is_tax_inclusive = models.BooleanField(
+        default=False,
+        verbose_name=_('السعر شامل الضريبة')
+    )
+    tax_percentage = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=15.00,
+        verbose_name=_('نسبة الضريبة وقت العرض')
+    )
     
     # التواريخ
     created_at = models.DateTimeField(
@@ -444,23 +456,45 @@ class TenderProposal(models.Model):
     
     def _reserve_inventory(self):
         """
-        حجز المخزون المشروط للعرض
+        حجز المخزون المشروط للعرض باستخدام Redis
         
-        ⚠️ CRITICAL: يحجز الكميات المطلوبة من المخزون العام
-        إذا انتهت الصلاحية، يعود المخزون تلقائياً
+        ✅ [FIX] تفعيل الحجز الفعلي لمنع تضارب الطلبات
         """
-        # TODO: تنفيذ حجز المخزون بناءً على reserved_quantity
-        # هذا يحتاج إلى تفاصيل أكثر عن المنتجات المطلوبة في المناقصة
-        pass
+        from apps.products.services import inventory_service
+        from decimal import Decimal
+        
+        if not self.reserved_quantity:
+            return True
+            
+        success = True
+        reserved_items = []
+        
+        for product_id, quantity in self.reserved_quantity.items():
+            if inventory_service.reserve_stock(product_id, Decimal(str(quantity))):
+                reserved_items.append((product_id, quantity))
+            else:
+                success = False
+                break
+        
+        if not success:
+            # إذا فشل حجز أحد العناصر، نحرر ما تم حجزه سابقاً في هذه المحاولة
+            for p_id, q in reserved_items:
+                inventory_service.release_stock(p_id, Decimal(str(q)))
+            return False
+        return True
     
     def _release_inventory(self):
         """
         إطلاق المخزون المحجوز
-        
-        ⚠️ CRITICAL: يتم استدعاؤها عند انتهاء الصلاحية أو رفض العرض
         """
-        # TODO: إطلاق المخزون المحجوز
-        pass
+        from apps.products.services import inventory_service
+        from decimal import Decimal
+        
+        if not self.reserved_quantity:
+            return
+            
+        for product_id, quantity in self.reserved_quantity.items():
+            inventory_service.release_stock(product_id, Decimal(str(quantity)))
     
     def reject(self):
         """رفض العرض"""

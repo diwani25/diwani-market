@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
 import { PhoneIcon, KeyIcon } from '@heroicons/react/24/outline';
 import axios from '../../config/axios/interceptors';
 
 const LoginPage = () => {
+  const { t } = useTranslation();
   const [step, setStep] = useState('phone'); // 'phone' or 'otp'
   const [phone, setPhone] = useState('');
   const [otp, setOtp] = useState('');
@@ -56,12 +58,12 @@ const LoginPage = () => {
     e.preventDefault();
 
     if (!phone) {
-      setErrors({ phone: 'رقم الهاتف مطلوب' });
+      setErrors({ phone: t('login.phoneRequired') });
       return;
     }
 
     if (!validatePhone(phone)) {
-      setErrors({ phone: 'رقم الهاتف غير صحيح. يجب أن يكون رقم سعودي (مثال: 05xxxxxxxx)' });
+      setErrors({ phone: t('login.invalidPhone') });
       return;
     }
 
@@ -72,11 +74,11 @@ const LoginPage = () => {
       await axios.post('/users/auth/login', { phone_number: phone });
       setStep('otp');
       setCountdown(60);
-      toast.success('تم الإرسال', 'تم إرسال رمز التحقق إلى رقم هاتفك');
+      toast.success(t('login.otpSent'), t('login.otpSentDesc'));
     } catch (error) {
-      const errorMessage = error.response?.data?.error || error.response?.data?.detail || 'حدث خطأ أثناء إرسال رمز التحقق';
+      const errorMessage = error.response?.data?.error || error.response?.data?.detail || t('login.sendOTPError');
       setErrors({ phone: errorMessage });
-      toast.error('خطأ', errorMessage);
+      toast.error(t('toast.error'), errorMessage);
     } finally {
       setLoading(false);
     }
@@ -86,7 +88,7 @@ const LoginPage = () => {
     e.preventDefault();
 
     if (!otp || otp.length !== 6) {
-      setErrors({ otp: 'يرجى إدخال رمز التحقق المكون من 6 أرقام' });
+      setErrors({ otp: t('login.otpRequired') });
       return;
     }
 
@@ -108,13 +110,13 @@ const LoginPage = () => {
       });
 
       if (result.success) {
-        toast.success('تم تسجيل الدخول بنجاح', `مرحباً ${response.data.user.first_name || 'بك'}!`);
+        toast.success(t('login.loginSuccess'), t('login.welcomeBack', { name: response.data.user.first_name || '' }));
         navigate(from, { replace: true });
       }
     } catch (error) {
-      const errorMessage = error.response?.data?.error || error.response?.data?.detail || 'رمز التحقق غير صحيح أو منتهي الصلاحية';
+      const errorMessage = error.response?.data?.error || error.response?.data?.detail || t('login.invalidOTP');
       setErrors({ otp: errorMessage });
-      toast.error('خطأ', errorMessage);
+      toast.error(t('toast.error'), errorMessage);
     } finally {
       setLoading(false);
     }
@@ -128,9 +130,9 @@ const LoginPage = () => {
       await axios.post('/users/auth/login', { phone_number: phone });
       setCountdown(60);
       setOtp('');
-      toast.success('تم الإرسال', 'تم إرسال رمز تحقق جديد');
+      toast.success(t('login.otpSent'), t('login.newOTPSent'));
     } catch (error) {
-      toast.error('خطأ', 'فشل إرسال رمز التحقق');
+      toast.error(t('toast.error'), t('login.resendFailed'));
     } finally {
       setLoading(false);
     }
@@ -148,12 +150,12 @@ const LoginPage = () => {
             )}
           </div>
           <h2 className="text-3xl font-bold text-gray-900 mb-2">
-            {step === 'phone' ? 'تسجيل الدخول' : 'التحقق من الهاتف'}
+            {step === 'phone' ? t('login.title') : t('login.verifyTitle')}
           </h2>
           <p className="text-gray-600">
             {step === 'phone'
-              ? 'ادخل رقم هاتفك لتسجيل الدخول'
-              : `أدخل رمز التحقق المرسل إلى ${phone}`}
+              ? t('login.subtitle')
+              : t('login.verifySubtitle', { phone: phone })}
           </p>
         </div>
 
@@ -162,7 +164,7 @@ const LoginPage = () => {
             <form className="space-y-6" onSubmit={handleSendOTP}>
               <div>
                 <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
-                  رقم الهاتف
+                  {t('login.phoneLabel')}
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
@@ -195,10 +197,10 @@ const LoginPage = () => {
                 {loading ? (
                   <div className="flex items-center">
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white ml-2"></div>
-                    جاري الإرسال...
+                    {t('login.sending')}
                   </div>
                 ) : (
-                  'إرسال رمز التحقق'
+                  t('login.sendOTP')
                 )}
               </button>
             </form>
@@ -206,7 +208,7 @@ const LoginPage = () => {
             <form className="space-y-6" onSubmit={handleVerifyOTP}>
               <div>
                 <label htmlFor="otp" className="block text-sm font-medium text-gray-700 mb-2">
-                  رمز التحقق
+                  {t('login.otpLabel')}
                 </label>
                 <input
                   id="otp"
@@ -236,10 +238,10 @@ const LoginPage = () => {
                 {loading ? (
                   <div className="flex items-center">
                     <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white ml-2"></div>
-                    جاري التحقق...
+                    {t('login.verifying')}
                   </div>
                 ) : (
-                  'تسجيل الدخول'
+                  t('login.loginButton')
                 )}
               </button>
 
@@ -250,7 +252,7 @@ const LoginPage = () => {
                   disabled={countdown > 0 || loading}
                   className={`text-sm font-medium ${countdown > 0 ? 'text-gray-400' : 'text-blue-600 hover:text-blue-700'}`}
                 >
-                  {countdown > 0 ? `إعادة الإرسال بعد ${countdown} ثانية` : 'إعادة إرسال الرمز'}
+                  {countdown > 0 ? t('login.resendIn', { seconds: countdown }) : t('login.resendCode')}
                 </button>
                 <br />
                 <button
@@ -262,7 +264,7 @@ const LoginPage = () => {
                   }}
                   className="text-sm text-gray-500 hover:text-gray-700"
                 >
-                  تغيير رقم الهاتف
+                  {t('login.changePhone')}
                 </button>
               </div>
             </form>
@@ -274,19 +276,19 @@ const LoginPage = () => {
               <div className="w-full border-t border-gray-300" />
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-white text-gray-500">أو</span>
+              <span className="px-2 bg-white text-gray-500">{t('login.or')}</span>
             </div>
           </div>
 
           {/* Register Link */}
           <div className="text-center">
             <p className="text-sm text-gray-600">
-              ليس لديك حساب؟{' '}
+              {t('login.noAccount')}{' '}
               <Link
                 to="/register"
                 className="font-medium text-blue-600 hover:text-blue-700"
               >
-                إنشاء حساب جديد
+                {t('login.createAccount')}
               </Link>
             </p>
           </div>
@@ -295,13 +297,13 @@ const LoginPage = () => {
         {/* Additional Info */}
         <div className="text-center">
           <p className="text-xs text-gray-500">
-            بتسجيل الدخول، أنت توافق على{' '}
+            {t('login.agreement')}{' '}
             <Link to="/terms" className="text-blue-600 hover:text-blue-700">
-              شروط الاستخدام
+              {t('login.terms')}
             </Link>{' '}
-            و{' '}
+            {t('login.and')}{' '}
             <Link to="/privacy" className="text-blue-600 hover:text-blue-700">
-              سياسة الخصوصية
+              {t('login.privacy')}
             </Link>
           </p>
         </div>

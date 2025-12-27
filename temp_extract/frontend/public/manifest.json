@@ -1,0 +1,28 @@
+{
+  "short_name": "ديواني",
+  "name": "ديواني | منصة مواد البناء",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#f97316",
+  "background_color": "#ffffff",
+  "lang": "ar",
+  "dir": "rtl",
+  "description": "منصة مواد البناء الرائدة في المملكة العربية السعودية",
+  "categories": ["business", "shopping"],
+  "orientation": "portrait-primary"
+}
+

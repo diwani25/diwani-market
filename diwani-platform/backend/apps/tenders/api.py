@@ -328,6 +328,28 @@ def my_proposals(request: HttpRequest):
     return list(proposals)
 
 
+# ------------------------------------------------
+# File Upload Endpoint for Tender Attachments
+# ------------------------------------------------
+@router.post('/tenders/upload', response={201: MessageResponse, 400: dict}, auth=JWTAuth())
+def upload_tender_attachments(request: HttpRequest):
+    """Accept multipart/form-data files and return their URLs.
+    Expected fields: files (multiple)
+    """
+    try:
+        uploaded_files = request.FILES.getlist('files')
+        if not uploaded_files:
+            return 400, {'error': 'No files provided', 'success': False}
+        urls = []
+        from django.core.files.storage import default_storage
+        for f in uploaded_files:
+            path = default_storage.save(f'attachments/{f.name}', f)
+            url = default_storage.url(path)
+            urls.append(url)
+        return 201, {'message': 'Files uploaded', 'urls': urls, 'success': True}
+    except Exception as e:
+        return 400, {'error': str(e), 'success': False}
+
 @router.post('/tenders/proposals/{proposal_id}/withdraw', response={200: MessageResponse, 400: dict}, auth=VendorJWTAuth())
 def withdraw_proposal(request: HttpRequest, proposal_id: UUID):
     """سحب عرض سعر"""

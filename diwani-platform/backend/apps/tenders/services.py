@@ -14,6 +14,7 @@ from decimal import Decimal
 
 from django.contrib.gis.geos import Point
 from django.contrib.gis.measure import D
+from django.db import transaction
 from django.db.models import Q, Count, Avg
 from django.utils import timezone
 
@@ -319,6 +320,7 @@ class TenderService:
         proposal.accept()
         return proposal
     
+    @transaction.atomic
     def convert_to_order(
         self,
         proposal: TenderProposal,
@@ -331,13 +333,10 @@ class TenderService:
         """
         تحويل العرض المقبول إلى طلب آمن
         
-        هذه الدالة هي الجسر بين نظام RFQ ونظام ParentOrder:
-        1. تحليل السعر التفاوضي (شامل الضريبة أم لا)
-        2. تطبيق CommissionService و TaxService
-        3. إنشاء ParentOrder و Child Order
-        4. إنشاء payment session آمن
-        
-        ⚠️ CRITICAL: كل هذه العمليات تتم في transaction.atomic() واحد
+        ✅ [REF] تحديث جذري:
+        1. استخدام حقول الضريبة الصريحة من TenderProposal
+        2. ربط الطلب بالعرض مباشرة (related_proposal)
+        3. استخدام custom_item بدلاً من البحث عن منتج وهمي
         """
         from django.db import transaction
         from decimal import Decimal
@@ -359,19 +358,11 @@ class TenderService:
             proposal.revert_to_pending()
             raise ValueError('انتهت صلاحية العرض. يرجى تقديم عرض جديد')
         
-        # التحليل الذكي للسعر التفاوضي
-        # المورد قد يكتب في notes: "شامل الضريبة والتوصيل" أو "غير شامل الضريبة"
-        proposal_notes_lower = proposal.notes.lower() if proposal.notes else ''
-        includes_tax = 'شامل الضريبة' in proposal_notes_lower or 'شامل' in proposal_notes_lower
-        includes_delivery = 'شامل التوصيل' in proposal_notes_lower or 'شامل' in proposal_notes_lower
-        
-        # السعر الأساسي من العرض
+        # ✅ [FIX] استخدام الحقول الصريحة
         proposal_price = proposal.price
+        tax_rate = proposal.tax_percentage / Decimal('100')
         
-        # حساب الضريبة (15% في السعودية)
-        tax_rate = Decimal('0.15')
-        
-        if includes_tax:
+        if proposal.is_tax_inclusive:
             # السعر شامل الضريبة - نحسب السعر قبل الضريبة
             subtotal = proposal_price / (Decimal('1') + tax_rate)
             tax_amount = proposal_price - subtotal
@@ -384,21 +375,24 @@ class TenderService:
         subtotal = subtotal.quantize(Decimal('0.01'))
         tax_amount = tax_amount.quantize(Decimal('0.01'))
         
-        # حساب رسوم التوصيل (إذا لم تكن مشمولة)
+        # حساب رسوم التوصيل
+        # TODO: يمكن لاحقاً إضافة حقل is_delivery_inclusive في الموديل أيضاً
+        proposal_notes_lower = proposal.notes.lower() if proposal.notes else ''
+        includes_delivery = 'شامل التوصيل' in proposal_notes_lower or 'شامل' in proposal_notes_lower
+        
         delivery_fee = Decimal('0')
         if not includes_delivery and delivery_type != 'pickup':
-            # تقدير رسوم التوصيل (يمكن تحسينها لاحقاً)
             delivery_fee = Decimal('50.00')  # افتراضي
         
         # المجموع الإجمالي
         total_amount = subtotal + tax_amount + delivery_fee
         
-        # حساب العمولات باستخدام CommissionService
+        # حساب العمولات
         split = commission_service.calculate_split(
             order_amount=subtotal,
             delivery_amount=delivery_fee,
             vendor_id=str(vendor.id),
-            driver_id=None,  # لا يوجد سائق بعد
+            driver_id=None,
             category_id=str(tender.categories.first().id) if tender.categories.exists() else None
         )
         
@@ -413,31 +407,31 @@ class TenderService:
             except UserAddress.DoesNotExist:
                 pass
         
-        # ⚠️ CRITICAL: كل شيء في transaction.atomic() واحد
+        # ⚠️ تنفيذ التغييرات في Transaction
         with transaction.atomic():
-            # 1. إنشاء ParentOrder (طلب رئيسي)
+            # 1. إنشاء ParentOrder
             parent_order = Order.objects.create(
                 id=uuid.uuid4(),
                 customer=customer,
-                vendor=None,  # ParentOrder لا يحتوي على vendor مباشر
+                vendor=None,
                 order_type=OrderType.MIXED,
                 status=OrderStatus.DRAFT,
                 payment_method=payment_method,
                 delivery_type=delivery_type,
                 delivery_address=delivery_address,
                 delivery_notes=delivery_notes or f'مناقصة: {tender.title}',
-                customer_notes=f'تم التحويل من مناقصة: {tender.title}\nالعرض المقبول: {proposal.vendor.name}\nملاحظات المورد: {proposal.notes or "لا توجد"}',
-                ip_address='',  # سيتم ملؤه من API
+                customer_notes=f'تم التحويل من مناقصة: {tender.title}\nملاحظات المورد: {proposal.notes or "لا توجد"}',
                 source='tender',
                 is_parent=True,
-                # المبالغ
+                related_proposal=proposal,  # ✅ ربط مباشر
+                tax_percentage=proposal.tax_percentage,  # ✅ نقل نسبة الضريبة
                 subtotal=subtotal,
                 tax_amount=tax_amount,
                 delivery_fee=delivery_fee,
                 total_amount=total_amount,
             )
             
-            # 2. إنشاء Child Order (الطلب الفرعي للمورد الفائز)
+            # 2. إنشاء Child Order
             child_order = Order.objects.create(
                 id=uuid.uuid4(),
                 customer=customer,
@@ -448,99 +442,29 @@ class TenderService:
                 payment_method=payment_method,
                 delivery_type=delivery_type,
                 delivery_address=delivery_address,
-                delivery_notes=delivery_notes or '',
-                customer_notes=f'مناقصة: {tender.title}',
-                ip_address='',
                 source='tender',
                 is_parent=False,
-                # المبالغ
+                tax_percentage=proposal.tax_percentage,  # ✅ نقل نسبة الضريبة
                 subtotal=subtotal,
                 tax_amount=tax_amount,
                 delivery_fee=delivery_fee,
                 total_amount=total_amount,
             )
             
-            # 3. إنشاء OrderItem (عنصر الطلب)
-            # ⚠️ CRITICAL: يجب إنشاء OrderItem واحد على الأقل
-            # نستخدم التصنيفات من TenderRequest لإنشاء عناصر
-            from apps.products.models import Product
+            # 3. إنشاء OrderItem (بند مخصص - لا حاجة لمنتج وهمي)
+            OrderItem.objects.create(
+                order=child_order,
+                product=None,  # ✅ يسمح الآن بـ null
+                is_custom_item=True,  # ✅ تميزه كطلب خاص
+                custom_description=f"عرض مناقصة: {tender.title} - {proposal.notes[:100]}",
+                unit_price=subtotal,
+                quantity=Decimal('1'),
+                total_price=subtotal,
+            )
             
-            items_created = False
-            
-            if tender.categories.exists():
-                # تقسيم السعر على عدد التصنيفات (تقريبي)
-                price_per_category = subtotal / tender.categories.count()
-                price_per_category = price_per_category.quantize(Decimal('0.01'))
-                
-                for category in tender.categories.all():
-                    # البحث عن منتج في هذا التصنيف من المورد
-                    product = Product.objects.filter(
-                        vendor=vendor,
-                        category=category,
-                        status='active'
-                    ).first()
-                    
-                    # إذا لم يوجد منتج من المورد، نبحث في التصنيف عامة
-                    if not product:
-                        product = Product.objects.filter(
-                            category=category,
-                            status='active'
-                        ).first()
-                    
-                    # إذا وجدنا منتج، ننشئ OrderItem
-                    if product:
-                        OrderItem.objects.create(
-                            order=child_order,
-                            product=product,
-                            variant=None,
-                            unit_price=price_per_category,
-                            quantity=Decimal('1'),
-                            total_price=price_per_category,
-                            pricing_type='fixed',
-                            selected_options={},
-                            options_price=Decimal('0'),
-                        )
-                        items_created = True
-            
-            # إذا لم يتم إنشاء أي عنصر (لا توجد تصنيفات أو لم نجد منتجات)
-            if not items_created:
-                # نبحث عن أي منتج من المورد
-                product = Product.objects.filter(
-                    vendor=vendor,
-                    status='active'
-                ).first()
-                
-                # إذا لم يوجد منتج من المورد، نبحث عن أي منتج نشط
-                if not product:
-                    product = Product.objects.filter(
-                        status='active'
-                    ).first()
-                
-                # ⚠️ CRITICAL: إذا لم نجد منتج على الإطلاق، نرفع خطأ
-                # لأن OrderItem يتطلب product (ForeignKey required)
-                if not product:
-                    raise ValueError(
-                        f'لا يمكن إنشاء الطلب: لا توجد منتجات متاحة. '
-                        f'يرجى التأكد من وجود منتجات نشطة في النظام.'
-                    )
-                
-                # إنشاء OrderItem واحد بالسعر الكامل
-                OrderItem.objects.create(
-                    order=child_order,
-                    product=product,
-                    variant=None,
-                    unit_price=subtotal,
-                    quantity=Decimal('1'),
-                    total_price=subtotal,
-                    pricing_type='fixed',
-                    selected_options={},
-                    options_price=Decimal('0'),
-                )
-            
-            # 4. تحديث المبالغ الإجمالية
+            # 4. تحديث المبالغ
             child_order.calculate_totals()
             child_order.save()
-            
             parent_order.calculate_totals()
             parent_order.save()
             
@@ -548,7 +472,7 @@ class TenderService:
             order_service = OrderService()
             payment_url = order_service._create_payment_session(parent_order)
             
-            # 6. تحديث حالة الطلب إلى PENDING_PAYMENT
+            # 6. تحديث الحالة
             parent_order.update_status(OrderStatus.PENDING_PAYMENT, customer, 'بانتظار الدفع - مناقصة')
             child_order.update_status(OrderStatus.PENDING_PAYMENT, customer, 'بانتظار الدفع - مناقصة')
             

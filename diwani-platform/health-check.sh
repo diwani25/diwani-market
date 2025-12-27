@@ -74,11 +74,11 @@ fi
 # 4. Check backend API
 # ===================================
 echo -e "${YELLOW}🌐 التحقق من Backend API...${NC}"
-if curl -f http://localhost:8000/api/health/ &> /dev/null; then
+if curl -f -H 'Host: www.diwani-ai.com' http://localhost/api/health/ &> /dev/null; then
     echo -e "${GREEN}✅ Backend API: جاهز${NC}"
     
     # Get health details
-    HEALTH_RESPONSE=$(curl -s http://localhost:8000/api/health/)
+    HEALTH_RESPONSE=$(curl -s -H 'Host: www.diwani-ai.com' http://localhost/api/health/)
     echo -e "${YELLOW}   Response: $HEALTH_RESPONSE${NC}"
 else
     echo -e "${RED}❌ Backend API: غير جاهز${NC}"

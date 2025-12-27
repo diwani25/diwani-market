@@ -21,7 +21,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import Any, Callable, Dict, List, Optional, Set
+from typing import Awaitable, Any, Callable, Dict, List, Optional, Set, Union
 
 import redis.asyncio as aioredis
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
@@ -72,7 +72,7 @@ class ConnectionInfo:
     """معلومات الاتصال"""
 
     connection_id: str = field(default_factory=lambda: str(uuid.uuid4()))
-    user_id: Optional[int] = None
+    user_id: Optional[str] = None
     session_id: Optional[str] = None
     device_id: Optional[str] = None
 
@@ -334,7 +334,7 @@ class ConnectionManager:
             return
 
         self._connections: Dict[str, 'BaseWebSocketConsumer'] = {}
-        self._user_connections: Dict[int, Set[str]] = {}
+        self._user_connections: Dict[str, Set[str]] = {}
         self._group_connections: Dict[str, Set[str]] = {}
         self._connection_info: Dict[str, ConnectionInfo] = {}
 
@@ -492,14 +492,22 @@ class ConnectionManager:
         if info:
             info.groups.discard(group_name)
 
+    @staticmethod
+    def _normalize_user_id(user_id: Union[str, int, uuid.UUID]) -> str:
+        """توحيد تمثيل معرف المستخدم كسلسلة نصية"""
+        if isinstance(user_id, uuid.UUID):
+            return str(user_id)
+        return str(user_id)
+
     async def send_to_user(
         self,
-        user_id: int,
+        user_id: Union[str, int, uuid.UUID],
         message: Dict[str, Any],
         exclude_connection: Optional[str] = None,
     ) -> int:
         """إرسال رسالة لجميع اتصالات مستخدم"""
-        connection_ids = self._user_connections.get(user_id, set())
+        user_key = self._normalize_user_id(user_id)
+        connection_ids = self._user_connections.get(user_key, set())
         sent_count = 0
 
         for connection_id in connection_ids:
@@ -573,19 +581,21 @@ class ConnectionManager:
         """الحصول على معلومات اتصال"""
         return self._connection_info.get(connection_id)
 
-    def get_user_connections(self, user_id: int) -> List[str]:
+    def get_user_connections(self, user_id: Union[str, int, uuid.UUID]) -> List[str]:
         """الحصول على اتصالات مستخدم"""
-        return list(self._user_connections.get(user_id, set()))
+        user_key = self._normalize_user_id(user_id)
+        return list(self._user_connections.get(user_key, set()))
 
     def get_group_members(self, group_name: str) -> List[str]:
         """الحصول على أعضاء مجموعة"""
         return list(self._group_connections.get(group_name, set()))
 
-    def is_user_online(self, user_id: int) -> bool:
+    def is_user_online(self, user_id: Union[str, int, uuid.UUID]) -> bool:
         """التحقق من اتصال المستخدم"""
-        return user_id in self._user_connections and len(self._user_connections[user_id]) > 0
+        user_key = self._normalize_user_id(user_id)
+        return user_key in self._user_connections and len(self._user_connections[user_key]) > 0
 
-    def get_online_users(self) -> List[int]:
+    def get_online_users(self) -> List[str]:
         """الحصول على قائمة المستخدمين المتصلين"""
         return list(self._user_connections.keys())
 
@@ -793,8 +803,14 @@ class BaseWebSocketConsumer(AsyncJsonWebsocketConsumer):
             await self.close(code=4001)
             return
 
+        if not self.connection_info:
+            logger.error("Connection info missing during authentication")
+            await self.close(code=4001)
+            return
+
         # تحديث معلومات الاتصال
-        self.connection_info.user_id = user.id
+        normalized_user_id = str(user.id)
+        self.connection_info.user_id = normalized_user_id
         self.connection_info.state = ConnectionState.CONNECTED
 
         # تسجيل الاتصال
@@ -803,7 +819,7 @@ class BaseWebSocketConsumer(AsyncJsonWebsocketConsumer):
         # إرسال تأكيد المصادقة
         await self.send_json({
             'type': 'auth.success',
-            'user_id': user.id,
+            'user_id': normalized_user_id,
             'connection_id': self.connection_info.connection_id,
         })
 

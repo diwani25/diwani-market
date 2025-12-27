@@ -633,6 +633,48 @@ def get_nearby_drivers(
     }
 
 
+@router.get("/drivers/available", auth=JWTAuth())
+def get_available_drivers(request):
+    """السائقين المتاحين للمورد - يعرض سائقي أسطول المتجر"""
+    user = get_current_user(request)
+    
+    # Check if user is a vendor
+    if not hasattr(user, 'vendor_profile') or not user.vendor_profile:
+        return {"drivers": [], "total": 0}
+    
+    store = user.vendor_profile.store if hasattr(user.vendor_profile, 'store') else None
+    if not store:
+        return {"drivers": [], "total": 0}
+    
+    # Get available drivers - online and available
+    from apps.users.models import User, UserType, DriverProfile
+    
+    available_drivers = []
+    
+    # Option 1: Get drivers linked to this store (if such relationship exists)
+    # Option 2: Get all online/available drivers
+    driver_locations = DriverLocation.objects.filter(
+        is_online=True,
+        is_available=True,
+        is_on_delivery=False
+    ).select_related('driver')[:20]
+    
+    for loc in driver_locations:
+        driver = loc.driver
+        driver_profile = getattr(driver, 'driver_profile', None)
+        
+        available_drivers.append({
+            'id': str(driver.id),
+            'name': driver.full_name or driver.first_name or 'سائق',
+            'phone': driver.phone_number or '',
+            'vehicle': driver_profile.vehicle_plate if driver_profile else '',
+            'rating': float(getattr(driver_profile, 'average_rating', 0) or 0) if driver_profile else 0,
+            'is_available': True
+        })
+    
+    return {"drivers": available_drivers, "total": len(available_drivers)}
+
+
 # =============================================
 # Statistics Endpoints
 # =============================================

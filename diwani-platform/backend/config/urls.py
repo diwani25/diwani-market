@@ -9,6 +9,47 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from ninja_extra import NinjaExtraAPI
+from django.http import JsonResponse
+import logging
+import traceback
+
+logger = logging.getLogger(__name__)
+
+# ===================================
+# Custom Exception Handler
+# ===================================
+def custom_exception_handler(request, exc):
+    """
+    معالج أخطاء مخصص يسجل الـ Traceback الكامل
+    """
+    error_type = type(exc).__name__
+    error_message = str(exc)
+    error_traceback = traceback.format_exc()
+    
+    # تسجيل الخطأ الكامل في السجلات
+    logger.error(f'=== NINJA API EXCEPTION ===')
+    logger.error(f'Path: {request.path}')
+    logger.error(f'Method: {request.method}')
+    logger.error(f'Error Type: {error_type}')
+    logger.error(f'Error Message: {error_message}')
+    logger.error(f'Full Traceback:\n{error_traceback}')
+    logger.error(f'=== END NINJA EXCEPTION ===')
+    
+    # في وضع التطوير، أظهر التفاصيل الكاملة
+    if settings.DEBUG:
+        return JsonResponse({
+            'error': error_message,
+            'error_type': error_type,
+            'traceback': error_traceback,
+            'path': request.path,
+        }, status=500)
+    
+    # في الإنتاج، رسالة عامة مع نوع الخطأ للتشخيص
+    return JsonResponse({
+        'error': 'حدث خطأ في الخادم',
+        'code': 'internal_server_error',
+        'error_type': error_type,
+    }, status=500)
 
 # ===================================
 # API Configuration
@@ -54,6 +95,10 @@ api = NinjaExtraAPI(
     ''',
     urls_namespace='api',
 )
+
+# تسجيل exception handler المخصص
+api.exception_handler(Exception)(custom_exception_handler)
+
 
 # ===================================
 # Register API Routers
@@ -160,11 +205,11 @@ def _get_platform_stats(request):
 
             # حساب الإحصائيات الحقيقية
             total_suppliers = VendorProfile.objects.filter(
-                is_verified=True
-            ).count() or 0
+                verification_status='verified'
+            ).count() or VendorProfile.objects.count() or 0
 
             total_products = Product.objects.filter(
-                status='active'
+                status__in=['active', 'published']
             ).count() or 0
 
             total_orders = Order.objects.filter(
@@ -175,9 +220,10 @@ def _get_platform_stats(request):
                 is_active=True
             ).count() or 0
 
-            # متوسط التقييم
-            avg_rating = Order.objects.filter(
-                rating__isnull=False
+            # متوسط التقييم - من مراجعات المنتجات
+            from apps.products.models import ProductReview
+            avg_rating = ProductReview.objects.filter(
+                is_approved=True
             ).aggregate(avg=Avg('rating'))['avg'] or 4.8
 
             stats = {

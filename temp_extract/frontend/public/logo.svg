@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f97316;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#ea580c;stop-opacity:1" />
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#000" flood-opacity="0.15"/>
+    </filter>
+  </defs>
+  
+  <!-- Background Circle -->
+  <circle cx="256" cy="256" r="240" fill="url(#bgGradient)" filter="url(#shadow)"/>
+  
+  <!-- Inner Circle (subtle) -->
+  <circle cx="256" cy="256" r="200" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+  
+  <!-- Arabic Letter "د" (Daal) - Stylized -->
+  <text 
+    x="256" 
+    y="320" 
+    font-family="Tajawal, Arial, sans-serif" 
+    font-size="280" 
+    font-weight="700" 
+    fill="white" 
+    text-anchor="middle"
+    style="filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));"
+  >د</text>
+  
+  <!-- Decorative Elements -->
+  <circle cx="380" cy="140" r="12" fill="rgba(255,255,255,0.6)"/>
+  <circle cx="410" cy="180" r="6" fill="rgba(255,255,255,0.4)"/>
+</svg>
+

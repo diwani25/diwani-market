@@ -1,0 +1,151 @@
+{
+  "common": {
+    "or": "or",
+    "and": "and",
+    "back": "Back",
+    "next": "Next",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "search": "Search",
+    "loading": "Loading...",
+    "noResults": "No results found"
+  },
+  "nav": {
+    "home": "Home",
+    "products": "Products",
+    "suppliers": "Suppliers",
+    "login": "Login",
+    "register": "Register",
+    "logout": "Logout",
+    "dashboard": "Dashboard"
+  },
+  "auth": {
+    "login": {
+      "title": "Welcome Back",
+      "subtitle": "Login to your Diwani account",
+      "phone": "Phone Number",
+      "phonePlaceholder": "05xxxxxxxx",
+      "sendOtp": "Send Verification Code",
+      "sending": "Sending...",
+      "noAccount": "Don't have an account?",
+      "createAccount": "Create Account",
+      "terms": "By logging in, you agree to our",
+      "termsLink": "Terms of Service",
+      "privacyLink": "Privacy Policy"
+    },
+    "register": {
+      "title": "Create Account",
+      "subtitle": "Join Diwani Platform",
+      "accountType": "Account Type",
+      "customer": "Customer",
+      "customerDesc": "Buy building materials",
+      "vendor": "Supplier",
+      "vendorDesc": "Sell building materials",
+      "driver": "Driver",
+      "driverDesc": "Deliver orders",
+      "firstName": "First Name",
+      "lastName": "Last Name",
+      "email": "Email",
+      "optional": "Optional",
+      "companyName": "Company Name",
+      "commercialRegister": "Commercial Register",
+      "taxNumber": "Tax Number",
+      "nationalId": "National ID",
+      "licenseNumber": "License Number",
+      "licenseExpiry": "License Expiry",
+      "vehicleType": "Vehicle Type",
+      "createAccount": "Create Account",
+      "creating": "Creating account...",
+      "hasAccount": "Already have an account?",
+      "login": "Login",
+      "success": "Welcome to Diwani!",
+      "successMessage": "Your account has been created successfully. Redirecting..."
+    },
+    "otp": {
+      "title": "Verify Phone",
+      "subtitle": "Enter the verification code sent to",
+      "code": "Verification Code",
+      "verify": "Verify",
+      "verifying": "Verifying...",
+      "resend": "Resend Code",
+      "resendIn": "Resend in",
+      "seconds": "seconds",
+      "changePhone": "Change phone number"
+    }
+  },
+  "home": {
+    "hero": {
+      "badge": "🏗️ The Leading Building Materials Platform in KSA",
+      "title": "Diwani",
+      "titleHighlight": "Your Partner in Building & Finishing",
+      "subtitle": "Connect directly with top suppliers, compare prices, and launch your tenders with ease",
+      "searchPlaceholder": "Search for building materials...",
+      "searchButton": "Search",
+      "ctaPrimary": "Start Your Journey",
+      "ctaSecondary": "Browse Products"
+    },
+    "stats": {
+      "suppliers": "Trusted Suppliers",
+      "products": "Diverse Products",
+      "orders": "Completed Orders",
+      "rating": "Customer Rating"
+    },
+    "categories": {
+      "title": "Building Material Categories",
+      "subtitle": "Choose from a wide range of high-quality building materials"
+    },
+    "featured": {
+      "title": "Featured Products",
+      "subtitle": "Latest and best products from our featured suppliers",
+      "viewAll": "View All Products"
+    },
+    "why": {
+      "title": "Why Choose Our Platform?",
+      "subtitle": "We offer the best experience for buying building materials",
+      "quality": {
+        "title": "Guaranteed Quality",
+        "desc": "All our products are from certified suppliers and comply with Saudi specifications"
+      },
+      "delivery": {
+        "title": "Fast Delivery",
+        "desc": "Reliable and fast delivery service across Saudi Arabia"
+      },
+      "prices": {
+        "title": "Competitive Prices",
+        "desc": "We guarantee you the best prices with the ability to compare different suppliers"
+      }
+    },
+    "contact": {
+      "title": "Contact Us",
+      "subtitle": "We are here to help you with all your needs",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "addressValue": "Riyadh, Saudi Arabia"
+    }
+  },
+  "errors": {
+    "required": "This field is required",
+    "invalidPhone": "Invalid phone number. Must be a Saudi number (05xxxxxxxx)",
+    "invalidEmail": "Invalid email address",
+    "invalidOtp": "Invalid verification code",
+    "phoneExists": "This number is already registered. Please login instead.",
+    "phoneNotRegistered": "Phone number not registered. Please create an account.",
+    "serverError": "Server error. Please try again."
+  },
+  "success": {
+    "sent": "Sent successfully",
+    "saved": "Saved successfully"
+  },
+  "roles": {
+    "customer": "Customer",
+    "supplier": "Supplier",
+    "vendor": "Vendor",
+    "driver": "Driver",
+    "admin": "Admin"
+  }
+}
+

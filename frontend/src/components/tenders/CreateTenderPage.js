@@ -7,6 +7,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
 import axios from '../../config/axios/interceptors';
@@ -20,10 +21,11 @@ import {
 } from '@heroicons/react/24/outline';
 
 const CreateTenderPage = () => {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
-  
+
   const [loading, setLoading] = useState(false);
   const [categories, setCategories] = useState([]);
   const [formData, setFormData] = useState({
@@ -82,13 +84,24 @@ const CreateTenderPage = () => {
     }));
   };
 
-  const handleFileUpload = (e) => {
+  const handleFileUpload = async (e) => {
     const files = Array.from(e.target.files);
-    // TODO: رفع الملفات إلى السيرفر والحصول على URLs
-    setFormData(prev => ({
-      ...prev,
-      attachments: [...prev.attachments, ...files.map(f => f.name)]
-    }));
+    if (files.length === 0) return;
+    const formDataFiles = new FormData();
+    files.forEach(f => formDataFiles.append('files', f));
+    try {
+      const uploadResp = await axios.post('/tenders/upload', formDataFiles, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      const urls = uploadResp.data.urls || [];
+      setFormData(prev => ({
+        ...prev,
+        attachments: [...prev.attachments, ...urls]
+      }));
+    } catch (err) {
+      console.error('Upload error:', err);
+      toast.error(t('toast.error'), t('common.errorUploading'));
+    }
   };
 
   const removeAttachment = (index) => {
@@ -100,40 +113,40 @@ const CreateTenderPage = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     // التحقق من البيانات المطلوبة
     if (!formData.title.trim()) {
-      toast.error('عنوان مطلوب', 'يرجى إدخال عنوان المناقصة');
+      toast.error(t('tenders.createTender.titleRequired'), t('tenders.createTender.enterTitle'));
       return;
     }
-    
+
     if (!formData.description.trim()) {
-      toast.error('وصف مطلوب', 'يرجى إدخال وصف تفصيلي للمناقصة');
+      toast.error(t('tenders.createTender.descRequired'), t('tenders.createTender.enterDesc'));
       return;
     }
-    
+
     if (!formData.latitude || !formData.longitude) {
-      toast.error('موقع مطلوب', 'يرجى تحديد موقع المشروع على الخريطة');
+      toast.error(t('tenders.createTender.locationRequired'), t('tenders.createTender.selectLocation'));
       return;
     }
-    
+
     if (formData.category_ids.length === 0) {
-      toast.error('تصنيفات مطلوبة', 'يرجى اختيار تصنيف واحد على الأقل');
+      toast.error(t('tenders.createTender.categoryRequired'), t('tenders.createTender.selectCategory'));
       return;
     }
-    
+
     if (!formData.deadline) {
-      toast.error('موعد إغلاق مطلوب', 'يرجى تحديد موعد إغلاق المناقصة');
+      toast.error(t('tenders.createTender.deadlineRequired'), t('tenders.createTender.selectDeadline'));
       return;
     }
-    
+
     if (!formData.city) {
-      toast.error('مدينة مطلوبة', 'يرجى إدخال المدينة');
+      toast.error(t('tenders.createTender.cityRequired'), t('tenders.createTender.enterCity'));
       return;
     }
 
     setLoading(true);
-    
+
     try {
       const payload = {
         title: formData.title,
@@ -151,16 +164,16 @@ const CreateTenderPage = () => {
         expected_end_date: formData.expected_end_date || null,
         attachments: formData.attachments
       };
-      
+
       const response = await axios.post('/tenders/tenders', payload);
-      
-      toast.success('تم إنشاء المناقصة', 'تم إنشاء المناقصة بنجاح. يمكنك نشرها الآن.');
+
+      toast.success(t('tenders.createTender.created'), t('tenders.createTender.createdSuccess'));
       navigate(`/tenders/${response.data.id}`);
-      
+
     } catch (error) {
       console.error('Error creating tender:', error);
-      const errorMessage = error.response?.data?.error || 'حدث خطأ أثناء إنشاء المناقصة';
-      toast.error('خطأ', errorMessage);
+      const errorMessage = error.response?.data?.error || t('tenders.createTender.createError');
+      toast.error(t('toast.error'), errorMessage);
     } finally {
       setLoading(false);
     }
@@ -171,8 +184,8 @@ const CreateTenderPage = () => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">إنشاء مناقصة جديدة</h1>
-          <p className="text-gray-600 mt-2">اطرح طلبك واترك الموردين يتنافسون على أفضل عرض</p>
+          <h1 className="text-3xl font-bold text-gray-900">{t('tenders.createTender.title')}</h1>
+          <p className="text-gray-600 mt-2">{t('tenders.createTender.subtitle')}</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-6">
@@ -181,13 +194,13 @@ const CreateTenderPage = () => {
             <div className="card-header">
               <h2 className="text-lg font-semibold text-gray-900 flex items-center">
                 <DocumentTextIcon className="h-5 w-5 ml-2" />
-                معلومات المناقصة
+                {t('tenders.createTender.tenderInfo')}
               </h2>
             </div>
             <div className="card-body space-y-4">
               <div>
                 <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-2">
-                  عنوان المناقصة *
+                  {t('tenders.createTender.tenderTitle')} *
                 </label>
                 <input
                   type="text"
@@ -196,14 +209,14 @@ const CreateTenderPage = () => {
                   value={formData.title}
                   onChange={handleInputChange}
                   className="input-field"
-                  placeholder="مثال: مطلوب خرسانة وحديد لفيلا 400م"
+                  placeholder={t('tenders.createTender.tenderTitlePlaceholder')}
                   required
                 />
               </div>
-              
+
               <div>
                 <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
-                  الوصف التفصيلي *
+                  {t('tenders.createTender.description')} *
                 </label>
                 <textarea
                   id="description"
@@ -212,7 +225,7 @@ const CreateTenderPage = () => {
                   value={formData.description}
                   onChange={handleInputChange}
                   className="input-field"
-                  placeholder="وصف تفصيلي للمشروع والمتطلبات..."
+                  placeholder={t('tenders.createTender.descriptionPlaceholder')}
                   required
                 />
               </div>
@@ -224,14 +237,14 @@ const CreateTenderPage = () => {
             <div className="card-header">
               <h2 className="text-lg font-semibold text-gray-900 flex items-center">
                 <MapPinIcon className="h-5 w-5 ml-2" />
-                موقع المشروع
+                {t('tenders.createTender.projectLocation')}
               </h2>
             </div>
             <div className="card-body space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="city" className="block text-sm font-medium text-gray-700 mb-2">
-                    المدينة *
+                    {t('tenders.createTender.city')} *
                   </label>
                   <input
                     type="text"
@@ -240,14 +253,14 @@ const CreateTenderPage = () => {
                     value={formData.city}
                     onChange={handleInputChange}
                     className="input-field"
-                    placeholder="الرياض"
+                    placeholder={t('tenders.createTender.cityPlaceholder')}
                     required
                   />
                 </div>
-                
+
                 <div>
                   <label htmlFor="district" className="block text-sm font-medium text-gray-700 mb-2">
-                    الحي (اختياري)
+                    {t('tenders.createTender.district')}
                   </label>
                   <input
                     type="text"
@@ -256,14 +269,14 @@ const CreateTenderPage = () => {
                     value={formData.district}
                     onChange={handleInputChange}
                     className="input-field"
-                    placeholder="الملقا"
+                    placeholder={t('tenders.createTender.districtPlaceholder')}
                   />
                 </div>
               </div>
-              
+
               <div>
                 <label htmlFor="location_address" className="block text-sm font-medium text-gray-700 mb-2">
-                  عنوان المشروع *
+                  {t('tenders.createTender.projectAddress')} *
                 </label>
                 <textarea
                   id="location_address"
@@ -272,14 +285,14 @@ const CreateTenderPage = () => {
                   value={formData.location_address}
                   onChange={handleInputChange}
                   className="input-field"
-                  placeholder="العنوان الكامل للموقع"
+                  placeholder={t('tenders.createTender.addressPlaceholder')}
                   required
                 />
               </div>
-              
+
               {/* TODO: إضافة خريطة لاختيار الموقع */}
               <div className="p-4 bg-gray-100 rounded-lg text-center text-gray-500">
-                🗺️ خريطة اختيار الموقع (قريباً)
+                🗺️ {t('tenders.createTender.mapComingSoon')}
               </div>
             </div>
           </div>
@@ -287,18 +300,17 @@ const CreateTenderPage = () => {
           {/* التصنيفات */}
           <div className="card">
             <div className="card-header">
-              <h2 className="text-lg font-semibold text-gray-900">التصنيفات المطلوبة *</h2>
+              <h2 className="text-lg font-semibold text-gray-900">{t('tenders.createTender.categoriesRequired')} *</h2>
             </div>
             <div className="card-body">
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {categories.map((category) => (
                   <label
                     key={category.id}
-                    className={`flex items-center p-3 border rounded-lg cursor-pointer transition ${
-                      formData.category_ids.includes(category.id)
-                        ? 'border-blue-500 bg-blue-50'
-                        : 'border-gray-200 hover:bg-gray-50'
-                    }`}
+                    className={`flex items-center p-3 border rounded-lg cursor-pointer transition ${formData.category_ids.includes(category.id)
+                      ? 'border-blue-500 bg-blue-50'
+                      : 'border-gray-200 hover:bg-gray-50'
+                      }`}
                   >
                     <input
                       type="checkbox"
@@ -313,7 +325,7 @@ const CreateTenderPage = () => {
                 ))}
               </div>
               {categories.length === 0 && (
-                <p className="text-gray-500 text-center py-4">جاري تحميل التصنيفات...</p>
+                <p className="text-gray-500 text-center py-4">{t('tenders.createTender.loadingCategories')}</p>
               )}
             </div>
           </div>
@@ -323,14 +335,14 @@ const CreateTenderPage = () => {
             <div className="card-header">
               <h2 className="text-lg font-semibold text-gray-900 flex items-center">
                 <CurrencyDollarIcon className="h-5 w-5 ml-2" />
-                الميزانية (اختياري)
+                {t('tenders.createTender.budgetOptional')}
               </h2>
             </div>
             <div className="card-body">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="budget_min" className="block text-sm font-medium text-gray-700 mb-2">
-                    الحد الأدنى (ريال)
+                    {t('tenders.createTender.budgetMin')}
                   </label>
                   <input
                     type="number"
@@ -343,10 +355,10 @@ const CreateTenderPage = () => {
                     min="0"
                   />
                 </div>
-                
+
                 <div>
                   <label htmlFor="budget_max" className="block text-sm font-medium text-gray-700 mb-2">
-                    الحد الأقصى (ريال)
+                    {t('tenders.createTender.budgetMax')}
                   </label>
                   <input
                     type="number"
@@ -368,13 +380,13 @@ const CreateTenderPage = () => {
             <div className="card-header">
               <h2 className="text-lg font-semibold text-gray-900 flex items-center">
                 <CalendarIcon className="h-5 w-5 ml-2" />
-                المواعيد
+                {t('tenders.createTender.dates')}
               </h2>
             </div>
             <div className="card-body space-y-4">
               <div>
                 <label htmlFor="deadline" className="block text-sm font-medium text-gray-700 mb-2">
-                  موعد إغلاق المناقصة *
+                  {t('tenders.createTender.closeDate')} *
                 </label>
                 <input
                   type="datetime-local"
@@ -386,11 +398,11 @@ const CreateTenderPage = () => {
                   required
                 />
               </div>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="expected_start_date" className="block text-sm font-medium text-gray-700 mb-2">
-                    تاريخ البدء المتوقع (اختياري)
+                    {t('tenders.createTender.expectedStart')}
                   </label>
                   <input
                     type="date"
@@ -401,10 +413,10 @@ const CreateTenderPage = () => {
                     className="input-field"
                   />
                 </div>
-                
+
                 <div>
                   <label htmlFor="expected_end_date" className="block text-sm font-medium text-gray-700 mb-2">
-                    تاريخ الانتهاء المتوقع (اختياري)
+                    {t('tenders.createTender.expectedEnd')}
                   </label>
                   <input
                     type="date"
@@ -424,7 +436,7 @@ const CreateTenderPage = () => {
             <div className="card-header">
               <h2 className="text-lg font-semibold text-gray-900 flex items-center">
                 <PaperClipIcon className="h-5 w-5 ml-2" />
-                الملفات المرفقة (اختياري)
+                {t('tenders.createTender.attachmentsOptional')}
               </h2>
             </div>
             <div className="card-body">
@@ -441,9 +453,9 @@ const CreateTenderPage = () => {
                 className="flex items-center justify-center p-4 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50"
               >
                 <PaperClipIcon className="h-5 w-5 ml-2 text-gray-400" />
-                <span className="text-gray-600">اضغط لرفع الملفات (PDF, Excel, Images)</span>
+                <span className="text-gray-600">{t('tenders.createTender.uploadFiles')}</span>
               </label>
-              
+
               {formData.attachments.length > 0 && (
                 <div className="mt-4 space-y-2">
                   {formData.attachments.map((file, index) => (
@@ -470,7 +482,7 @@ const CreateTenderPage = () => {
               onClick={() => navigate(-1)}
               className="btn-secondary"
             >
-              إلغاء
+              {t('tenders.createTender.cancel')}
             </button>
             <button
               type="submit"
@@ -480,10 +492,10 @@ const CreateTenderPage = () => {
               {loading ? (
                 <>
                   <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white ml-2"></div>
-                  جاري الإنشاء...
+                  {t('tenders.createTender.creating')}
                 </>
               ) : (
-                'إنشاء المناقصة'
+                t('tenders.createTender.create')
               )}
             </button>
           </div>

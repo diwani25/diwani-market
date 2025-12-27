@@ -1,0 +1,81 @@
+{
+                                        "market_terms": {
+                                                                                "pipes": {
+                                                                                                                        "ar": "مواسير / أنابيب",
+                                                                                                                        "en": "Pipes",
+                                                                                                                        "saudi_slang": [
+                                                                                                                                                                "لي",
+                                                                                                                                                                "ليات",
+                                                                                                                                                                "بيبات"
+                                                                                                                        ],
+                                                                                                                        "standards": [
+                                                                                                                                                                "SDR 11",
+                                                                                                                                                                "SDR 17",
+                                                                                                                                                                "PN 16"
+                                                                                                                        ],
+                                                                                                                        "brands": [
+                                                                                                                                                                "Nepro",
+                                                                                                                                                                "Al-Rajhi",
+                                                                                                                                                                "Saudi Pipes"
+                                                                                                                        ]
+                                                                                },
+                                                                                "cement": {
+                                                                                                                        "ar": "أسمنت",
+                                                                                                                        "en": "Cement",
+                                                                                                                        "saudi_types": [
+                                                                                                                                                                "مقاوم للكبريتات",
+                                                                                                                                                                "بورتلاندي عادي",
+                                                                                                                                                                "أبيض"
+                                                                                                                        ],
+                                                                                                                        "brands": [
+                                                                                                                                                                "أسمنت اليمامة",
+                                                                                                                                                                "أسمنت القصيم",
+                                                                                                                                                                "أسمنت الجنوب"
+                                                                                                                        ]
+                                                                                },
+                                                                                "steel": {
+                                                                                                                        "ar": "حديد تسليح",
+                                                                                                                        "en": "Reinforcing Steel / Rebar",
+                                                                                                                        "brands": [
+                                                                                                                                                                "سابك / Sabic",
+                                                                                                                                                                "حديد الراجحي",
+                                                                                                                                                                "حديد الاتفاق"
+                                                                                                                        ],
+                                                                                                                        "grades": [
+                                                                                                                                                                "Grade 60",
+                                                                                                                                                                "Grade 40"
+                                                                                                                        ]
+                                                                                },
+                                                                                "electrical": {
+                                                                                                                        "terms": [
+                                                                                                                                                                "قواطع",
+                                                                                                                                                                "طبلون",
+                                                                                                                                                                "أفياش",
+                                                                                                                                                                "مفاتيح"
+                                                                                                                        ],
+                                                                                                                        "brands": [
+                                                                                                                                                                "شركة الفنار / Alfanar",
+                                                                                                                                                                "شنايدر / Schneider",
+                                                                                                                                                                "ليجراند / Legrand"
+                                                                                                                        ]
+                                                                                }
+                                        },
+                                        "saso_compliance": {
+                                                                                "required_labels": [
+                                                                                                                        "SASO Quality Mark",
+                                                                                                                        "IECEE",
+                                                                                                                        "G-Mark"
+                                                                                ],
+                                                                                "check_patterns": [
+                                                                                                                        "ISO 9001",
+                                                                                                                        "ASTM C150",
+                                                                                                                        "BS EN 197-1"
+                                                                                ]
+                                        },
+                                        "validation_rules": {
+                                                                                "price_logic": {
+                                                                                                                        "cement_bag_weight_kg": 50,
+                                                                                                                        "rebar_standard_length_m": 12
+                                                                                }
+                                        }
+}
