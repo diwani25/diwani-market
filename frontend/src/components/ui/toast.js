@@ -52,7 +52,7 @@ const ToastContainer = ({ toasts, removeToast }) => {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed top-4 right-4 z-50 space-y-2" style={{ direction: 'ltr' }}>
+    <div className="fixed top-4 left-4 z-50 space-y-2 w-full max-w-sm" dir="rtl">
       {toasts.map(toast => (
         <Toast key={toast.id} toast={toast} onRemove={removeToast} />
       ))}
@@ -88,11 +88,11 @@ const Toast = ({ toast, onRemove }) => {
   };
 
   return (
-    <div className={`flex items-start p-4 rounded-lg border shadow-lg max-w-sm ${getBgColor(toast.type)} animate-slide-in-right`}>
+    <div className={`flex items-start p-4 rounded-lg border shadow-lg w-full ${getBgColor(toast.type)} animate-slide-in-up`}>
       <div className="flex-shrink-0">
         {getIcon(toast.type)}
       </div>
-      <div className="ml-3 flex-1" style={{ direction: 'rtl' }}>
+      <div className="mr-3 flex-1">
         {toast.title && (
           <p className="text-sm font-semibold text-gray-900">{toast.title}</p>
         )}
@@ -102,7 +102,7 @@ const Toast = ({ toast, onRemove }) => {
       </div>
       <button
         onClick={() => onRemove(toast.id)}
-        className="flex-shrink-0 ml-2 text-gray-400 hover:text-gray-600"
+        className="flex-shrink-0 mr-2 text-gray-400 hover:text-gray-600"
       >
         <XMarkIcon className="h-4 w-4" />
       </button>

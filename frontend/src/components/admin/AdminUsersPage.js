@@ -402,7 +402,7 @@ const AdminUsersPage = () => {
                   </div>
                   <div>
                     <label className="text-sm text-gray-500">إجمالي الإنفاق</label>
-                    <p className="font-medium">{selectedUser.total_spent || 0} ر.س</p>
+                    <p className="font-medium" style={{ direction: 'ltr' }}>{selectedUser.total_spent || 0} ر.س</p>
                   </div>
                   <div>
                     <label className="text-sm text-gray-500">نقاط الولاء</label>

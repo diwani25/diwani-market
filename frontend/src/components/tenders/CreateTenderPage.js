@@ -341,6 +341,7 @@ const CreateTenderPage = () => {
                     className="input-field"
                     placeholder="50000"
                     min="0"
+                    style={{ direction: 'ltr' }}
                   />
                 </div>
                 
@@ -357,6 +358,7 @@ const CreateTenderPage = () => {
                     className="input-field"
                     placeholder="100000"
                     min="0"
+                    style={{ direction: 'ltr' }}
                   />
                 </div>
               </div>

@@ -189,7 +189,7 @@ const OpportunitiesPage = () => {
                         {opp.budget_min && opp.budget_max && (
                           <div className="flex items-center text-gray-600">
                             <CurrencyDollarIcon className="h-4 w-4 ml-1" />
-                            <span>
+                            <span style={{ direction: 'ltr' }}>
                               {opp.budget_min.toLocaleString()} - {opp.budget_max.toLocaleString()} ر.س
                             </span>
                           </div>

@@ -156,7 +156,7 @@ const MyTendersPage = () => {
                       <div className="mt-3 flex items-center text-gray-700">
                         <CurrencyDollarIcon className="h-4 w-4 ml-1" />
                         <span className="text-sm">
-                          الميزانية: {tender.budget_min.toLocaleString()} - {tender.budget_max.toLocaleString()} ر.س
+                          الميزانية: <span style={{ direction: 'ltr', display: 'inline-block' }}>{tender.budget_min.toLocaleString()} - {tender.budget_max.toLocaleString()}</span> ر.س
                         </span>
                       </div>
                     )}

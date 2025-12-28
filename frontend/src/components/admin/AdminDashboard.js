@@ -128,7 +128,7 @@ const AdminDashboard = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">المستخدمين</p>
-                <p className="text-2xl font-bold text-gray-900">
+                <p className="text-2xl font-bold text-gray-900" style={{ direction: 'ltr' }}>
                   {stats?.total_users || 0}
                 </p>
               </div>

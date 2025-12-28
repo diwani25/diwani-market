@@ -177,8 +177,9 @@ const LoginPage = () => {
                       setPhone(formatPhone(e.target.value));
                       setErrors({});
                     }}
-                    className={`input-field pr-10 text-left dir-ltr ${errors.phone ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : ''}`}
+                    className={`input-field pr-10 text-left ${errors.phone ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : ''}`}
                     placeholder="05xxxxxxxx"
+                    style={{ direction: 'ltr' }}
                     maxLength={10}
                   />
                 </div>

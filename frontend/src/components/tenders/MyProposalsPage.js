@@ -149,7 +149,7 @@ const MyProposalsPage = () => {
                       </div>
                       
                       <div className="mt-4">
-                        <p className="text-2xl font-bold text-blue-600 mb-2">
+                        <p className="text-2xl font-bold text-blue-600 mb-2" style={{ direction: 'ltr' }}>
                           {proposal.price.toLocaleString()} {proposal.currency}
                         </p>
                         
