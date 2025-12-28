@@ -95,7 +95,7 @@ const Navigation = () => {
                 to={item.href}
                 className="flex items-center space-x-2 space-x-reverse text-gray-700 hover:text-blue-600 transition-colors duration-200 px-3 py-2 rounded-lg hover:bg-blue-50"
               >
-                <item.icon className="h-5 w-5" />
+                <item.icon className="h-5 w-5 ml-2" />
                 <span className="font-medium">{item.name}</span>
               </Link>
             ))}
@@ -107,7 +107,7 @@ const Navigation = () => {
                 to={item.href}
                 className="flex items-center space-x-2 space-x-reverse text-gray-700 hover:text-blue-600 transition-colors duration-200 px-3 py-2 rounded-lg hover:bg-blue-50"
               >
-                <item.icon className="h-5 w-5" />
+                <item.icon className="h-5 w-5 ml-2" />
                 <span className="font-medium">{item.name}</span>
               </Link>
             ))}
@@ -116,9 +116,9 @@ const Navigation = () => {
             {isAuthenticated ? (
               <div className="flex items-center space-x-4 space-x-reverse">
                 <div className="flex items-center space-x-2 space-x-reverse text-gray-700">
-                  <UserCircleIcon className="h-6 w-6" />
+                  <UserCircleIcon className="h-6 w-6 ml-2" />
                   <span className="font-medium">{user?.full_name}</span>
-                  <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">
+                  <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full mr-2">
                     {user?.role === 'customer' ? 'عميل' :
                      user?.role === 'supplier' || user?.role === 'vendor' ? 'مورد' :
                      user?.role === 'driver' ? 'سائق' : 'إدارة'}
@@ -128,7 +128,7 @@ const Navigation = () => {
                   onClick={handleLogout}
                   className="flex items-center space-x-2 space-x-reverse text-red-600 hover:text-red-700 transition-colors duration-200 px-3 py-2 rounded-lg hover:bg-red-50"
                 >
-                  <ArrowRightOnRectangleIcon className="h-5 w-5" />
+                  <ArrowRightOnRectangleIcon className="h-5 w-5 ml-2" />
                   <span className="font-medium">تسجيل الخروج</span>
                 </button>
               </div>

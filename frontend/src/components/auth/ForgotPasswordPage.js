@@ -142,8 +142,9 @@ const ForgotPasswordPage = () => {
                     setPhone(formatPhone(e.target.value));
                     setError('');
                   }}
-                  className={`input-field pr-10 text-left dir-ltr ${error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : ''}`}
+                  className={`input-field pr-10 text-left ${error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : ''}`}
                   placeholder="05xxxxxxxx"
+                  style={{ direction: 'ltr' }}
                   maxLength={10}
                 />
               </div>

@@ -131,6 +131,7 @@ const SubmitProposalModal = ({ tender, isOpen, onClose, onSuccess }) => {
                 step="0.01"
                 min="0"
                 required
+                style={{ direction: 'ltr' }}
               />
             </div>
           </div>

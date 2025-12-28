@@ -326,7 +326,7 @@ const HomePage = () => {
                 <PhoneIcon className="h-8 w-8" />
               </div>
               <h3 className="text-xl font-bold mb-2">الهاتف</h3>
-              <p className="text-gray-300 dir-ltr">920 000 000</p>
+              <p className="text-gray-300" style={{ direction: 'ltr' }}>920 000 000</p>
             </div>
             <div className="text-center">
               <div className="bg-green-600 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">

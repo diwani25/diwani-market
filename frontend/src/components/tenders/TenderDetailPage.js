@@ -240,7 +240,7 @@ const TenderDetailPage = () => {
                     <div>
                       <span className="text-gray-600 text-sm">الميزانية:</span>
                       <p className="font-semibold text-gray-900">
-                        {tender.budget_min.toLocaleString()} - {tender.budget_max.toLocaleString()} ر.س
+                        <span style={{ direction: 'ltr', display: 'inline-block' }}>{tender.budget_min.toLocaleString()} - {tender.budget_max.toLocaleString()}</span> ر.س
                       </p>
                     </div>
                   )}

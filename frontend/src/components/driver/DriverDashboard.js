@@ -210,7 +210,7 @@ const DriverDashboard = () => {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-gray-600">أرباح اليوم</p>
-                <p className="text-2xl font-bold text-green-600">
+                <p className="text-2xl font-bold text-green-600" style={{ direction: 'ltr' }}>
                   {stats?.today_earnings || 0} ر.س
                 </p>
               </div>

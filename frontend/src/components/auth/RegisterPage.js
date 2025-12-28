@@ -440,8 +440,9 @@ const RegisterPage = () => {
                       setPhone(formatPhone(e.target.value));
                       setErrors({});
                     }}
-                    className={`input-field pr-10 text-left dir-ltr ${errors.phone ? 'border-red-300' : ''}`}
+                    className={`input-field pr-10 text-left ${errors.phone ? 'border-red-300' : ''}`}
                     placeholder="05xxxxxxxx"
+                    style={{ direction: 'ltr' }}
                     maxLength={10}
                   />
                 </div>
