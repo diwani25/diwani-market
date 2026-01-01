@@ -68,6 +68,7 @@ from .schemas import (
 from .services import auth_service, user_service, otp_service
 from .auth import JWTAuth, get_current_user, OptionalJWTAuth, AdminJWTAuth
 from apps.notifications.tasks import send_notification_task
+from apps.core.recaptcha import verify_recaptcha, is_recaptcha_enabled
 # تم إزالة الاستيراد الخاطئ - get_client_ip معرفة محلياً في السطر 702
 
 router = Router()
@@ -190,6 +191,12 @@ def register_customer(request: HttpRequest, data: CustomerRegisterSchema):
     """تسجيل عميل جديد"""
     ip_address = get_client_ip(request)
 
+    # التحقق من reCAPTCHA إذا كان مفعلاً
+    if is_recaptcha_enabled() and data.recaptcha_token:
+        success, error = verify_recaptcha(data.recaptcha_token, remote_ip=ip_address)
+        if not success:
+            return 400, {'error': error or 'reCAPTCHA verification failed', 'code': 'recaptcha_failed'}
+
     device_info = None
     if data.device_id:
         device_info = {
@@ -229,6 +236,14 @@ def register_vendor(
     tax_file: File[UploadedFile] = None
 ):
     """تسجيل تاجر جديد برقم الهاتف ورمز التحقق"""
+    ip_address = get_client_ip(request)
+    
+    # التحقق من reCAPTCHA إذا كان مفعلاً
+    if is_recaptcha_enabled() and data.recaptcha_token:
+        success, error = verify_recaptcha(data.recaptcha_token, remote_ip=ip_address)
+        if not success:
+            return 400, {'error': error or 'reCAPTCHA verification failed', 'code': 'recaptcha_failed'}
+    
     # auth_service = AuthService() # auth_service is already imported
     result = auth_service.register_vendor(
         phone_number=data.phone_number,
@@ -280,6 +295,14 @@ def register_driver(
     vehicle_file: File[UploadedFile] = None
 ):
     """تسجيل سائق جديد برقم الهاتف ورمز التحقق"""
+    ip_address = get_client_ip(request)
+    
+    # التحقق من reCAPTCHA إذا كان مفعلاً
+    if is_recaptcha_enabled() and data.recaptcha_token:
+        success, error = verify_recaptcha(data.recaptcha_token, remote_ip=ip_address)
+        if not success:
+            return 400, {'error': error or 'reCAPTCHA verification failed', 'code': 'recaptcha_failed'}
+    
     # auth_service = AuthService() # auth_service is already imported
     result = auth_service.register_driver(
         phone_number=data.phone_number,

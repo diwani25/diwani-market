@@ -204,7 +204,7 @@ const ProductCatalog = () => {
                       <option value="">{t('products.allCategories')}</option>
                       {categories.map((category) => (
                         <option key={category.id} value={category.id}>
-                          {category.name}
+                          {getLocalizedName(category)}
                         </option>
                       ))}
                     </select>

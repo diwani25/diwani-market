@@ -1,149 +1,161 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ShieldCheckIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
+import { useTranslation } from 'react-i18next';
+import { ChevronRightIcon } from '@heroicons/react/24/outline';
 
 const PrivacyPage = () => {
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === 'ar';
+
   return (
     <div className="min-h-screen bg-gray-50 py-12">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <div className="mx-auto h-16 w-16 bg-gradient-to-br from-green-600 to-emerald-600 rounded-2xl flex items-center justify-center mb-6">
-            <ShieldCheckIcon className="h-8 w-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">سياسة الخصوصية</h1>
-          <p className="text-gray-600">آخر تحديث: ديسمبر 2024</p>
-        </div>
+        {/* Breadcrumb */}
+        <nav className="flex mb-8" aria-label="Breadcrumb">
+          <ol className="flex items-center space-x-2 space-x-reverse">
+            <li>
+              <Link to="/" className="text-gray-500 hover:text-gray-700">
+                {t('nav.home')}
+              </Link>
+            </li>
+            <ChevronRightIcon className="h-4 w-4 text-gray-400" />
+            <li>
+              <span className="text-gray-900 font-medium">
+                سياسة الخصوصية
+              </span>
+            </li>
+          </ol>
+        </nav>
 
         {/* Content */}
-        <div className="bg-white rounded-2xl shadow-lg p-8 space-y-8">
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">1. مقدمة</h2>
-            <p className="text-gray-600 leading-relaxed">
-              نحن في منصة ديواني نقدر خصوصيتك ونلتزم بحماية بياناتك الشخصية.
-              توضح هذه السياسة كيفية جمعنا واستخدامنا وحمايتنا لمعلوماتك.
-            </p>
-          </section>
+        <div className="bg-white shadow-xl rounded-2xl p-8 md:p-12">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            سياسة الخصوصية
+          </h1>
+          <p className="text-sm text-gray-600 mb-8">
+            آخر تحديث: {new Date().toLocaleDateString(isArabic ? 'ar-SA' : 'en-US')}
+          </p>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">2. البيانات التي نجمعها</h2>
-            <p className="text-gray-600 leading-relaxed mb-4">نقوم بجمع الأنواع التالية من البيانات:</p>
-            <ul className="list-disc list-inside text-gray-600 space-y-2">
-              <li><strong>بيانات التسجيل:</strong> الاسم، رقم الهاتف، البريد الإلكتروني</li>
-              <li><strong>بيانات الملف الشخصي:</strong> العنوان، التفضيلات، الصورة الشخصية</li>
-              <li><strong>بيانات المعاملات:</strong> تاريخ الطلبات، المدفوعات</li>
-              <li><strong>بيانات الاستخدام:</strong> كيفية تفاعلك مع المنصة</li>
-              <li><strong>بيانات الجهاز:</strong> نوع الجهاز، عنوان IP، نظام التشغيل</li>
-              <li><strong>بيانات الموقع:</strong> لتحديد عنوان التوصيل (بموافقتك)</li>
-            </ul>
-          </section>
+          <div className="prose prose-lg max-w-none" dir={isArabic ? 'rtl' : 'ltr'}>
+            {/* مقدمة */}
+            <section className="mb-8">
+              <h2 className="text-2xl font-semibold mb-4">
+                {isArabic ? 'مقدمة' : 'Introduction'}
+              </h2>
+              <p className="text-gray-700 leading-relaxed">
+                {isArabic 
+                  ? 'نحن في منصة ديواني نلتزم بحماية خصوصيتك وفقاً لنظام حماية البيانات الشخصية السعودي (PDPL) واللوائح ذات الصلة. توضح هذه السياسة كيفية جمع واستخدام وحماية بياناتك الشخصية.'
+                  : 'At Diwani Platform, we are committed to protecting your privacy in accordance with the Saudi Personal Data Protection Law (PDPL) and related regulations. This policy explains how we collect, use, and protect your personal data.'
+                }
+              </p>
+            </section>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">3. كيف نستخدم بياناتك</h2>
-            <ul className="list-disc list-inside text-gray-600 space-y-2">
-              <li>معالجة طلباتك وتوصيلها</li>
-              <li>التواصل معك بشأن طلباتك وحسابك</li>
-              <li>تحسين خدماتنا ومنتجاتنا</li>
-              <li>إرسال العروض والتحديثات (بموافقتك)</li>
-              <li>منع الاحتيال وضمان الأمان</li>
-              <li>الامتثال للمتطلبات القانونية</li>
-            </ul>
-          </section>
+            {/* البيانات التي نجمعها */}
+            <section className="mb-8">
+              <h2 className="text-2xl font-semibold mb-4">
+                {isArabic ? 'البيانات التي نجمعها' : 'Data We Collect'}
+              </h2>
+              <ul className="list-disc list-inside space-y-2">
+                <li>{isArabic ? 'معلومات الحساب (الاسم، البريد الإلكتروني، رقم الهاتف)' : 'Account information (name, email, phone number)'}</li>
+                <li>{isArabic ? 'معلومات العمل (السجل التجاري، الموقع، نوع النشاط)' : 'Business information (commercial registration, location, business type)'}</li>
+                <li>{isArabic ? 'سجل المعاملات والطلبات' : 'Transaction and order history'}</li>
+                <li>{isArabic ? 'بيانات الاستخدام وسجلات الدخول' : 'Usage data and access logs'}</li>
+              </ul>
+            </section>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">4. مشاركة البيانات</h2>
-            <p className="text-gray-600 leading-relaxed mb-4">قد نشارك بياناتك مع:</p>
-            <ul className="list-disc list-inside text-gray-600 space-y-2">
-              <li><strong>الموردين:</strong> لتنفيذ طلباتك</li>
-              <li><strong>شركات التوصيل:</strong> لتوصيل طلباتك</li>
-              <li><strong>مزودي خدمات الدفع:</strong> لمعالجة المدفوعات</li>
-              <li><strong>الجهات القانونية:</strong> عند الاقتضاء بموجب القانون</li>
-            </ul>
-            <p className="text-gray-600 leading-relaxed mt-4">
-              لن نبيع بياناتك الشخصية لأي طرف ثالث لأغراض تسويقية.
-            </p>
-          </section>
+            {/* كيف نستخدم البيانات */}
+            <section className="mb-8">
+              <h2 className="text-2xl font-semibold mb-4">
+                {isArabic ? 'كيف نستخدم بياناتك' : 'How We Use Your Data'}
+              </h2>
+              <ul className="list-disc list-inside space-y-2">
+                <li>{isArabic ? 'تقديم خدمات المنصة وتنفيذ الطلبات' : 'Providing platform services and fulfilling orders'}</li>
+                <li>{isArabic ? 'التواصل معك بخصوص حسابك وطلباتك' : 'Communicating about your account and orders'}</li>
+                <li>{isArabic ? 'تحسين خدماتنا وتجربة المستخدم' : 'Improving our services and user experience'}</li>
+                <li>{isArabic ? 'الامتثال للمتطلبات القانونية والتنظيمية' : 'Complying with legal and regulatory requirements'}</li>
+              </ul>
+            </section>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">5. أمان البيانات</h2>
-            <p className="text-gray-600 leading-relaxed">
-              نستخدم تدابير أمنية متقدمة لحماية بياناتك، بما في ذلك:
-            </p>
-            <ul className="list-disc list-inside text-gray-600 space-y-2 mt-4">
-              <li>تشفير SSL لجميع البيانات المنقولة</li>
-              <li>تشفير البيانات الحساسة في قواعد البيانات</li>
-              <li>مراقبة أمنية على مدار الساعة</li>
-              <li>سياسات صارمة للوصول إلى البيانات</li>
-            </ul>
-          </section>
+            {/* حماية البيانات */}
+            <section className="mb-8">
+              <h2 className="text-2xl font-semibold mb-4">
+                {isArabic ? 'حماية البيانات' : 'Data Protection'}
+              </h2>
+              <p className="text-gray-700 leading-relaxed mb-4">
+                {isArabic 
+                  ? 'نستخدم أحدث تقنيات التشفير والحماية لضمان أمان بياناتك:'
+                  : 'We use state-of-the-art encryption and security technologies to protect your data:'
+                }
+              </p>
+              <ul className="list-disc list-inside space-y-2">
+                <li>{isArabic ? 'تشفير SSL/TLS لجميع الاتصالات' : 'SSL/TLS encryption for all communications'}</li>
+                <li>{isArabic ? 'تشفير البيانات الحساسة في قواعد البيانات' : 'Encryption of sensitive data in databases'}</li>
+                <li>{isArabic ? 'مراقبة أمنية على مدار الساعة' : '24/7 security monitoring'}</li>
+                <li>{isArabic ? 'نسخ احتياطية منتظمة ومشفرة' : 'Regular encrypted backups'}</li>
+              </ul>
+            </section>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">6. حقوقك</h2>
-            <p className="text-gray-600 leading-relaxed mb-4">لديك الحق في:</p>
-            <ul className="list-disc list-inside text-gray-600 space-y-2">
-              <li>الوصول إلى بياناتك الشخصية</li>
-              <li>تصحيح البيانات غير الدقيقة</li>
-              <li>طلب حذف بياناتك</li>
-              <li>الاعتراض على معالجة بياناتك</li>
-              <li>نقل بياناتك لمزود آخر</li>
-              <li>سحب موافقتك في أي وقت</li>
-            </ul>
-          </section>
+            {/* حقوقك */}
+            <section className="mb-8">
+              <h2 className="text-2xl font-semibold mb-4">
+                {isArabic ? 'حقوقك' : 'Your Rights'}
+              </h2>
+              <p className="text-gray-700 leading-relaxed mb-4">
+                {isArabic 
+                  ? 'وفقاً لنظام حماية البيانات الشخصية السعودي، لديك الحق في:'
+                  : 'Under the Saudi Personal Data Protection Law, you have the right to:'
+                }
+              </p>
+              <ul className="list-disc list-inside space-y-2">
+                <li>{isArabic ? 'الوصول إلى بياناتك الشخصية' : 'Access your personal data'}</li>
+                <li>{isArabic ? 'تصحيح البيانات غير الدقيقة' : 'Correct inaccurate data'}</li>
+                <li>{isArabic ? 'حذف بياناتك (مع مراعاة المتطلبات القانونية)' : 'Delete your data (subject to legal requirements)'}</li>
+                <li>{isArabic ? 'الاعتراض على معالجة بياناتك' : 'Object to data processing'}</li>
+                <li>{isArabic ? 'نقل بياناتك' : 'Data portability'}</li>
+              </ul>
+            </section>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">7. ملفات تعريف الارتباط (Cookies)</h2>
-            <p className="text-gray-600 leading-relaxed">
-              نستخدم ملفات تعريف الارتباط لتحسين تجربتك على المنصة. يمكنك
-              التحكم في إعدادات ملفات تعريف الارتباط من خلال متصفحك.
-            </p>
-          </section>
+            {/* ملفات تعريف الارتباط */}
+            <section className="mb-8">
+              <h2 className="text-2xl font-semibold mb-4">
+                {isArabic ? 'ملفات تعريف الارتباط (Cookies)' : 'Cookies'}
+              </h2>
+              <p className="text-gray-700 leading-relaxed">
+                {isArabic 
+                  ? 'نستخدم ملفات تعريف الارتباط لتحسين تجربتك على المنصة. يمكنك التحكم في إعدادات ملفات تعريف الارتباط من خلال متصفحك.'
+                  : 'We use cookies to improve your experience on the platform. You can control cookie settings through your browser.'
+                }
+              </p>
+            </section>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">8. الاحتفاظ بالبيانات</h2>
-            <p className="text-gray-600 leading-relaxed">
-              نحتفظ ببياناتك طالما كان حسابك نشطاً أو حسب الحاجة لتقديم
-              خدماتنا. قد نحتفظ ببعض البيانات لفترة أطول للامتثال للمتطلبات
-              القانونية أو لحل النزاعات.
-            </p>
-          </section>
+            {/* التواصل */}
+            <section className="mb-8">
+              <h2 className="text-2xl font-semibold mb-4">
+                {isArabic ? 'اتصل بنا' : 'Contact Us'}
+              </h2>
+              <p className="text-gray-700 leading-relaxed">
+                {isArabic 
+                  ? 'للاستفسارات حول سياسة الخصوصية أو ممارسة حقوقك، يرجى التواصل معنا:'
+                  : 'For inquiries about our privacy policy or to exercise your rights, please contact us:'
+                }
+              </p>
+              <div className="mt-4 p-4 bg-gray-50 rounded-lg">
+                <p className="font-medium">{isArabic ? 'البريد الإلكتروني:' : 'Email:'} privacy@diwanico.com</p>
+                <p className="font-medium">{isArabic ? 'الهاتف:' : 'Phone:'} +966 11 XXX XXXX</p>
+                <p className="font-medium">{isArabic ? 'العنوان:' : 'Address:'} {isArabic ? 'الرياض، المملكة العربية السعودية' : 'Riyadh, Saudi Arabia'}</p>
+              </div>
+            </section>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">9. خصوصية الأطفال</h2>
-            <p className="text-gray-600 leading-relaxed">
-              خدماتنا غير موجهة للأشخاص دون سن 18 عاماً. لا نجمع بيانات
-              من القاصرين عن قصد.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">10. التغييرات على هذه السياسة</h2>
-            <p className="text-gray-600 leading-relaxed">
-              قد نحدث هذه السياسة من وقت لآخر. سنخطرك بأي تغييرات جوهرية
-              عبر البريد الإلكتروني أو إشعار على المنصة.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">11. الاتصال بنا</h2>
-            <p className="text-gray-600 leading-relaxed">
-              إذا كان لديك أي استفسارات حول سياسة الخصوصية هذه، يرجى التواصل معنا:
-            </p>
-            <ul className="list-disc list-inside text-gray-600 space-y-2 mt-4">
-              <li>البريد الإلكتروني: privacy@diwani.sa</li>
-              <li>الهاتف: 920000000</li>
-            </ul>
-          </section>
-        </div>
-
-        {/* Back Link */}
-        <div className="text-center mt-8">
-          <Link
-            to="/"
-            className="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium"
-          >
-            <ArrowRightIcon className="h-5 w-5 ml-2" />
-            العودة للرئيسية
-          </Link>
+            {/* PDPL Compliance Notice */}
+            <section className="mt-12 p-6 bg-blue-50 rounded-lg border border-blue-200">
+              <p className="text-sm text-blue-900 font-medium">
+                {isArabic 
+                  ? '⚖️ هذه السياسة متوافقة مع نظام حماية البيانات الشخصية السعودي (PDPL) الصادر بالمرسوم الملكي رقم (م/19) وتاريخ 1443/2/9هـ'
+                  : '⚖️ This policy complies with the Saudi Personal Data Protection Law (PDPL) issued by Royal Decree No. (M/19) dated 9/2/1443H'
+                }
+              </p>
+            </section>
+          </div>
         </div>
       </div>
     </div>

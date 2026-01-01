@@ -4,9 +4,14 @@ import './App.css';
 
 // Import Axios with Interceptors (Centralized Error Handling & Token Refresh)
 import axios from './config/axios/interceptors';
+import i18n from './i18n'; // Import i18n for dynamic language management
 
 // Toast Provider (Safe to import statically as it doesn't depend on App.js)
 import { ToastProvider } from './components/ui/toast';
+// Error Boundary for catching React errors
+import ErrorBoundary from './components/ErrorBoundary';
+// Theme Provider for Dark Mode
+import { ThemeProvider } from './contexts/ThemeContext';
 
 // Loading Component for Suspense
 const PageLoader = () => (
@@ -240,12 +245,33 @@ const DashboardRedirect = () => {
 };
 
 function App() {
+  // Dynamically update document direction based on language
+  useEffect(() => {
+    const updateDirection = (lng) => {
+      const dir = lng === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.dir = dir;
+      document.documentElement.lang = lng;
+      document.body.dir = dir;
+    };
+
+    // Set initial direction
+    updateDirection(i18n.language);
+
+    // Listen for language changes
+    i18n.on('languageChanged', updateDirection);
+
+    return () => {
+      i18n.off('languageChanged', updateDirection);
+    };
+  }, []);
   return (
-    <div className="App min-h-screen bg-gray-50" dir="rtl">
-      <BrowserRouter>
-        <AuthProvider>
-          <ToastProvider>
-            <Suspense fallback={<PageLoader />}>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <div className="App min-h-screen bg-gray-50 dark:bg-slate-900">
+          <BrowserRouter>
+            <AuthProvider>
+              <ToastProvider>
+                <Suspense fallback={<PageLoader />}>
               <div className="flex flex-col min-h-screen">
                 <Navigation />
                 <main className="flex-1">
@@ -390,10 +416,12 @@ function App() {
                 </main>
               </div>
             </Suspense>
-          </ToastProvider>
-        </AuthProvider>
-      </BrowserRouter>
-    </div>
+                </ToastProvider>
+              </AuthProvider>
+            </BrowserRouter>
+          </div>
+        </ThemeProvider>
+      </ErrorBoundary>
   );
 }
 

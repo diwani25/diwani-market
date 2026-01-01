@@ -21,7 +21,11 @@
     "industriesMain": "Main Industries",
     "finishing": "Finishing",
     "aiAdvisor": "AI Advisor",
-    "launch": "Beta Launch"
+    "launch": "Beta Launch",
+    "solutions": "Solutions",
+    "deliveryHistory": "Delivery History",
+    "users": "Users",
+    "vendors": "Vendors"
   },
   "dashboard": {
     "customer": {
@@ -412,7 +416,9 @@
       "pending": "Pending",
       "suspended": "Suspended",
       "banned": "Banned"
-    }
+    },
+    "retry": "Retry",
+    "home": "Home"
   },
   "home": {
     "hero": {
@@ -557,7 +563,18 @@
       "desc": "Diwani.. The first and smart platform for building materials trade in the Middle East. We make it uncomplicated.",
       "createStore": "Create Your Store for Free",
       "sections": "Sectors",
-      "solutions": "Solutions & Services",
+      "solutions": {
+        "title": "Solutions & Services",
+        "tenders": "Tenders & Auctions",
+        "logistics": "Fleet Management",
+        "payments": "Construction Payment Systems"
+      },
+      "sectors": {
+        "title": "Sectors",
+        "structural": "Structural Materials",
+        "plumbing": "Plumbing & Sanitary",
+        "finishing": "Flooring & Finishing"
+      },
       "resources": "Resources & Support",
       "about": "About Diwani",
       "links": {
@@ -672,7 +689,20 @@
     "phoneNotRegistered": "Phone number not registered. Please create a new account.",
     "serverError": "Server error occurred",
     "verificationError": "Error updating verification status",
-    "statusUpdateError": "Error updating account status"
+    "statusUpdateError": "Error updating account status",
+    "categoriesLoadFailed": "Failed to load categories",
+    "productsLoadFailed": "Failed to load products",
+    "tryAgainLater": "Please try again",
+    "offlineTitle": "No Internet Connection",
+    "offlineMessage": "Please check your internet connection and try again",
+    "serverErrorTitle": "Server Error",
+    "serverErrorMessage": "A server error occurred, please try again later",
+    "timeoutTitle": "Request Timeout",
+    "timeoutMessage": "The request took too long, please try again",
+    "genericMessage": "An unexpected error occurred",
+    "sectionUnavailable": "{{section}} section is currently unavailable",
+    "offlineNotice": "You are offline",
+    "checkConnection": "Please check your network connection"
   },
   "success": {
     "sent": "Sent successfully",
@@ -721,8 +751,6 @@
     "available": "Available",
     "unavailable": "Unavailable",
     "minOrderFor": "Min Order",
-    "quantity": "Quantity",
-    "description": "Description",
     "reviewsCount": "reviews",
     "addedToCart": "Product added to cart",
     "loginRequired": "Login Required",
@@ -732,7 +760,6 @@
     "sar": "SAR",
     "unit": "Unit",
     "minOrder": "Minimum Order",
-    "available": "Available",
     "outOfStock": "Out of Stock",
     "rating": "Rating",
     "reviews": "reviews",
@@ -742,10 +769,8 @@
     "backToProducts": "Back to Products",
     "home": "Home",
     "breadcrumbProducts": "Products",
-    "description": "Description",
     "specifications": "Specifications",
     "relatedProducts": "Related Products",
-    "quantity": "Quantity",
     "maxQuantity": "Available Quantity",
     "minQuantityError": "Minimum order is",
     "maxQuantityError": "Requested quantity exceeds available stock",

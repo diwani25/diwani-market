@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../App';
 import { useToast } from '../ui/toast';
 import axios from '../../config/axios/interceptors';
+import { executeRecaptchaSafe } from '../../utils/recaptcha';
 import {
   PhoneIcon,
   KeyIcon,
@@ -210,6 +211,9 @@ const RegisterPage = () => {
     setErrors({});
 
     try {
+      // الحصول على reCAPTCHA token
+      const recaptchaToken = await executeRecaptchaSafe('register');
+      
       let endpoint;
       if (userType === 'vendor') {
         endpoint = '/users/auth/register/vendor';
@@ -226,6 +230,7 @@ const RegisterPage = () => {
         last_name: formData.last_name,
         email: formData.email || undefined,
         platform: 'web',
+        recaptcha_token: recaptchaToken || undefined, // إضافة reCAPTCHA token
       };
 
       if (userType === 'vendor') {

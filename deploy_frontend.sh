@@ -36,8 +36,8 @@ scp -i "$SSH_KEY" \
   "${REMOTE_PATH}supplier/"
 
 echo "Building frontend..."
-# Run build inside a temporary node container
-ssh -i "$SSH_KEY" fathi@34.166.88.245 "cd ~/market/market/diwani-platform/frontend && docker run --rm -v \$(pwd):/work -w /work node:20-alpine sh -c 'npm install && npm run build'"
+# Run build inside a temporary node container with proper UTF-8 locale
+ssh -i "$SSH_KEY" fathi@34.166.88.245 "cd ~/market/market/diwani-platform/frontend && docker run --rm -v \$(pwd):/work -w /work -e LANG=C.UTF-8 -e LC_ALL=C.UTF-8 node:20 sh -c 'npm install && npm run build'"
 
 echo "Syncing build artifacts to Nginx container..."
 ssh -i "$SSH_KEY" fathi@34.166.88.245 "docker cp ~/market/market/diwani-platform/frontend/build/. diwani_nginx_prod:/usr/share/nginx/html/"

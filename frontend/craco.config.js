@@ -12,14 +12,26 @@ module.exports = {
       '@': path.resolve(__dirname, 'src'),
     },
     configure: (webpackConfig) => {
-      
+
+      // Configure output for proper UTF-8 handling
+      webpackConfig.output = {
+        ...webpackConfig.output,
+        charset: true, // Add charset to bundles for UTF-8 support
+      };
+
+      // Remove any existing JSON asset/resource rules that prevent inlining
+      // This allows webpack to inline JSON imports (like translations) into the bundle
+      webpackConfig.module.rules = webpackConfig.module.rules.filter(
+        rule => !(rule.test && rule.test.toString().includes('\\.json') && rule.type === 'asset/resource')
+      );
+
       // Disable hot reload completely if environment variable is set
       if (config.disableHotReload) {
         // Remove hot reload related plugins
         webpackConfig.plugins = webpackConfig.plugins.filter(plugin => {
           return !(plugin.constructor.name === 'HotModuleReplacementPlugin');
         });
-        
+
         // Disable watch mode
         webpackConfig.watch = false;
         webpackConfig.watchOptions = {
@@ -39,7 +51,7 @@ module.exports = {
           ],
         };
       }
-      
+
       return webpackConfig;
     },
   },

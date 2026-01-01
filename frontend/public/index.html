@@ -1,23 +1,122 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-
 <head>
-    <meta charset="utf-8" />
-    <!-- Preconnect to external resources for faster loading -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="icon" href="%PUBLIC_URL%/favicon.ico" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#10b981" />
-    <meta name="description" content="منصة ديواني - السوق الرقمي المتكامل لمواد البناء" />
-    <link rel="apple-touch-icon" href="%PUBLIC_URL%/logo192.png" />
-    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
-    <title>Diwani Platform | منصة ديواني</title>
+  <meta charset="utf-8" />
+  
+  <!-- Viewport & Compatibility -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  
+  <!-- Theme & PWA -->
+  <meta name="theme-color" content="#10b981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  
+  <!-- SEO Primary -->
+  <title>منصة ديواني | السوق الرقمي المتكامل لمواد البناء</title>
+  <meta name="description" content="منصة ديواني هي السوق الرقمي الرائد لمواد البناء في السعودية. نربط الموردين والمقاولين والعملاء في منصة واحدة ذكية ومتوافقة مع رؤية 2030" />
+  <meta name="keywords" content="مواد بناء, موردين, مقاولين, ديواني, diwani, construction materials, saudi arabia" />
+  <meta name="author" content="Diwani Platform" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://www.diwanico.com/" />
+  
+  <!-- Language & Region -->
+  <meta name="language" content="Arabic" />
+  <meta name="geo.region" content="SA" />
+  <meta name="geo.placename" content="Saudi Arabia" />
+  
+  <!-- Open Graph (Facebook, WhatsApp, LinkedIn) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="منصة ديواني" />
+  <meta property="og:title" content="منصة ديواني | السوق الرقمي لمواد البناء" />
+  <meta property="og:description" content="اكتشف أفضل الأسعار والموردين لمواد البناء. منصة ذكية متوافقة مع معايير الأمان السعودية." />
+  <meta property="og:image" content="%PUBLIC_URL%/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://www.diwanico.com/" />
+  <meta property="og:locale" content="ar_SA" />
+  <meta property="og:locale:alternate" content="en_US" />
+  
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@diwani_sa" />
+  <meta name="twitter:creator" content="@diwani_sa" />
+  <meta name="twitter:title" content="منصة ديواني | مواد البناء" />
+  <meta name="twitter:description" content="السوق الرقمي المتكامل لمواد البناء في السعودية" />
+  <meta name="twitter:image" content="%PUBLIC_URL%/og-image.jpg" />
+  
+  <!-- Security Headers -->
+  <meta http-equiv="Content-Security-Policy" content="
+    default-src 'self';
+    script-src 'self' 'unsafe-inline' https://www.googletagmanager.com;
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src 'self' https://fonts.gstatic.com data:;
+    img-src 'self' data: https: blob:;
+    connect-src 'self' https://api.diwanico.com wss://api.diwanico.com;
+  " />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()" />
+  
+  <!-- Icons & Manifest -->
+  <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/logo.svg" />
+  <link rel="alternate icon" href="%PUBLIC_URL%/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="%PUBLIC_URL%/apple-touch-icon.png" />
+  <link rel="mask-icon" href="%PUBLIC_URL%/logo.svg" color="#10b981" />
+  <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+  
+  <!-- Performance: DNS Prefetch & Preconnect -->
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="dns-prefetch" href="https://api.diwanico.com" />
+  <link rel="dns-prefetch" href="https://www.google.com" />
+  <link rel="dns-prefetch" href="https://www.gstatic.com" />
+  
+  <!-- Google reCAPTCHA v3 -->
+  <script src="https://www.google.com/recaptcha/api.js?render=6Ld2JTwsAAAAAJmJfw0hFlsKBoEuezPFGBXeUm3S" async defer></script>
+  
+  <!-- Fonts with display swap for performance -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  
+  <!-- Structured Data for SEO -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "منصة ديواني",
+    "url": "https://www.diwanico.com",
+    "logo": "https://www.diwanico.com/logo.svg",
+    "description": "السوق الرقمي المتكامل لمواد البناء في السعودية",
+    "address": {
+      "@type": "PostalAddress",
+      "addressCountry": "SA",
+      "addressRegion": "الرياض"
+    },
+    "sameAs": [
+      "https://twitter.com/diwani_sa",
+      "https://www.linkedin.com/company/diwani"
+    ]
+  }
+  </script>
 </head>
-
 <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
-    <div id="root"></div>
+  <noscript>
+    <div style="padding: 20px; text-align: center; font-family: 'IBM Plex Sans Arabic', sans-serif;">
+      <h1>مرحباً بك في منصة ديواني</h1>
+      <p>يرجى تفعيل JavaScript لاستخدام المنصة بكامل مميزاتها.</p>
+      <p>Welcome to Diwani Platform. Please enable JavaScript to use all features.</p>
+    </div>
+  </noscript>
+  <div id="root"></div>
+  
+  <!-- Fallback for old browsers -->
+  <!--[if lt IE 11]>
+    <p style="padding: 20px; background: #fff3cd; text-align: center;">
+      أنت تستخدم متصفحاً قديماً. يرجى <a href="https://browsehappy.com/">تحديث المتصفح</a> للحصول على أفضل تجربة.
+    </p>
+  <![endif]-->
 </body>
-
 </html>

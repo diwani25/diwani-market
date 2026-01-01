@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../App';
 import {
   HomeIcon,
@@ -14,16 +14,36 @@ import {
   XMarkIcon,
   ClipboardDocumentListIcon,
   DocumentTextIcon,
-  SparklesIcon
+  SparklesIcon,
+  GlobeAltIcon,
+  SunIcon,
+  MoonIcon
 } from '@heroicons/react/24/outline';
 
 import { useTranslation } from 'react-i18next';
+import { useTheme } from '../../contexts/ThemeContext';
 
 const Navigation = () => {
   const { t, i18n } = useTranslation();
   const { isAuthenticated, user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  
+  // إغلاق القائمة عند تغيير المسار
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
+  
+  // Role mapping للتقليل من التكرار
+  const roleLabelMap = {
+    customer: t('roles.customer'),
+    supplier: t('roles.supplier'),
+    vendor: t('roles.supplier'), // vendor = supplier
+    driver: t('roles.driver'),
+    admin: t('roles.admin'),
+  };
 
   const handleLogout = () => {
     logout();
@@ -32,41 +52,45 @@ const Navigation = () => {
   };
 
   const toggleLanguage = () => {
-    const newLang = i18n.language === 'ar' ? 'en' : 'ar';
+    const current = i18n.resolvedLanguage || i18n.language || 'ar';
+    const isArabic = String(current).toLowerCase().startsWith('ar');
+    const newLang = isArabic ? 'en' : 'ar';
     i18n.changeLanguage(newLang);
-    document.dir = newLang === 'ar' ? 'rtl' : 'ltr';
+    // تعيين الاتجاه على مستوى HTML element
+    document.documentElement.dir = newLang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = newLang;
   };
 
   const navItems = React.useMemo(() => [
     { name: t('nav.home'), href: '/', icon: HomeIcon, public: true },
     { name: t('nav.products'), href: '/products', icon: BuildingStorefrontIcon, public: true },
     { name: t('nav.suppliers'), href: '/suppliers', icon: UserGroupIcon, public: true },
-  ], [t]);
+  ], [i18n.language]); // تعتمد على تغيير اللغة فقط
 
   const customerItems = React.useMemo(() => [
     { name: t('nav.dashboard'), href: '/customer/dashboard', icon: Cog6ToothIcon },
     { name: t('nav.cart'), href: '/cart', icon: ShoppingCartIcon },
     { name: t('nav.orders'), href: '/orders', icon: ClipboardDocumentListIcon },
     { name: t('tenders.myTenders.title'), href: '/tenders/my', icon: DocumentTextIcon },
-  ], [t]);
+  ], [i18n.language]); // تعتمد على تغيير اللغة فقط
 
   const supplierItems = React.useMemo(() => [
     { name: t('nav.dashboard'), href: '/supplier/dashboard', icon: Cog6ToothIcon },
     { name: t('tenders.opportunities.title'), href: '/tenders/opportunities', icon: DocumentTextIcon },
     { name: t('tenders.myProposals.title'), href: '/tenders/my-proposals', icon: DocumentTextIcon },
     { name: t('nav.orders'), href: '/orders', icon: ClipboardDocumentListIcon },
-  ], [t]);
+  ], [i18n.language]); // تعتمد على تغيير اللغة فقط
 
   const driverItems = [
     { name: t('nav.dashboard'), href: '/driver/dashboard', icon: Cog6ToothIcon },
-    { name: 'سجل التوصيلات', href: '/driver/history', icon: ClipboardDocumentListIcon },
+    { name: t('nav.deliveryHistory'), href: '/driver/history', icon: ClipboardDocumentListIcon },
   ];
 
   const adminItems = [
     { name: t('nav.dashboard'), href: '/admin/dashboard', icon: Cog6ToothIcon },
-    { name: 'المستخدمين', href: '/admin/users', icon: UserGroupIcon },
-    { name: 'البائعين', href: '/admin/vendors', icon: BuildingStorefrontIcon },
-    { name: 'الطلبات', href: '/admin/orders', icon: ClipboardDocumentListIcon },
+    { name: t('nav.users'), href: '/admin/users', icon: UserGroupIcon },
+    { name: t('nav.vendors'), href: '/admin/vendors', icon: BuildingStorefrontIcon },
+    { name: t('nav.orders'), href: '/admin/orders', icon: ClipboardDocumentListIcon },
   ];
 
   const getUserSpecificItems = () => {
@@ -81,14 +105,21 @@ const Navigation = () => {
   return (
     <nav className="fixed top-0 w-full z-50 premium-glass-dark border-b border-white/5">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-24">
+        <div className="flex justify-between items-center h-16 sm:h-20 md:h-24">
           {/* Logo with BETA badge */}
           <Link to="/" className="flex items-center group relative gap-4">
             <div className="relative">
               <img
                 alt="ديواني"
-                className="h-12 sm:h-16 w-auto transform transition-all duration-700 group-hover:scale-110 drop-shadow-2xl"
-                src="/logo-vector.svg"
+                className="transform transition-all duration-700 group-hover:scale-110"
+                src="/logo-nav.svg"
+                style={{ 
+                  height: '4rem',
+                  width: 'auto',
+                  minHeight: '4rem',
+                  maxHeight: '4rem',
+                  filter: 'drop-shadow(0 2px 10px rgba(245, 158, 11, 0.3)) drop-shadow(0 0 20px rgba(255, 255, 255, 0.1))'
+                }}
               />
               <span className="absolute -top-2 -left-3 bg-amber-500 text-[#0f172a] text-[10px] font-black px-2 py-0.5 rounded-full rotate-[-12deg] shadow-lg animate-pulse z-20">
                 BETA
@@ -111,16 +142,16 @@ const Navigation = () => {
             {/* Solutions Dropdown */}
             <div className="relative group px-4 py-6">
               <button className="flex items-center gap-1 text-white/80 group-hover:text-[#E8C55A] transition-all font-bold text-sm uppercase tracking-wider">
-                الحلول
+                {t('nav.solutions')}
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="w-4 h-4">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                 </svg>
               </button>
               <div className="absolute top-full right-0 w-64 pt-2 scale-95 opacity-0 pointer-events-none group-hover:scale-100 group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-300">
                 <div className="bg-[#0f172ae6] backdrop-blur-3xl border border-white/10 rounded-2xl p-3 shadow-2xl">
-                  <Link to="/tenders/opportunities" className="dropdown-item">{t('footer.solutions.tenders')}</Link>
-                  <Link to="/supplier/dashboard" className="dropdown-item">{t('footer.solutions.logistics')}</Link>
-                  <Link to="/cart" className="dropdown-item">{t('footer.solutions.payments')}</Link>
+                  <Link to="/tenders/opportunities" className="dropdown-item">{t('home.footer.links.tenders')}</Link>
+                  <Link to="/supplier/dashboard" className="dropdown-item">{t('home.footer.links.logistics')}</Link>
+                  <Link to="/chat" className="dropdown-item">{t('home.footer.links.ai')}</Link>
                 </div>
               </div>
             </div>
@@ -137,13 +168,13 @@ const Navigation = () => {
                 <div className="bg-[#0f172ae6] backdrop-blur-3xl border border-white/10 rounded-3xl p-6 shadow-2xl grid grid-cols-2 gap-4">
                   <div>
                     <h5 className="text-[10px] text-white/30 uppercase tracking-[0.2em] mb-3">{t('nav.industriesMain')}</h5>
-                    <Link to="/products?category=steel" className="dropdown-item">{t('footer.sectors.structural')}</Link>
+                    <Link to="/products?category=steel" className="dropdown-item">{t('home.footer.links.structural')}</Link>
                     <Link to="/products?category=concrete" className="dropdown-item">{t('nav.products')}</Link>
                   </div>
                   <div>
                     <h5 className="text-[10px] text-white/30 uppercase tracking-[0.2em] mb-3">{t('nav.finishing')}</h5>
-                    <Link to="/products?category=tiles" className="dropdown-item">{t('footer.sectors.finishing')}</Link>
-                    <Link to="/products?category=paint" className="dropdown-item">{t('footer.sectors.plumbing')}</Link>
+                    <Link to="/products?category=tiles" className="dropdown-item">{t('home.footer.links.finishing')}</Link>
+                    <Link to="/products?category=paint" className="dropdown-item">{t('home.footer.links.plumbing')}</Link>
                   </div>
                 </div>
               </div>
@@ -183,18 +214,31 @@ const Navigation = () => {
               <span>{t('nav.aiAdvisor')}</span>
             </Link>
 
+            {/* Theme Toggle */}
+            <button
+              onClick={toggleTheme}
+              className="flex items-center justify-center w-10 h-10 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-white transition-all duration-300 shadow-lg backdrop-blur-md group"
+              title={theme === 'dark' ? t('common.lightMode', 'الوضع الفاتح') : t('common.darkMode', 'الوضع الداكن')}
+            >
+              {theme === 'dark' ? (
+                <SunIcon className="h-5 w-5 text-amber-400 group-hover:rotate-180 transition-transform duration-500" />
+              ) : (
+                <MoonIcon className="h-5 w-5 text-slate-300 group-hover:-rotate-12 transition-transform duration-500" />
+              )}
+            </button>
+
             {/* Language Switcher & Divider */}
-            <div className="h-6 w-[1px] bg-white/20 mx-4"></div>
+            <div className="h-6 w-[1px] bg-white/20 mx-2"></div>
 
             <button
               onClick={toggleLanguage}
               className="flex items-center gap-2 px-4 py-2 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-white transition-all duration-300 shadow-lg backdrop-blur-md group"
               title={t('common.language', 'اللغة')}
             >
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth="1.5" stroke="currentColor" className="h-5 w-5 text-amber-500 group-hover:rotate-180 transition-transform duration-700">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1 1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-1.605.42-3.113 1.157-4.418" />
-              </svg>
-              <span className="text-sm font-bold tracking-wider">{i18n.language === 'ar' ? 'English' : 'العربية'}</span>
+              <GlobeAltIcon className="h-5 w-5 text-amber-500 group-hover:rotate-180 transition-transform duration-700" />
+              <span className="text-sm font-bold tracking-wider">
+                {(i18n.resolvedLanguage || i18n.language || 'ar').toLowerCase().startsWith('ar') ? 'English' : 'العربية'}
+              </span>
             </button>
 
             {/* Auth Section */}
@@ -204,9 +248,7 @@ const Navigation = () => {
                   <UserCircleIcon className="h-6 w-6" />
                   <span className="font-medium">{user?.full_name}</span>
                   <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-1 rounded-full border border-amber-500/30">
-                    {user?.role === 'customer' ? t('nav.customer') :
-                      user?.role === 'supplier' || user?.role === 'vendor' ? t('nav.supplier') :
-                        user?.role === 'driver' ? 'Driver' : 'Admin'}
+                    {roleLabelMap[user?.role] || user?.role}
                   </span>
                 </div>
                 <button
@@ -214,7 +256,7 @@ const Navigation = () => {
                   className="flex items-center space-x-2 space-x-reverse text-red-400 hover:text-red-300 transition-colors duration-200 px-3 py-2 rounded-lg hover:bg-red-500/10"
                 >
                   <ArrowRightOnRectangleIcon className="h-5 w-5" />
-                  <span className="font-medium">تسجيل الخروج</span>
+                  <span className="font-medium">{t('nav.logout')}</span>
                 </button>
               </div>
             ) : (
@@ -236,15 +278,32 @@ const Navigation = () => {
           </div>
 
           {/* Mobile menu button */}
-          <div className="md:hidden">
+          <div className="md:hidden flex items-center gap-2">
+            {/* Theme Toggle Mobile */}
+            <button
+              onClick={toggleTheme}
+              className="flex items-center justify-center w-10 h-10 rounded-xl border border-white/20 bg-white/5 hover:bg-white/10 text-white transition-all duration-300"
+              title={theme === 'dark' ? t('common.lightMode', 'الوضع الفاتح') : t('common.darkMode', 'الوضع الداكن')}
+            >
+              {theme === 'dark' ? (
+                <SunIcon className="h-5 w-5 text-amber-400" />
+              ) : (
+                <MoonIcon className="h-5 w-5 text-slate-300" />
+              )}
+            </button>
+            
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-gray-700 hover:text-gray-900 focus:outline-none focus:text-gray-900"
+              className="text-white hover:text-amber-400 focus:outline-none transition-colors p-2 rounded-lg hover:bg-white/10"
+              aria-label={isMobileMenuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
+              aria-expanded={isMobileMenuOpen}
+              aria-haspopup="true"
+              aria-controls="mobile-menu"
             >
               {isMobileMenuOpen ? (
-                <XMarkIcon className="h-6 w-6" />
+                <XMarkIcon className="h-6 w-6" aria-hidden="true" />
               ) : (
-                <Bars3Icon className="h-6 w-6" />
+                <Bars3Icon className="h-6 w-6" aria-hidden="true" />
               )}
             </button>
           </div>
@@ -252,7 +311,7 @@ const Navigation = () => {
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="md:hidden">
+          <div id="mobile-menu" className="md:hidden">
             <div className="px-4 pt-4 pb-6 space-y-2 premium-glass-dark border border-white/10 rounded-2xl mt-4 shadow-2xl backdrop-blur-3xl">
               {/* Language Toggle Mobile */}
               <button
@@ -305,9 +364,7 @@ const Navigation = () => {
                     <div>
                       <span className="font-bold block text-lg">{user?.full_name}</span>
                       <span className="text-xs text-white/60 uppercase tracking-wider font-bold">
-                        {user?.role === 'customer' ? t('roles.customer', 'عميل') :
-                          user?.role === 'supplier' || user?.role === 'vendor' ? t('roles.supplier', 'مورد') :
-                            user?.role === 'driver' ? t('roles.driver', 'سائق') : t('roles.admin', 'إدارة')}
+                        {roleLabelMap[user?.role] || user?.role}
                       </span>
                     </div>
                   </div>

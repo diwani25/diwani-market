@@ -105,16 +105,42 @@ SECURE_REDIRECT_EXEMPT = [
     r'^metrics$',
 ]
 
+# إعدادات أمان إضافية
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+SECURE_CROSS_ORIGIN_OPENER_POLICY = 'same-origin-allow-popups'
+
+# Content Security Policy (CSP)
+CSP_DEFAULT_SRC = ("'self'",)
+CSP_SCRIPT_SRC = ("'self'", "'unsafe-inline'", "cdn.jsdelivr.net", "fonts.googleapis.com")
+CSP_STYLE_SRC = ("'self'", "'unsafe-inline'", "fonts.googleapis.com")
+CSP_IMG_SRC = ("'self'", "data:", "blob:", "*.s3.amazonaws.com", "storage.googleapis.com")
+CSP_FONT_SRC = ("'self'", "fonts.gstatic.com", "data:")
+CSP_CONNECT_SRC = ("'self'", "api.sentry.io", "*.diwanico.com")
+
 # Session Security
 SESSION_COOKIE_SECURE = True
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = 'Lax'
 SESSION_COOKIE_AGE = env.int('SESSION_COOKIE_AGE', default=86400)  # 24 hours
 
-# CSRF Security
+# CSRF Security (Enhanced)
 CSRF_COOKIE_SECURE = True
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_NAME = '__Secure-diwani_csrftoken'
+CSRF_COOKIE_AGE = 31449600  # سنة واحدة
+CSRF_COOKIE_DOMAIN = env('CSRF_COOKIE_DOMAIN', default=None)
+CSRF_HEADER_NAME = 'HTTP_X_CSRFTOKEN'
+CSRF_USE_SESSIONS = False
+
+# Session Security (Enhanced)
+SESSION_COOKIE_SECURE = True
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_NAME = '__Secure-diwani_sessionid'
+SESSION_COOKIE_AGE = 1209600  # 14 يوم
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False
+SESSION_SAVE_EVERY_REQUEST = False
 # CSRF_TRUSTED_ORIGINS: Build from ALLOWED_HOSTS
 # Handle both string (comma-separated) and list formats
 hosts_list = [h.strip() for h in ALLOWED_HOSTS if h.strip()]
@@ -126,17 +152,39 @@ CSRF_TRUSTED_ORIGINS = [
 ] + env.list('CSRF_TRUSTED_ORIGINS', default=[])
 
 # ===================================
-# CORS Settings (Production Override)
+# CORS Settings (Production Advanced)
 # ===================================
-# Ensure production domains are included
-_production_cors_origins = [
-    'https://www.diwanico.com',
-    'https://diwanico.com',
-    'https://www.diwani-ai.com',
-    'https://diwani-ai.com',
+# Dynamic CORS configuration
+CORS_ALLOWED_ORIGINS = [
+    f"https://{host}" for host in ALLOWED_HOSTS 
+    if not host.startswith(('127.0.0.1', 'localhost', 'backend', 'nginx'))
+] + [
+    f"http://{host}" for host in ALLOWED_HOSTS 
+    if host.startswith(('127.0.0.1', 'localhost'))
+] + env.list('CORS_ALLOWED_ORIGINS', default=[])
+
+# إعدادات CORS متقدمة
+CORS_ALLOW_CREDENTIALS = True
+CORS_EXPOSE_HEADERS = ['Content-Range', 'X-Content-Range']
+CORS_ALLOW_METHODS = [
+    'DELETE',
+    'GET',
+    'OPTIONS',
+    'PATCH',
+    'POST',
+    'PUT',
 ]
-_env_cors_origins = env.list('CORS_ALLOWED_ORIGINS', default=[])
-CORS_ALLOWED_ORIGINS = sorted(set(_production_cors_origins + _env_cors_origins))
+CORS_ALLOW_HEADERS = [
+    'accept',
+    'accept-encoding',
+    'authorization',
+    'content-type',
+    'dnt',
+    'origin',
+    'user-agent',
+    'x-csrftoken',
+    'x-requested-with',
+]
 
 # ===================================
 # Sentry Initialization
@@ -192,6 +240,21 @@ if SENTRY_DSN:
     )
 
 # ===================================
+# Google reCAPTCHA v3 Configuration
+# ===================================
+RECAPTCHA_SITE_KEY = env('RECAPTCHA_SITE_KEY', default=None)
+RECAPTCHA_SECRET_KEY = env('RECAPTCHA_SECRET_KEY', default=None)
+RECAPTCHA_PROJECT_ID = env('RECAPTCHA_PROJECT_ID', default=None)
+RECAPTCHA_WAF_ENABLE = env.bool('RECAPTCHA_WAF_ENABLE', default=False)
+RECAPTCHA_ALLOWED_HOSTS = env.list('RECAPTCHA_ALLOWED_HOSTS', default=[
+    'diwanico.com',
+    'www.diwanico.com',
+    'localhost',
+    '127.0.0.1',
+])
+RECAPTCHA_THRESHOLD = env.float('RECAPTCHA_THRESHOLD', default=0.5)  # Minimum score for v3
+
+# ===================================
 # Database Configuration
 # ===================================
 DATABASES = {
@@ -206,9 +269,13 @@ DATABASES = {
         'CONN_HEALTH_CHECKS': True,
         'OPTIONS': {
             'connect_timeout': 10,
-            'options': '-c statement_timeout=30000',  # 30 seconds
+            'options': '-c statement_timeout=30000 -c idle_in_transaction_session_timeout=10000',
+            'sslmode': 'require' if not DEBUG else 'prefer',
         },
-        'ATOMIC_REQUESTS': True,
+        'ATOMIC_REQUESTS': False,  # False للأداء الأفضل
+        'TEST': {
+            'NAME': 'test_diwani',
+        },
     }
 }
 
@@ -230,8 +297,11 @@ CACHES = {
                 'retry_on_timeout': True,
             },
             'SERIALIZER': 'django_redis.serializers.json.JSONSerializer',
+            'COMPRESSOR': 'django_redis.compressors.zlib.ZlibCompressor',
+            'IGNORE_EXCEPTIONS': True,
+            'HEALTH_CHECK_INTERVAL': 30,
         },
-        'KEY_PREFIX': 'diwani_prod',
+        'KEY_PREFIX': f"diwani_prod_{env('ENVIRONMENT', default='production')}",
         'TIMEOUT': env.int('CACHE_TTL', default=300),
     },
     'sessions': {
@@ -341,10 +411,19 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = env('EMAIL_HOST', default='smtp.sendgrid.net')
 EMAIL_PORT = env.int('EMAIL_PORT', default=587)
 EMAIL_USE_TLS = True
+EMAIL_USE_SSL = False
+EMAIL_TIMEOUT = 30
+EMAIL_SSL_KEYFILE = None
+EMAIL_SSL_CERTFILE = None
 EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='apikey')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
-DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='contact@diwanico.com')
-SERVER_EMAIL = DEFAULT_FROM_EMAIL
+DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='noreply@diwanico.com')
+SERVER_EMAIL = env('SERVER_EMAIL', default='server@diwanico.com')
+
+# إعدادات البريد الإضافية
+EMAIL_SUBJECT_PREFIX = '[Diwani] '
+EMAIL_USE_LOCALTIME = True
+MANAGERS_EMAIL = env('MANAGERS_EMAIL', default='managers@diwanico.com')
 
 # ===================================
 # Logging Configuration (Production)
@@ -454,6 +533,9 @@ RATE_LIMIT_CONFIG = {
     'WEBHOOK_LIMIT': '200/minute',
     'STORAGE': 'redis',
     'REDIS_URL': env('REDIS_URL'),
+    'BURST_RATE': 1.5,  # السماح بنسبة زيادة مؤقتة
+    'BURST_DURATION': 10,  # لمدة 10 ثواني
+    'WS_MAX_AUTH_ATTEMPTS': 10,  # للـ WebSocket
 }
 
 # ===================================
@@ -462,6 +544,65 @@ RATE_LIMIT_CONFIG = {
 ADMIN_EMAILS = env.list('ADMIN_EMAILS', default=[env('ADMIN_EMAIL', default='contact@diwanico.com')])
 ADMINS = [('Diwani Admin', email) for email in ADMIN_EMAILS]
 MANAGERS = ADMINS
+
+# ===================================
+# Health Checks Configuration
+# ===================================
+HEALTH_CHECKS = {
+    'DATABASE': 'direct',
+    'CACHE': 'direct',  # Redis
+    'CELERY': 'direct',
+    'STORAGE': 'direct',  # S3/GCS
+}
+
+HEALTH_CHECK = {
+    'DISK_USAGE_MAX': 90,  # تحذير عند 90%
+    'MEMORY_MIN': 100,  # MB
+    'LOAD_AVG_MAX': 5.0,
+    'DATABASE_TIMEOUT': 3,
+    'CACHE_TIMEOUT': 1,
+}
+
+# ===================================
+# Feature Flags
+# ===================================
+FEATURE_FLAGS = {
+    'ENABLE_NEW_PAYMENT_METHOD': env.bool('FF_NEW_PAYMENT', default=False),
+    'ENABLE_ADVANCED_SEARCH': env.bool('FF_ADVANCED_SEARCH', default=True),
+    'ENABLE_ZATCA_COMPLIANCE': env.bool('FF_ZATCA', default=True),
+    'ENABLE_EMAIL_VERIFICATION': env.bool('FF_EMAIL_VERIFY', default=True),
+    'ENABLE_TWO_FACTOR_AUTH': env.bool('FF_2FA', default=False),
+    'ENABLE_AI_CHAT': env.bool('FF_AI_CHAT', default=True),
+    'ENABLE_NOTIFICATIONS': env.bool('FF_NOTIFICATIONS', default=True),
+}
+
+# ===================================
+# Temporary Files & Upload Settings
+# ===================================
+TEMP_DIR = BASE_DIR / 'temp'
+TEMP_DIR.mkdir(exist_ok=True)
+
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2621440  # 2.5 MB
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10485760  # 10 MB
+FILE_UPLOAD_TEMP_DIR = str(TEMP_DIR)
+FILE_UPLOAD_PERMISSIONS = 0o644
+FILE_UPLOAD_DIRECTORY_PERMISSIONS = 0o755
+
+# ===================================
+# Monitoring & Metrics
+# ===================================
+# Prometheus Metrics (if using django-prometheus)
+PROMETHEUS_EXPORT_MIGRATIONS = False
+PROMETHEUS_LATENCY_BUCKETS = (
+    .01, .025, .05, .075, .1, .25, .5, .75, 
+    1.0, 2.5, 5.0, 7.5, 10.0, 25.0, 50.0, 75.0, 
+    float("inf")
+)
+
+# OpenTelemetry (Optional)
+OTEL_PYTHON_DJANGO_INSTRUMENT = env.bool('OTEL_ENABLED', default=False)
+OTEL_SERVICE_NAME = 'diwani-platform'
+OTEL_EXPORTER_OTLP_ENDPOINT = env('OTEL_EXPORTER_OTLP_ENDPOINT', default=None)
 
 # 2FA for Admin
 OTP_TOTP_ISSUER = 'Diwani Platform'

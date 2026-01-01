@@ -1,118 +1,134 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { DocumentTextIcon, ArrowRightIcon } from '@heroicons/react/24/outline';
+import { useTranslation } from 'react-i18next';
+import { ChevronRightIcon } from '@heroicons/react/24/outline';
 
 const TermsPage = () => {
+  const { t, i18n } = useTranslation();
+  const isArabic = i18n.language === 'ar';
+
   return (
     <div className="min-h-screen bg-gray-50 py-12">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <div className="mx-auto h-16 w-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center mb-6">
-            <DocumentTextIcon className="h-8 w-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">شروط الاستخدام</h1>
-          <p className="text-gray-600">آخر تحديث: ديسمبر 2024</p>
-        </div>
+        {/* Breadcrumb */}
+        <nav className="flex mb-8" aria-label="Breadcrumb">
+          <ol className="flex items-center space-x-2 space-x-reverse">
+            <li>
+              <Link to="/" className="text-gray-500 hover:text-gray-700">
+                {t('nav.home')}
+              </Link>
+            </li>
+            <ChevronRightIcon className="h-4 w-4 text-gray-400" />
+            <li>
+              <span className="text-gray-900 font-medium">
+                الشروط والأحكام
+              </span>
+            </li>
+          </ol>
+        </nav>
 
         {/* Content */}
-        <div className="bg-white rounded-2xl shadow-lg p-8 space-y-8">
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">1. مقدمة</h2>
-            <p className="text-gray-600 leading-relaxed">
-              مرحباً بك في منصة ديواني لمواد البناء. هذه الشروط والأحكام تحكم استخدامك
-              لمنصتنا وخدماتنا. باستخدامك للمنصة، فإنك توافق على الالتزام بهذه الشروط.
-            </p>
-          </section>
+        <div className="bg-white shadow-xl rounded-2xl p-8 md:p-12">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            الشروط والأحكام
+          </h1>
+          <p className="text-sm text-gray-600 mb-8">
+            آخر تحديث: {new Date().toLocaleDateString(isArabic ? 'ar-SA' : 'en-US')}
+          </p>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">2. التسجيل والحسابات</h2>
-            <ul className="list-disc list-inside text-gray-600 space-y-2">
-              <li>يجب أن تكون عمرك 18 سنة أو أكثر للتسجيل</li>
-              <li>يجب تقديم معلومات صحيحة ودقيقة عند التسجيل</li>
-              <li>أنت مسؤول عن الحفاظ على سرية حسابك وكلمة المرور</li>
-              <li>يجب إخطارنا فوراً عند أي استخدام غير مصرح به لحسابك</li>
-            </ul>
-          </section>
+          <div className="prose prose-lg max-w-none" dir={isArabic ? 'rtl' : 'ltr'}>
+            {/* القبول والموافقة */}
+            <section className="mb-8">
+              <h2 className="text-2xl font-semibold mb-4">
+                {isArabic ? '1. القبول والموافقة' : '1. Acceptance and Agreement'}
+              </h2>
+              <p className="text-gray-700 leading-relaxed">
+                {isArabic 
+                  ? 'باستخدامك لمنصة ديواني، فإنك توافق على الالتزام بهذه الشروط والأحكام. إذا كنت لا توافق على أي من هذه الشروط، يرجى عدم استخدام المنصة.'
+                  : 'By using Diwani Platform, you agree to be bound by these Terms of Service. If you do not agree to any of these terms, please do not use the platform.'
+                }
+              </p>
+            </section>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">3. استخدام المنصة</h2>
-            <p className="text-gray-600 leading-relaxed mb-4">
-              بصفتك مستخدماً للمنصة، توافق على عدم:
-            </p>
-            <ul className="list-disc list-inside text-gray-600 space-y-2">
-              <li>استخدام المنصة لأي غرض غير قانوني</li>
-              <li>انتحال شخصية أي شخص أو كيان</li>
-              <li>التدخل في أمان المنصة أو تعطيلها</li>
-              <li>جمع معلومات المستخدمين الآخرين دون إذن</li>
-              <li>نشر محتوى مسيء أو ضار أو مخالف للأنظمة</li>
-            </ul>
-          </section>
+            {/* التعريفات */}
+            <section className="mb-8">
+              <h2 className="text-2xl font-semibold mb-4">
+                {isArabic ? '2. التعريفات' : '2. Definitions'}
+              </h2>
+              <ul className="list-disc list-inside space-y-2">
+                <li><strong>{isArabic ? 'المنصة:' : 'Platform:'}</strong> {isArabic ? 'منصة ديواني الإلكترونية وتطبيقاتها' : 'Diwani electronic platform and its applications'}</li>
+                <li><strong>{isArabic ? 'المستخدم:' : 'User:'}</strong> {isArabic ? 'أي شخص أو جهة تستخدم المنصة' : 'Any person or entity using the platform'}</li>
+                <li><strong>{isArabic ? 'المورد:' : 'Supplier:'}</strong> {isArabic ? 'البائع المسجل لعرض المنتجات' : 'Registered seller offering products'}</li>
+                <li><strong>{isArabic ? 'العميل:' : 'Customer:'}</strong> {isArabic ? 'المشتري المسجل في المنصة' : 'Registered buyer on the platform'}</li>
+              </ul>
+            </section>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">4. الطلبات والمدفوعات</h2>
-            <ul className="list-disc list-inside text-gray-600 space-y-2">
-              <li>جميع الأسعار معروضة بالريال السعودي وتشمل ضريبة القيمة المضافة</li>
-              <li>نحتفظ بحق رفض أي طلب لأي سبب</li>
-              <li>يتم تأكيد الطلب بعد استلام الدفع</li>
-              <li>سياسة الإرجاع والاستبدال تخضع لشروط محددة</li>
-            </ul>
-          </section>
+            {/* شروط الاستخدام */}
+            <section className="mb-8">
+              <h2 className="text-2xl font-semibold mb-4">
+                {isArabic ? '3. شروط الاستخدام' : '3. Terms of Use'}
+              </h2>
+              <p className="text-gray-700 leading-relaxed mb-4">
+                {isArabic ? 'يجب على جميع المستخدمين:' : 'All users must:'}
+              </p>
+              <ul className="list-disc list-inside space-y-2">
+                <li>{isArabic ? 'أن يكونوا بعمر 18 سنة أو أكثر' : 'Be 18 years or older'}</li>
+                <li>{isArabic ? 'تقديم معلومات صحيحة ودقيقة' : 'Provide accurate and truthful information'}</li>
+                <li>{isArabic ? 'الحفاظ على سرية معلومات الحساب' : 'Maintain account confidentiality'}</li>
+                <li>{isArabic ? 'الامتثال لجميع القوانين واللوائح المعمول بها' : 'Comply with all applicable laws and regulations'}</li>
+              </ul>
+            </section>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">5. التوصيل</h2>
-            <p className="text-gray-600 leading-relaxed">
-              نلتزم بتوصيل الطلبات في المواعيد المحددة. قد تتغير مواعيد التوصيل
-              حسب الموقع وتوفر المنتجات. سيتم إخطارك بأي تأخيرات متوقعة.
-            </p>
-          </section>
+            {/* المسؤوليات */}
+            <section className="mb-8">
+              <h2 className="text-2xl font-semibold mb-4">
+                {isArabic ? '4. المسؤوليات والضمانات' : '4. Liabilities and Warranties'}
+              </h2>
+              <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg mb-4">
+                <p className="text-yellow-900">
+                  <strong>{isArabic ? 'تنبيه مهم:' : 'Important Notice:'}</strong> {isArabic 
+                    ? 'المنصة تُقدم "كما هي" دون أي ضمانات صريحة أو ضمنية. نحن لا نضمن أن المنصة ستكون خالية من الأخطاء أو متاحة بشكل مستمر.'
+                    : 'The platform is provided "as is" without any express or implied warranties. We do not guarantee that the platform will be error-free or continuously available.'
+                  }
+                </p>
+              </div>
+            </section>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">6. المسؤولية</h2>
-            <p className="text-gray-600 leading-relaxed">
-              المنصة تعمل كوسيط بين المشترين والبائعين. نحن غير مسؤولين عن
-              جودة المنتجات المقدمة من البائعين الخارجيين، ولكننا نسعى لضمان
-              معايير الجودة من خلال نظام التقييمات والمراجعات.
-            </p>
-          </section>
+            {/* القانون الحاكم */}
+            <section className="mb-8">
+              <h2 className="text-2xl font-semibold mb-4">
+                {isArabic ? '5. القانون الحاكم والاختصاص القضائي' : '5. Governing Law and Jurisdiction'}
+              </h2>
+              <p className="text-gray-700 leading-relaxed">
+                {isArabic 
+                  ? 'تخضع هذه الشروط والأحكام وتُفسر وفقاً لأنظمة المملكة العربية السعودية. أي نزاع ينشأ عن أو يتعلق بهذه الشروط يخضع للاختصاص القضائي الحصري لمحاكم المملكة العربية السعودية.'
+                  : 'These terms are governed by and construed in accordance with the laws of the Kingdom of Saudi Arabia. Any dispute arising from or related to these terms is subject to the exclusive jurisdiction of the courts of Saudi Arabia.'
+                }
+              </p>
+            </section>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">7. الملكية الفكرية</h2>
-            <p className="text-gray-600 leading-relaxed">
-              جميع المحتويات والعلامات التجارية والشعارات الموجودة على المنصة
-              هي ملك لديواني أو مرخصة لنا. لا يجوز استخدامها دون إذن كتابي مسبق.
-            </p>
-          </section>
+            {/* Contact Information */}
+            <section className="mb-8">
+              <h2 className="text-2xl font-semibold mb-4">
+                {isArabic ? '6. معلومات الاتصال' : '6. Contact Information'}
+              </h2>
+              <div className="p-4 bg-gray-50 rounded-lg">
+                <p className="font-medium">{isArabic ? 'البريد الإلكتروني:' : 'Email:'} legal@diwanico.com</p>
+                <p className="font-medium">{isArabic ? 'الهاتف:' : 'Phone:'} +966 11 XXX XXXX</p>
+                <p className="font-medium">{isArabic ? 'العنوان:' : 'Address:'} {isArabic ? 'الرياض، المملكة العربية السعودية' : 'Riyadh, Saudi Arabia'}</p>
+              </div>
+            </section>
 
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">8. التعديلات</h2>
-            <p className="text-gray-600 leading-relaxed">
-              نحتفظ بالحق في تعديل هذه الشروط في أي وقت. سيتم إخطارك بأي
-              تغييرات جوهرية. استمرار استخدامك للمنصة بعد التعديلات يعني موافقتك عليها.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="text-xl font-bold text-gray-900 mb-4">9. الاتصال بنا</h2>
-            <p className="text-gray-600 leading-relaxed">
-              إذا كان لديك أي استفسارات حول هذه الشروط، يرجى التواصل معنا عبر:
-            </p>
-            <ul className="list-disc list-inside text-gray-600 space-y-2 mt-4">
-              <li>البريد الإلكتروني: support@diwani.sa</li>
-              <li>الهاتف: 920000000</li>
-            </ul>
-          </section>
-        </div>
-
-        {/* Back Link */}
-        <div className="text-center mt-8">
-          <Link
-            to="/"
-            className="inline-flex items-center text-blue-600 hover:text-blue-700 font-medium"
-          >
-            <ArrowRightIcon className="h-5 w-5 ml-2" />
-            العودة للرئيسية
-          </Link>
+            {/* Acceptance Statement */}
+            <section className="mt-12 p-6 bg-green-50 rounded-lg border border-green-200">
+              <p className="text-sm text-green-900 font-medium">
+                {isArabic 
+                  ? '✓ باستخدامك للمنصة، فإنك تقر بأنك قرأت وفهمت ووافقت على جميع الشروط والأحكام المذكورة أعلاه.'
+                  : '✓ By using the platform, you acknowledge that you have read, understood, and agreed to all the terms and conditions stated above.'
+                }
+              </p>
+            </section>
+          </div>
         </div>
       </div>
     </div>

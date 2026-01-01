@@ -16,6 +16,33 @@ code {
     monospace;
 }
 
+/* ==========================================
+   Font Consistency for RTL/LTR
+   ========================================== */
+
+/* Arabic Font (RTL) */
+[dir="rtl"] {
+  font-family: 'Cairo', 'Tajawal', 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
+  line-height: 1.8;
+  /* Better readability for Arabic */
+}
+
+/* English Font (LTR) */
+[dir="ltr"] {
+  font-family: 'Inter', 'Roboto', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.6;
+  /* Standard for English */
+}
+
+/* Ensure consistent rendering */
+[dir="rtl"] * {
+  font-feature-settings: "liga" 1, "calt" 1;
+}
+
+[dir="ltr"] * {
+  font-feature-settings: "liga" 1, "calt" 1, "kern" 1;
+}
+
 
 
 @layer base {

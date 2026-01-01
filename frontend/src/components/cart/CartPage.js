@@ -11,6 +11,7 @@ import {
   MinusIcon,
   ArrowRightIcon
 } from '@heroicons/react/24/outline';
+import { getLocalizedName } from '../../utils/i18nContent';
 
 const CartPage = () => {
   const { t } = useTranslation();
@@ -126,7 +127,7 @@ const CartPage = () => {
                           {item.product.images && item.product.images.length > 0 ? (
                             <img
                               src={item.product.images[0]}
-                              alt={item.product.name}
+                              alt={getLocalizedName(item.product)}
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -142,7 +143,7 @@ const CartPage = () => {
                             to={`/products/${item.product.id}`}
                             className="font-semibold text-gray-900 hover:text-blue-600 transition-colors"
                           >
-                            {item.product.name}
+                            {getLocalizedName(item.product)}
                           </Link>
                           <p className="text-sm text-gray-600 mt-1">
                             {item.product.price} ر.س / {item.product.unit}

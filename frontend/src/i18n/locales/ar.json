@@ -20,7 +20,11 @@
     "industriesMain": "الصناعات الرئيسية",
     "finishing": "التشطيبات",
     "aiAdvisor": "المستشار الذكي (AI)",
-    "launch": "إطلاق تجريبي"
+    "launch": "إطلاق تجريبي",
+    "solutions": "الحلول",
+    "deliveryHistory": "سجل التوصيلات",
+    "users": "المستخدمين",
+    "vendors": "البائعين"
   },
   "dashboard": {
     "customer": {
@@ -411,7 +415,9 @@
       "pending": "قيد الانتظار",
       "suspended": "موقوف",
       "banned": "محظور"
-    }
+    },
+    "retry": "إعادة المحاولة",
+    "home": "الرئيسية"
   },
   "home": {
     "hero": {
@@ -508,7 +514,18 @@
       "desc": "ديواني.. المنصة الأولى والذكية لتجارة مواد البناء والتوريدات في الشرق الأوسط. نجعلها لا تحتاج لتعقيد",
       "createStore": "أنشئ متجرك مجاناً",
       "sections": "القطاعات",
-      "solutions": "الحلول والخدمات",
+      "solutions": {
+        "title": "الحلول والخدمات",
+        "tenders": "المناقصات والمزايدات",
+        "logistics": "إدارة أسطول النقل",
+        "payments": "أنظمة الدفع الإنشائية"
+      },
+      "sectors": {
+        "title": "القطاعات",
+        "structural": "مواد العظم والأساسات",
+        "plumbing": "السباكة والأدوات الصحية",
+        "finishing": "الأرضيات والتشطيبات"
+      },
       "resources": "الموارد والدعم",
       "about": "عن ديواني",
       "links": {
@@ -623,7 +640,20 @@
     "phoneNotRegistered": "رقم الهاتف غير مسجل. يرجى إنشاء حساب جديد.",
     "serverError": "حدث خطأ في الخادم",
     "verificationError": "حدث خطأ أثناء تحديث حالة التوثيق",
-    "statusUpdateError": "حدث خطأ أثناء تحديث حالة الحساب"
+    "statusUpdateError": "حدث خطأ أثناء تحديث حالة الحساب",
+    "categoriesLoadFailed": "فشل تحميل الفئات",
+    "productsLoadFailed": "فشل تحميل المنتجات",
+    "tryAgainLater": "يرجى المحاولة مرة أخرى",
+    "offlineTitle": "لا يوجد اتصال بالإنترنت",
+    "offlineMessage": "يرجى التحقق من اتصالك بالإنترنت والمحاولة مرة أخرى",
+    "serverErrorTitle": "خطأ في الخادم",
+    "serverErrorMessage": "حدث خطأ في الخادم، يرجى المحاولة لاحقاً",
+    "timeoutTitle": "انتهت مهلة الطلب",
+    "timeoutMessage": "استغرق الطلب وقتاً طويلاً، يرجى المحاولة مرة أخرى",
+    "genericMessage": "حدث خطأ غير متوقع",
+    "sectionUnavailable": "القسم {{section}} غير متاح حالياً",
+    "offlineNotice": "أنت غير متصل بالإنترنت",
+    "checkConnection": "يرجى التحقق من اتصالك بالشبكة"
   },
   "success": {
     "sent": "تم الإرسال بنجاح",

@@ -167,6 +167,7 @@ class CustomerRegisterSchema(Schema):
     referral_code: Optional[str] = None
     device_id: Optional[str] = None
     platform: Optional[str] = 'web'
+    recaptcha_token: Optional[str] = None  # Google reCAPTCHA v3 token
 
 
 class VendorRegisterSchema(Schema):
@@ -181,6 +182,7 @@ class VendorRegisterSchema(Schema):
     commercial_register: Optional[str] = None
     tax_number: Optional[str] = None
     business_type: Optional[str] = None
+    recaptcha_token: Optional[str] = None  # Google reCAPTCHA v3 token
 
 
 class DriverRegisterSchema(Schema):
@@ -195,6 +197,7 @@ class DriverRegisterSchema(Schema):
     vehicle_type: str
     vehicle_model: Optional[str] = None
     vehicle_plate: Optional[str] = None
+    recaptcha_token: Optional[str] = None  # Google reCAPTCHA v3 token
 
 
 # =============================================

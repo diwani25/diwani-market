@@ -189,6 +189,15 @@ class Category(TimeStampedModel):
         return self.name
 
     def save(self, *args, **kwargs):
+        # Auto-translate English fields if empty
+        from apps.core.translation_service import translation_service
+        
+        if self.name and not self.name_en:
+            self.name_en = translation_service.translate_ar_to_en(self.name)
+        
+        if self.description and not self.description_en:
+            self.description_en = translation_service.translate_ar_to_en(self.description)
+        
         # توليد الـ slug
         if not self.slug:
             self.slug = slugify(self.name_en or self.name, allow_unicode=True)
@@ -503,6 +512,18 @@ class Product(TimeStampedModel):
         return self.name
 
     def save(self, *args, **kwargs):
+        # Auto-translate English fields if empty
+        from apps.core.translation_service import translation_service
+        
+        if self.name and not self.name_en:
+            self.name_en = translation_service.translate_ar_to_en(self.name)
+        
+        if self.description and not self.description_en:
+            self.description_en = translation_service.translate_ar_to_en(self.description)
+        
+        if self.short_description and not self.short_description_en:
+            self.short_description_en = translation_service.translate_ar_to_en(self.short_description)
+        
         if not self.slug:
             base_slug = slugify(self.name_en or self.name, allow_unicode=True)
             self.slug = f"{base_slug}-{str(self.id)[:8]}" if self.id else base_slug

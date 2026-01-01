@@ -39,10 +39,16 @@ class RateLimitMiddleware(MiddlewareMixin):
 
     # حدود مخصصة حسب المسار
     PATH_LIMITS = {
-        '/api/v1/auth/login': {'limit': 5, 'period': 60},
-        '/api/v1/auth/register': {'limit': 3, 'period': 60},
-        '/api/v1/auth/verify': {'limit': 10, 'period': 60},
+        '/api/v1/users/auth/login': {'limit': 5, 'period': 60},
+        '/api/v1/users/auth/register': {'limit': 3, 'period': 60},
+        '/api/v1/users/auth/register/customer': {'limit': 3, 'period': 60},
+        '/api/v1/users/auth/register/vendor': {'limit': 3, 'period': 60},
+        '/api/v1/users/auth/register/driver': {'limit': 3, 'period': 60},
+        '/api/v1/users/auth/register/request-otp': {'limit': 5, 'period': 60},
+        '/api/v1/users/auth/verify': {'limit': 10, 'period': 60},
         '/api/v1/search': {'limit': 30, 'period': 60},
+        '/api/v1/products': {'limit': 60, 'period': 60},
+        '/api/v1/orders': {'limit': 20, 'period': 60},
     }
 
     def __init__(self, get_response: Callable):
